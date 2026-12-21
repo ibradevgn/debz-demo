@@ -6,7 +6,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .entryBar{margin-bottom:clamp(18px,5vh,52px)}
 .entryLogo{width:108px}
 .entryLang,.entry .guest{border:1px solid var(--line);color:var(--brand);background:white}
-.entry .entryLang{color:white;background:#ffffff10;border-color:#ffffff30;border-radius:30px;font-size:14px}
+.entry .entryLang{color:white;background:#ffffff14;border-color:#ffffff60;border-radius:30px;font-size:14px}
 .entryLink{background:transparent;color:var(--brand);font-size:15px;padding:8px 0;min-height:44px}
 .entryWrap>.entryLink,.entryChoices .entryLink{display:block;width:100%}
 .entryWrap>.entryLink:first-of-type{margin-top:12px}
@@ -32,7 +32,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .entryError:not(:empty){color:var(--danger);margin:12px 0}
 .entrySuccess{min-height:80dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .entrySuccess>svg{width:86px;height:86px;background:var(--mint);color:var(--deep);border-radius:50%;padding:23px;margin-bottom:25px}
-.entrySplash,main.entry[data-page=intro]{background:var(--deep);color:white}
+.entrySplash,main.entry[data-page=intro]{background:var(--night,#33223B);color:white}
 .entrySplash{position:fixed;inset:0;display:grid;place-items:center;z-index:100}
 .entrySplash img{width:160px}
 @media(prefers-reduced-motion:no-preference){.entrySplash img,.entrySuccess>svg,.welcomeArt img{animation:entryShow .36s ease-out both}}
@@ -46,7 +46,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .entry[data-page=intro] p{color:var(--mist);margin:14px 0 20px}
 .entryChoices .wide{background:var(--mint);color:var(--deep);margin:0 0 10px}
 .entryChoices svg{margin-left:9px}
-.entryChoices .guest{border-color:#ffffff40;color:white;background:#ffffff09}
+.entryChoices .guest{border-color:#ffffff70;color:white;background:#ffffff14}
 .entryChoices .entryLink{color:white;font-weight:400}
 .entryChoices strong{color:var(--orchid);font-weight:600}
 .entry[data-page=intro] :focus-visible{outline-color:var(--mint)}

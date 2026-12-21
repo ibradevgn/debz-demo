@@ -227,7 +227,7 @@ function render() {
   const entry=accessPages.includes(page);
   main.classList.toggle("entry",entry);
   main.classList.toggle("riderEntry",entry);
-  document.querySelector('meta[name="theme-color"]').content=page==="intro" || page==="route" ? "#231B27":"#ffffff";
+  document.querySelector('meta[name="theme-color"]').content=page==="intro" || page==="route" ? "#33223B":"#ffffff";
   if(entry) {
     main.classList.remove("driverProfile","accepting");
     main.dataset.view=page;

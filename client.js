@@ -1079,7 +1079,7 @@ function render(y = 0) {
   remember();
   document.documentElement.lang = s.lang;
   clearTimeout(resendTimer);
-  document.querySelector('meta[name="theme-color"]').content=page==="intro" || page==="shop" ? "#231B27" : "#ffffff";
+  document.querySelector('meta[name="theme-color"]').content=page==="intro" || page==="shop" ? "#33223B" : "#ffffff";
   if(entryPages.includes(page)){
     support.update(page,null);
     main.dataset.page=page;

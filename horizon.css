@@ -1,6 +1,6 @@
 /* Horizon 2060 — surfaces et navigation communes */
 :root {
-  --night: var(--deep);
+  --night: #33223B; /* prune lisible au soleil (le noir #231B27 disparaissait dehors) */
   --glass: #ffffff12;
   --rim: #ffffff30;
   --paper: var(--mist);

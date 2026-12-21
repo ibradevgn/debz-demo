@@ -104,12 +104,12 @@ main .quantity:not(.selected),main .pickActions .quantity:not(.selected) { backg
   .quick .cartAdded { font-size:12px }
 }
 main:not([data-page="driver"]) header small { background:var(--mist);color:var(--secondary) }
-main[data-page="shop"]:has(.welcome) header small { background:var(--deep);color:var(--accent) }
+main[data-page="shop"]:has(.welcome) header small { background:#ffffff1f;color:var(--accent) }
 main[data-page="shop"] .lookup input::placeholder { color:var(--secondary) }
 @media(max-width:759px) {
-  main[data-page="shop"]:has(.welcome) .lookup input { background:var(--deep); color:white }
+  main[data-page="shop"]:has(.welcome) .lookup input { background:#ffffff1f; border-color:#ffffff59; color:white }
   main[data-page="shop"]:has(.welcome) .lookup input::placeholder { color:var(--accent) }
-  main[data-page="shop"]:has(.welcome) .currency { background:var(--deep);color:white }
+  main[data-page="shop"]:has(.welcome) .currency { background:#ffffff1f;color:white }
 }
 
 @media(max-width:759px) {
@@ -171,12 +171,7 @@ main.chatDock .quick {
   main.chatDock .quick svg { display:none }
   main.chatDock .quick .cartLabel,main.chatDock .quick .cartAdded { font-size:12px }
 }
-/* La zone de défilement se termine avant le chat et le panier flottant. */
-body:has(main.chatDock)::after {
-  pointer-events:auto;
-  height:calc(max(14px,var(--safe)) + var(--nav-height, 58px) + 80px);
-  background:linear-gradient(transparent,var(--paper) 18px);
-}
+/* Les produits restent visibles jusqu’à la barre du bas : aucun voile au-dessus. */
 html:has(main.chatDock) {
   scroll-padding-bottom:calc(max(14px,var(--safe)) + 128px);
 }
