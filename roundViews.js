@@ -1,0 +1,229 @@
+import { esc, button, submit, field, consent, icon } from "./ui.js";
+import { packs } from "./mamou.js";
+import { catalog } from "./catalog.js";
+import { states, next } from "./model.js";
+import {
+  phase,
+  closed,
+  gnf,
+  rounds, dayProgress, actionable, driverIdentity, dailyWork,
+  today,
+  reasons,
+  weight,
+  safeMap,
+} from "./rounds.js";
+const stages = [
+  "confirmed",
+  "purchasing",
+  "preparing",
+  "in_delivery",
+  "delivered",
+];
+const date = (d) =>
+  d && Number.isFinite(Date.parse(d))
+    ? new Date(d).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Africa/Conakry",
+      })
+    : "Date à convenir";
+const schedule = (m) =>
+  closed(m)
+    ? date(m.date)
+    : m.proche?.jour
+      ? "Prévu le " + date(m.proche.jour)
+      : "Date à convenir";
+export const support =
+  '<a class="support" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">Écrire à DEBZ sur WhatsApp ↗</a>';
+const badge = (m) =>
+  `<b class="status" data-state="${esc(phase(m))}">${esc(states[phase(m)] || phase(m))}</b>`;
+const load = (m) =>
+  weight(m) ? " · " + weight(m).toLocaleString("fr-FR") + " kg env." : "";
+const actions = {
+  confirmed: "Nouvelle mission",
+  purchasing: "Faire les achats",
+  preparing: "Préparer le départ",
+  in_delivery: "Vérifier la remise",
+  incident: "Mission en pause",
+};
+function picture(m, j = 0) {
+  // shopping() ordonne les références et décompose les packs par position.
+  const ids = Object.keys(m.articles || {}).sort().flatMap(id => packs[id] || [id]);
+  const item = ids.length === m.lignes?.length && catalog.find(p => p.id === ids[j]);
+  return `<span class="parcelPic">${item?.images?.length
+    ? (item.rayon === "packs" ? item.images : item.images.slice(0,1)).map(f => `<img src="${esc(f)}.webp" alt="">`).join("")
+    : icon("orders")}</span>`;
+}
+const area = p => [p?.quartier || "Mamou",p?.secteur].filter(Boolean).map(esc).join(" · ");
+function card(m,i) {
+  const state = phase(m), finished = closed(m);
+  const named = !finished && state !== "confirmed" && m.acceptee !== false && m.proche?.nom;
+
+  const lines = m.lignes || [];
+  const cost = m.montantPaye ?? (finished ? null : m.achatPrevu);
+  return `<button class="job" data-state="${esc(state)}" data-action="open:${i}">
+    <span class="row">${badge(m)}<small>${finished ? esc(m.numero) : ""}</small></span>
+    <span class="destination">${picture(m)}<span>
+      <strong>${finished ? esc(lines[0] || "Détails de la mission") : named ? esc(m.proche.nom) : area(m.proche)}</strong>
+      ${named ? `<span class="meta">${area(m.proche)}</span>` : ""}
+      <span class="parcelLines">${esc(lines.slice(finished ? 1 : 0).join(", "))}</span>
+    </span>${icon("chevron")}</span>
+    ${cost != null ? `<span class="row jobFoot"><span>${m.montantPaye != null ? "Achats réglés" : "Budget"}</span><strong>${gnf(cost)}</strong></span>` : ""}
+    ${finished ? "" : `<small class="jobRef">${esc(m.numero)}</small>`}
+  </button>`;
+}
+export function historyPeriod(list, period, day = today()) {
+  const monday = new Date(day + "T00:00Z");
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay()+6)%7);
+  const start = monday.toISOString().slice(0,10);
+  return list.filter(m => {
+    const d = m.date?.slice(0,10);
+    return period === "all" || (period === "today" ? d === day : d >= start && d <= day);
+  });
+}
+function historyList(rows,list) {
+  if (!rows.length) return `<article class="emptyJob">
+    <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M6 18 27 7l21 11v20L27 52 6 41zM6 18l21 11 21-11M27 29v23M16 13l21 11"/>
+      <circle cx="45" cy="43" r="14" fill="white"/><path d="M45 34v9l6 4"/>
+    </svg><h2>Aucune livraison pour cette période</h2><p>Vos missions terminées apparaîtront ici.</p></article>`;
+  const days = new Map();
+  for (const m of rows) {
+    const day = m.date?.slice(0,10) || "";
+    if (!days.has(day)) days.set(day,[]);
+    days.get(day).push(m);
+  }
+  return [...days].map(([day,items])=>`<section class="rideDay"><h2>${day ? date(day) : "Date indisponible"}</h2>
+    ${items.map(m=>card(m,list.indexOf(m))).join("")}</section>`).join("") + '<p id="noMatch" hidden>Aucune mission pour cette référence.</p>';
+}
+function ring({done,total,percent}) {
+  if (!total) return "";
+  return `<div class="dayRing" role="img" aria-label="Aujourd’hui, ${done} livraisons sur ${total}, ${percent} %">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33"/>
+    <circle cx="36" cy="36" r="33" pathLength="100" stroke-dasharray="${percent} 100"/></svg>
+    <strong>${percent} %</strong><span>${done} sur ${total}</span></div>`;
+}
+function routeGroups(rows,list,progress,filter) {
+  const groups = new Map();
+  for (const m of rows) {
+    const day = m.proche?.jour || "";
+    if (!groups.has(day)) groups.set(day,[]);
+    groups.get(day).push(card(m,list.indexOf(m)));
+  }
+  const finished = progress.total && progress.done === progress.total && filter === "active" && !rows.some(m=>actionable(m));
+  const end = finished ? `<article class="emptyJob dayEnd">${icon("check")}<h2>Tournée du jour terminée</h2>
+    <p>${progress.done === 1 ? "1 livraison confirmée" : progress.done+" livraisons confirmées"}.<br>Merci pour votre travail !</p>
+    ${button("count:today","Voir les livraisons du jour","link")}</article>` : "";
+  return end + [...groups.keys()].sort((a,b)=>(a||"9999").localeCompare(b||"9999")).map(d=>{
+    const label = !d ? "Date à convenir" : d===today() ? "Aujourd’hui" : (d>today()?"À venir · ": "En retard · ")+date(d);
+    return `<section class="routeDay${d && d<today() ? " overdue" : ""}"><h2>${label}</h2>${groups.get(d).join("")}</section>`;
+  }).join("") || '<article class="emptyJob"><h2>'+(filter==="active"?"Aucune mission prévue":"Aucune mission dans cette liste")+'</h2></article>';
+}
+
+export function dashboard(list, filter, api, updated, period = "all", profile = {}) {
+  const progress = dayProgress(list);
+  const {name,city} = driverIdentity(list,api,profile);
+  const daily = dailyWork(list);
+  const r = rounds(list), history = filter === "history";
+  const past = historyPeriod(r.history,period);
+  const completed = past.filter(m => m.etat !== "cancelled");
+  const paid = past.filter(m=>m.montantPaye!=null);
+  const deliveredToday = progress.done;
+  const ongoing = daily.active.filter(m=>phase(m)!=="confirmed");
+  const rows = filter==="ongoing" ? ongoing : filter==="fresh" ? daily.fresh : r.active;
+  const priority = {incident:0,in_delivery:1,preparing:2,purchasing:3,confirmed:4};
+  rows.sort((a,b)=>(priority[phase(a)]??5)-(priority[phase(b)]??5) ||
+    (a.proche?.jour || "9999").localeCompare(b.proche?.jour || "9999"));
+  const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}</button>`;
+  const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
+  return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
+    ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":ring(progress)}</div>
+    <section class="balance">
+      ${history ? `<div class="pastTotals"><span>Livraisons<strong>${completed.length}</strong></span>
+      <span>Achats enregistrés<strong>${paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—"}</strong></span></div>` :
+      `<div class="rideCounts">${counter("fresh","À accepter",daily.fresh.length)}${counter("ongoing","En cours",ongoing.length)}${counter("today","Livrées du jour",deliveredToday)}</div>
+      <div class="rideBudget"><span>Budget restant du jour</span><strong>${gnf(daily.budget)}</strong></div>`}
+    </section>
+    ${history ? `<div class="historyTools"><div class="driverFilters">${[["today","Aujourd’hui"],["week","Cette semaine"],["all","Toutes"]].map(([id,name])=>`<button data-action="period:${id}" aria-pressed="${period===id}">${name}</button>`).join("")}</div>
+      ${past.length>=5?'<input type="search" id="historySearch" aria-label="Rechercher par référence" placeholder="Rechercher par référence">':""}</div>` : ""}
+    <div class="jobList">${history ? historyList(past,list) : routeGroups(rows,list,progress,filter)}</div>
+    ${api ? `<button class="syncInfo manualSync" data-action="syncNow" aria-label="Actualiser la tournée">${updated ? "Dernière mise à jour · "+esc(updated) : "Actualiser"}</button>` : '<p class="syncInfo">Données de démonstration</p>'}`;
+}
+export function historyDetail(m) {
+  const cancelled = m.etat==="cancelled";
+  const msg = encodeURIComponent("Bonjour DEBZ, j’ai une question concernant la mission "+m.numero+".");
+  return button("route","‹ Historique","link")+`<h1>Détails de la livraison</h1>
+    <article class="pastDetail">${badge(m)}
+      <h2>${cancelled?"Mission annulée":"Livraison confirmée"}</h2>
+      <p>${esc(m.numero)}</p><p>${m.date ? date(m.date) : "Date indisponible"}</p>
+      ${(m.lignes||[]).map((line,i)=>`<div class="goodsLine">${picture(m,i)}${esc(line)}</div>`).join("")}
+      ${m.montantPaye!=null ? `<div class="cost">Achats enregistrés<strong>${gnf(m.montantPaye)}</strong></div>` : ""}
+    </article><a class="rideWhatsApp" href="https://wa.me/19295419405?text=${msg}" target="_blank" rel="noopener noreferrer">${icon("phone")} Contacter DEBZ pour cette mission</a>`;
+}
+function call(tel,label) {
+  if (!tel) return "";
+  const digits = String(tel).replace(/\D/g,"").replace(/^(?:00)?224(?=\d{9}$)/,"");
+  if (!/^\d{9}$/.test(digits)) return "";
+  return `<div class="rideCall"><small>+224 ${digits.replace(/^(...)(..)(..)(..)$/, "$1 $2 $3 $4")}</small><a href="tel:+224${digits}">${icon("phone")}${label}</a></div>`;
+}
+function recipient(p,state) {
+  if (!p) return "";
+  const map = safeMap(p.position);
+  return `<section class="recipient"><h2>${icon("pin")}${esc(p.nom)}</h2>
+    <p>${area(p)}<br>${esc(p.repere)}${p.langue ? " · "+esc(p.langue) : ""}</p>
+    ${call(p.tel,"Appeler le destinataire")}${call(p.telBis,"Autre numéro")}
+    ${map ? `<a href="${esc(map)}" target="_blank" rel="noopener noreferrer">Voir le repère sur la carte ↗</a>` : ""}
+    ${p.surprise ? '<p class="caution">Surprise · Gardez le contenu et le nom de l’expéditeur secrets jusqu’à la remise. Ne révélez pas le prix.</p>' : ""}
+    ${p.instructions ? "<p>"+esc(p.instructions)+"</p>" : ""}
+    ${state==="in_delivery" && (p.message || p.occasion) ? `<details><summary>À montrer à la remise, avec accord</summary><strong>${esc(p.occasion || "Un mot pour vous")}</strong><p>${esc(p.message)}</p></details>`:""}</section>`;
+}
+function shopping(m,d,api) {
+  return `${d.restored ? "<p class=rideHint>Brouillon repris. Vérifiez les articles et le montant, puis ajoutez le reçu.</p>" : ""}<div class="cost">Budget prévu<strong>${gnf(m.achatPrevu)}</strong></div>
+    <label>Montant payé en GNF<input name="montant" inputmode="numeric" required placeholder="Ex. 200 000" value="${esc(d.montant)}"></label>
+    <p id="variance" role="status"></p>
+    <div id="approval" hidden>Tout écart exige l’accord de DEBZ avant validation.
+    <a class="support" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405">Demander une autorisation ↗</a></div>
+    <label class="receipt">${icon("camera")}<span id="receiptLabel">${d.recu?"Reprendre la photo":"Ajouter la photo du reçu"}</span><input type="file" name="recu" accept="image/*" ${api&&!d.recu?"required":""}></label>
+    <img class="receiptPreview" alt="Aperçu du reçu" ${d.recu?'src="'+esc(d.recu)+'"':"hidden"}>
+    <small id="receiptState" role="status">${d.recu?"Photo prête à envoyer":""}</small>
+    ${api?"":consent("Reçu fictif vérifié")}`;
+}
+function handoff(api) {
+  return `<p>Vérifiez les courses avec le destinataire avant de demander le code. Aucune photo du proche.</p>
+    <label class="codeLabel">Code de remise
+      <span class="codeBoxes"><input required name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" aria-label="Code de remise à 6 chiffres">
+      <span aria-hidden="true">${"<i></i>".repeat(6)}</span></span>
+    </label>${api?"":"<small>Code de démonstration · 123456</small>"}`;
+}
+export function mission(m,i,d,api,remaining=0) {
+  const state=phase(m), step=next[state], n=stages.indexOf(state);
+  const shop=state==="purchasing", route=state==="in_delivery", paused=state==="incident", fresh=state==="confirmed";
+  const header=`<div class="row missionHead">${button("route",closed(m)?"‹ Retour":"‹ Ma tournée","link")}<small>${esc(m.numero)}</small></div>`;
+  if (closed(m)) return header+`<article class="outcome">${icon(state==="cancelled"?"history":"check")}${badge(m)}
+    ${state==="cancelled"?"<h1>Mission annulée</h1><p>Ne livrez pas cette commande. Conservez les articles déjà achetés et contactez DEBZ.</p>"+support:
+    "<h1>Livraison réussie</h1><p>La remise a été confirmée.<br>Merci pour votre travail.</p>"}
+    <p>${schedule(m)}</p>${m.montantPaye!=null?"<p>Achats · "+gnf(m.montantPaye)+"</p>":""}</article>
+    <p class="remaining">${remaining ? remaining+" mission"+(remaining>1?"s":"")+" restante"+(remaining>1?"s":"") : "Aucune mission restante"}</p>
+    ${remaining?button("nextJob","Voir la prochaine mission"):""}${button("next","Retour à ma tournée",remaining?"wide soft":"wide")}`;
+  const goods=`<div class="row"><h3>Courses${load(m)}</h3>${shop?'<b id="checked" role="status"></b>':""}</div>
+    ${(m.lignes||[]).map((line,j)=>shop?`<label class="check"><input type="checkbox" data-line="${j}" required ${d.checked?.includes(j)?"checked":""}>${picture(m,j)}${esc(line)}</label>`:`<div class="goodsLine">${picture(m,j)}${esc(line)}</div>`).join("")}
+    ${shop?shopping(m,d,api):`<div class="cost">${m.montantPaye!=null?"Achats réglés":"Budget prévu"}<strong>${gnf(m.montantPaye??m.achatPrevu)}</strong></div>`}`;
+  const who=fresh||m.acceptee===false ? `<h2>${icon("pin")}${area(m.proche)}</h2><p>Coordonnées disponibles après acceptation.</p>` : recipient(m.proche,state);
+  return header+`<section class="stageHead"><div class="row">${badge(m)}<small>${n>=0?"Étape "+(n+1)+"/5":""}</small></div>
+    <h1>${route?"Confirmer la remise":esc(actions[state]||state)}</h1>
+    ${paused?"":`<div class="track">${stages.map((_,j)=>`<i class="${j<=n?"done":""}"></i>`).join("")}</div>`}</section>
+    <article class="mission" data-status="${esc(state)}">
+    ${paused?`<section class="caution"><h3>${esc(d.reason||"Incident signalé")}</h3><p>${d.time?"Signalé à "+esc(d.time)+" · ":""}Mission suspendue. Contactez DEBZ avant toute substitution.</p>${support}</section>`:""}
+    ${fresh?"<p>"+schedule(m)+"</p>":""}
+    ${fresh||state==="preparing"?who:""}
+    <form data-action="advance:${i}">
+    ${route?handoff(api):paused?"":state==="preparing"?"<p>Appelez le destinataire avant de partir.</p>":goods}
+    ${step?submit(route?"Confirmer la livraison":step[1]):""}</form>
+    ${step&&!paused&&!fresh?`<details class="incidentForm"><summary>${route?"Problème avec le code ou la remise ?":"Signaler un incident"}</summary>
+    <form data-action="incident:${i}"><label>Motif<select required name="motif"><option value="">Choisir un motif</option>${[...reasons,...(route?["Code de remise indisponible"]:[])].map(v=>"<option>"+v+"</option>").join("")}</select></label>
+    <label>Précisions facultatives<input name="raison" maxlength="260"></label>${submit("Mettre en pause")}</form></details>`:""}
+    ${shop?`<details><summary>Destinataire et consignes</summary>${who}</details>`:""}
+    ${route||paused?who:""}
+    ${route||paused||state==="preparing"?goods:""}</article>`;
+}

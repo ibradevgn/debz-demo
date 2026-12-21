@@ -1,0 +1,521 @@
+/* Espace livreur */
+main[data-page="driver"] {
+  --panel: #f4f7fc;
+  background: var(--panel);
+  min-height: 100dvh;
+}
+[data-page="driver"] header {
+  margin: 0 calc(-1 * var(--pad)) 18px;
+  padding: 0 var(--pad);
+  justify-content: start;
+  height: 68px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+[data-page="driver"] header img {
+  width: 85px;
+}
+[data-page="driver"] header > span {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+  margin-left: 4px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+[data-page="driver"] header small {
+  font-size: 11px;
+}
+.driverAccount,
+.refresh {
+  display: inline-grid;
+  place-items: center;
+  background: var(--mist);
+  color: var(--brand);
+  padding: 0;
+  min-height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  margin-left: auto;
+}
+.driverAccount span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.roundTop {
+  display: flex;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.roundTop h1 {
+  font-size: 29px;
+}
+.roundTop p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.roundTop p svg {
+  height: 17px;
+  width: 17px;
+  color: var(--brand);
+}
+.refresh {
+  border: 1px solid var(--line);
+  background: white;
+}
+.refresh svg {
+  width: 20px;
+}
+.balance {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 23px;
+  background: linear-gradient(
+    116deg,
+    var(--deep),
+    var(--brand) 68%,
+    color-mix(in srgb, var(--brand) 84%, white)
+  );
+  color: white;
+  padding: 20px 19px 12px;
+  box-shadow: 0 8px 18px #100e2119;
+}
+.balance:before,
+.balance:after {
+  content: "";
+  position: absolute;
+  border: 1px solid #ffffff20;
+  z-index: -1;
+  border-radius: 46%;
+  width: 245px;
+  height: 250px;
+  right: -80px;
+  top: -116px;
+  transform: rotate(45deg);
+}
+.balance:after {
+  right: -100px;
+  top: -122px;
+  box-shadow: 0 0 0 20px #ffffff06;
+}
+.driverFilters {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0;
+  border-bottom: 1px solid #d6dfec;
+  justify-content: space-between;
+}
+.driverFilters button {
+  font-size: 14px;
+  color: var(--muted);
+  background: none;
+  padding: 0 1px;
+  border-radius: 0;
+  min-height: 48px;
+  white-space: nowrap;
+}
+.driverFilters span {
+  border-radius: 8px;
+  padding: 3px 6px;
+  font-size: 12px;
+  background: #e5ebf5;
+  color: #50607d;
+}
+.driverFilters [aria-pressed="true"] {
+  color: var(--brand);
+  box-shadow: 0 3px var(--brand);
+}
+.driverFilters [aria-pressed="true"] span {
+  background: var(--brand);
+  color: white;
+}
+.jobList {
+  display: grid;
+  gap: 12px;
+}
+.job,
+[data-page="driver"] article,
+.stageHead {
+  display: block;
+  background: white;
+  border: 1px solid #e1e7f1;
+  border-radius: 20px;
+  box-shadow: 0 4px 10px #17335906;
+}
+.job {
+  width: 100%;
+  text-align: left;
+  padding: 15px 16px;
+  letter-spacing: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.job small,
+.missionHead small {
+  font-size: 12px;
+  color: #65728a;
+  font-variant-numeric: tabular-nums;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 680;
+}
+.status:before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status[data-state="confirmed"] {
+  color: #865100;
+  background: #fff2cd;
+}
+.status[data-state="preparing"] {
+  color: #006b57;
+  background: #dcf7ec;
+}
+.status[data-state="purchasing"] {
+  color: var(--brand);
+  background: var(--mist);
+}
+.destination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+.destination strong {
+  display: block;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  margin-bottom: 3px;
+}
+.jobIcon {
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: var(--mist);
+  color: var(--brand);
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+}
+.job[data-state="preparing"] .jobIcon,
+.job[data-state="delivered"] .jobIcon {
+  background: #e0f8ed;
+  color: #006b57;
+}
+.job[data-state="incident"] .jobIcon {
+  color: #ad3c19;
+  background: #ffebe1;
+}
+.destination > svg {
+  width: 17px;
+  margin-left: auto;
+  color: var(--brand);
+}
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cargo {
+  display: block;
+  color: #483451;
+  padding-top: 11px;
+  border-top: 1px solid #e9edf4;
+}
+.syncInfo {
+  font-size: 12px;
+  text-align: center;
+}
+.emptyJob,
+.identity,
+.outcome {
+  text-align: center;
+  padding: 28px 16px;
+}
+.emptyJob > svg,
+.outcome > svg,
+.identity > svg {
+  display: block;
+  margin: 0 auto 14px;
+  background: #e1f6ec;
+  color: #006b57;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 14px;
+}
+.outcome h1 {
+  margin-top: 14px;
+}
+.identity > svg {
+  background: var(--faint);
+  color: var(--brand);
+}
+.missionHead {
+  margin-top: -12px;
+}
+.stageHead {
+  padding: 16px 18px;
+  background: var(--deep);
+  color: white;
+  border: 0;
+}
+.stageHead small {
+  color: #fbf3ff;
+}
+.stageHead h1 {
+  font-size: 23px;
+  margin: 14px 0;
+}
+.stageHead .track i {
+  border-color: #ffffff44;
+  border-radius: 6px;
+  height: 5px;
+  padding: 0;
+}
+.stageHead .track .done {
+  border-color: var(--accent);
+}
+.mission h2 {
+  margin: 0 0 10px;
+}
+.mission .recipient a {
+  align-items: center;
+  justify-content: center;
+}
+.mission[data-status="purchasing"] form:first-child {
+  margin: 0;
+  border: none;
+  padding-top: 0;
+}
+.mission .check:has(:checked) {
+  background: #e8f9ef;
+  color: #006b57;
+}
+#checked:not(.ready) {
+  color: var(--brand);
+  background: var(--mist);
+}
+.mission .receipt {
+  background: var(--faint);
+  border: 1px dashed #8698c9;
+  border-radius: 14px;
+  padding: 12px;
+  margin: 15px 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--brand);
+  cursor: pointer;
+  min-height: 56px;
+}
+.mission input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.mission .receipt:focus-within {
+  outline: 3px solid var(--accent);
+}
+.mission input[name="code"] {
+  height: 62px;
+  color: var(--brand);
+  font-weight: bold;
+  background: #faf6fc;
+}
+.mission .wide {
+  font-size: 17px;
+}
+.mission details {
+  margin-top: 10px;
+}
+.mission details:last-child {
+  border-bottom: none;
+}
+[data-page="driver"] nav button {
+  max-width: none;
+}
+[data-page="driver"] nav button svg {
+  margin-bottom: 4px;
+}
+@media (max-width: 365px) {
+  .balance {
+    padding: 16px 12px 12px;
+  }
+  .job {
+    padding: 14px;
+  }
+  .job .row {
+    gap: 3px;
+  }
+  .job .status {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  .driverFilters {
+    gap: 4px;
+  }
+  .driverFilters button {
+    font-size: 12px;
+  }
+  .driverFilters span {
+    padding: 2px 4px;
+  }
+  .destination {
+    gap: 8px;
+  }
+  .destination .meta {
+    font-size: 12px;
+  }
+  .job small,
+  .stageHead small {
+    font-size: 11px;
+  }
+  .stageHead {
+    padding: 14px;
+  }
+  .stageHead .row {
+    gap: 4px;
+  }
+}
+@media (min-width: 760px) {
+  main[data-page="driver"][data-view="route"] > .work {
+    max-width: 900px;
+  }
+  [data-view="route"] .work {
+    display: grid;
+    grid-template-columns: minmax(270px, 0.9fr) minmax(350px, 1.4fr);
+    align-items: start;
+    gap: 14px 24px;
+  }
+  .roundTop {
+    grid-area: 1/1;
+    margin: 0;
+  }
+  .balance {
+    grid-area: 2/1;
+  }
+  .funds strong {
+    font-size: 22px;
+  }
+  .driverFilters,
+  [data-view="route"] .work > h2 {
+    grid-area: 1/2;
+    margin: 0;
+  }
+  .jobList {
+    grid-area: 2/2/5/3;
+  }
+  .syncInfo {
+    grid-area: 3/1;
+  }
+  [data-view="route"] .work:has(> h2) .syncInfo {
+    grid-area: 2/1;
+  }
+}
+
+[data-page="driver"].accepting nav {
+  display: none;
+}
+.accepting .mission form > .wide {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  width: min(590px, 100%);
+  margin: 0;
+  border: solid white;
+  border-width: 10px var(--pad) calc(10px + var(--safe));
+  border-radius: calc(14px + var(--pad)) / 24px;
+  box-shadow: 0 -12px 26px #152b580a;
+  min-height: calc(72px + var(--safe));
+}
+.accepting .mission form:after {
+  content: "";
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  background: white;
+  width: min(590px, 100%);
+  height: calc(72px + var(--safe));
+  z-index: 2;
+}
+
+/* Tournée */
+main[data-page="driver"] { --panel: var(--faint) }
+.roundTop h1 { font-size: 32px; font-weight: 720 }
+.balance {
+  background: radial-gradient(ellipse at top right,var(--brand),var(--deep) 78%);
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 10px 24px #100e211c;
+}
+.balance:before,.balance:after { right: -62px; top: -112px; border-radius: 50% }
+.driverFilters {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 26px;
+  padding: 3px;
+  gap: 0;
+}
+.driverFilters button { flex: 1; font-size: clamp(12px,3.3vw,14px); border-radius: 24px; min-height: 44px }
+.driverFilters span { padding: 2px 4px; background: var(--mist); color: var(--brand) }
+.driverFilters [aria-pressed=true] { color: white; background: var(--brand); box-shadow: none }
+.driverFilters [aria-pressed=true] span { color: var(--deep); background: var(--accent) }
+.jobList { gap: 16px }
+.job {
+  border-radius: 24px;
+  border-color: var(--line);
+  box-shadow: 0 5px 16px #100e2108;
+  padding: 17px;
+}
+.job small { color: var(--muted) }
+.jobIcon { border-radius: 50% }
+.destination strong { font-weight: 690; font-size: 22px }
+.cargo { border-top: 1px dashed var(--line); font-size: 14px }
+@media(max-width:359px) {
+  .balance { padding-inline: 14px }
+
+
+  .driverFilters button { font-size: 11px }
+}
+
+@media(min-width:760px) { .funds strong { font-size: clamp(21px,2.6vw,26px) } }
+.balance { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.funds { font-size:14px; color:var(--mist); overflow-wrap:anywhere }
+.funds strong { display:block; color:white; font:680 clamp(21px,6.4vw,30px)/1.2 var(--display); margin-top:5px }
+.onRoad {
+  display:grid;
+  grid-template-columns:auto auto;
+  align-items:center;
+  justify-items:center;
+  gap:0 6px;
+  color:var(--accent);
+  font-size:13px;
+  border-left:1px solid #ffffff40;
+  padding-left:15px;
+}
+.onRoad svg { grid-column:span 2; width:29px; height:29px }
+.onRoad strong { font-size:18px }

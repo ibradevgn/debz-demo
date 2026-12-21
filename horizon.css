@@ -1,0 +1,426 @@
+/* Horizon 2060 — surfaces et navigation communes */
+:root {
+  --night: var(--deep);
+  --glass: #ffffff12;
+  --rim: #ffffff30;
+  --paper: var(--mist);
+  --aura:linear-gradient(155deg,var(--night) 42%,#3A2940);
+  --selection:var(--accent);
+}
+nav :focus-visible { outline-color:var(--brand) }
+:is([data-page="shop"],[data-view="route"]) { background:var(--paper); min-height:100dvh }
+[data-page="shop"] .hero {
+  background:var(--aura);
+  isolation:isolate;
+}
+.balance::after { display:none }
+.hero .portrait {
+  width:40%;
+  height:auto;
+  max-width:192px;
+  aspect-ratio:1;
+  right:5%;
+  top:50%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:url(famille-kampala.jpg) 45% center/cover;
+  filter:grayscale(1);
+  box-shadow:0 0 0 1px #ffffff35;
+}
+.hero .portrait::before,.hero .portrait::after { display:none }
+.hero h1 { font-weight:650; letter-spacing:-.035em }
+.hero .sun {
+  background:var(--accent);
+  color:var(--night);
+  box-shadow:0 4px 24px transparent;
+  font-family:var(--display);
+  font-weight:620;
+}
+.departments button span {
+  border-radius:22px;
+  background:white;
+  box-shadow:inset 0 0 0 1px #58226e0b,0 5px 12px #100e2109;
+}
+ .departments button:nth-child(n) span { background:white; box-shadow:0 0 0 1px var(--line) }
+.pick,.job { border:1px solid var(--line); box-shadow:none }
+.pick:nth-child(n) .photos,.item .photos { background:var(--paper); border-color:transparent }
+.pickActions .quantity,.item .quantity:not(.selected) button { background:var(--night) }
+.pickActions .quantity button { background:transparent;color:var(--accent) }
+.pickActions .quantity:not(.selected) button { border-radius:50% }
+.pickActions .quantity:not(.selected) { border-radius:50% }
+.pickInfo strong { color:var(--ink) }
+@media(max-width:759px) {
+  [data-page="shop"]:has(.welcome) {
+    background:linear-gradient(var(--night) env(safe-area-inset-top, 0px),var(--paper) 0);
+    header,.lookup { background:var(--night) }
+    .hero { background:var(--aura); border-radius:0 0 32px 32px }
+    .hero .portrait { width:38%; top:50%; right:6%; height:auto; border-radius:50% }
+    .currency { background:var(--glass); border-radius:25px; padding-inline:10px; min-height:40px }
+  }
+}
+@media(max-width:359px) {
+  [data-page="shop"]:has(.welcome) .currency { padding-inline:5px; gap:3px }
+}
+@media(min-width:760px) {
+  .departments { background:white; border:1px solid var(--line) }
+}
+
+/* Tournée — chaque segment correspond à un état métier. */
+main[data-view="route"] { --panel:var(--paper) }
+[data-view="route"] .balance {
+  background:var(--aura);
+  padding:16px 18px;
+  gap:8px;
+  border-radius:26px;
+}
+.balance::before { display:none }
+.balance::after { opacity:.36; left:14%; width:90%; border-radius:0 }
+.onRoad {
+  border:1px solid var(--rim);
+  padding:6px 12px;
+  border-radius:20px;
+  color:var(--accent);
+  background:var(--glass);
+  font:550 13px var(--display);
+}
+.onRoad[aria-pressed=true] { color:var(--night);background:var(--accent) }
+.onRoad svg { width:26px;height:26px }
+.driverFilters { background:#eae5f0; border:none; border-radius:18px }
+.driverFilters button { border-radius:15px; font-family:var(--display); font-weight:620 }
+.driverFilters [aria-pressed=true] { background:var(--night);color:white }
+.driverFilters [aria-pressed=true] span { background:transparent; color:var(--accent) }
+.jobList { gap:12px }
+.job { padding:15px 17px }
+.job .destination { margin:11px 0 14px }
+.job .meta { font-size:14px }
+.job .jobIcon { border-radius:16px }
+.journey { display:flex; gap:4px; margin-bottom:10px }
+.journey i { flex:1; background:#ece7f1; height:4px; border-radius:3px }
+.journey .reached { background:var(--brand) }
+.job[data-state=preparing] .reached,.job[data-state=in_delivery] .reached { background:#006b57 }
+.journey + .cargo { border:0; padding:0 }
+@media(max-width:759px) {
+  main[data-view="route"]:has(.balance) {
+    background:linear-gradient(var(--night) 150px,var(--paper) 150px);
+    header,.roundTop { color:white; background:var(--night); margin:0 calc(-1 * var(--pad)); padding-inline:var(--pad); border:0 }
+    header { height:62px }
+    header img { content:url(debz-blanc.svg) }
+    header small,.driverAccount,.refresh { color:white; background:var(--glass); border:1px solid var(--rim) }
+    .roundTop { padding-block:10px }
+    .roundTop h1 { font-weight:630 }
+    .roundTop p { color:var(--mist) }
+    .roundTop p svg { color:var(--accent) }
+    .balance { margin-inline:calc(-1 * var(--pad)); border-radius:0 0 32px 32px; padding:12px var(--pad) 23px }
+    .balance::after { left:18%; opacity:.52 }
+    .funds strong { font-size:clamp(23px,7.3vw,35px); letter-spacing:-.035em }
+    .funds { color:var(--accent) }
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+
+  .journey .reached { transform-origin:left; animation:reveal .45s ease-out both }
+  .pickActions button:active,.onRoad:active { transform:scale(.94) }
+
+  @keyframes reveal { from { transform:scaleX(.1) } }
+}
+
+.pickActions .quantity:not(.selected),.item .quantity:not(.selected) button {
+  background:var(--brand);
+  box-shadow:none;
+  color:var(--accent);
+}
+.job[data-state=preparing] .reached,.job[data-state=in_delivery] .reached { background:var(--jade) }
+/* Navigation claire, avec le prune du monogramme. */
+nav {
+  bottom:max(14px,var(--safe));
+  width:min(calc(100% - 24px),calc(var(--shell) - 24px));
+  background:white;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding-block:2px;
+  box-shadow:0 3px 12px #29162510;
+}
+nav button { min-height:52px; border-radius:15px; color:var(--muted); font-weight:520 }
+nav [aria-current="page"] {
+  background:transparent;
+  color:var(--brand);
+  font-weight:650;
+}
+nav button svg, [data-page="driver"] nav button svg {
+  width:34px;
+  height:26px;
+  padding:3px 7px;
+  margin:0 auto 2px;
+  border-radius:10px;
+  color:inherit;
+}
+nav [aria-current="page"] svg { background:var(--selection); color:var(--brand) }
+.driverFilters { background:white; border:1px solid var(--line) }
+.driverFilters [aria-pressed=true], .filters [aria-pressed=true] {
+  color:var(--brand);
+  background:transparent;
+  box-shadow:none;
+  font-weight:650;
+  position:relative;
+}
+.driverFilters [aria-pressed=true]::after, .filters [aria-pressed=true]::after {
+  content:"";
+  position:absolute;
+  bottom:2px;
+  left:50%;
+  transform:translateX(-50%);
+  width:22px;
+  height:2px;
+  border-radius:2px;
+  background:currentColor;
+}
+.driverFilters [aria-pressed=true] span { background:var(--selection); color:inherit }
+.quick,[role="alert"]:not(:empty) { bottom:calc(74px + max(14px,var(--safe))) }
+.chatBubble {
+  display:grid;
+  place-items:center;
+  background:white;
+  border:1px solid var(--line);
+  box-shadow:0 3px 12px #29162520;
+}
+.chatBubble[hidden] { display:none }
+.departments button span {
+  color:var(--brand);
+  padding:0;
+  width:54px;
+  border-radius:18px;
+}
+@media(max-width:759px) {
+  [data-page="shop"]:has(.welcome) {
+    header { height:56px }
+    header img { width:80px }
+    .hero { padding-block:10px 12px; border-radius:0 0 24px 24px }
+    .hero h1 { font-size:clamp(20px,5.65vw,26px); margin:3px 0 0; line-height:1.04 }
+    .hero .portrait { width:92px; right:9% }
+    .hero .sun {
+      background:none; color:var(--accent); box-shadow:none;
+      font-size:14px; padding:0; min-height:44px; margin-bottom:-7px;
+    }
+    .hero.compact {
+      display:flex;
+      gap:6px;
+      align-items:center;
+      justify-content:space-between;
+      padding-block:10px 12px;
+    }
+    .compact h1 { display:none }
+    .compact .portrait { position:static; transform:none; width:42px; flex:none }
+    .compact .portrait::before,.compact .portrait::after,.compact .portrait i { display:none }
+    .compact small { font-size:12px; margin-right:auto }
+    .compact small svg { display:none }
+    .compact .sun { margin:0; font-size:13px; gap:4px; line-height:1.15 }
+  }
+  .departments { margin-top:12px }
+  .departments button { font-size:13px }
+  .section-title h2 { font-size:22px }
+  .welcome + .section-title { margin:2px 0 }
+}
+@media(max-width:359px) {
+  [data-page="shop"]:has(.welcome) .hero:not(.compact) .portrait { width:80px }
+  [data-page="shop"]:has(.welcome) .compact .sun { font-size:12px }
+  .departments button span { width:48px }
+  nav { padding-inline:3px }
+  nav button { font-size:10px }
+}
+/* Estomper le contenu qui défile derrière la zone du geste système. */
+body:has(nav:not([hidden]))::after {
+  content:"";
+  position:fixed;
+  z-index:2;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(100%,var(--shell));
+  height:calc(24px + max(14px,var(--safe)));
+  background:linear-gradient(transparent,var(--paper) 22px);
+  pointer-events:none;
+}
+body:has(.accepting)::after { display:none }
+@media(min-width:760px) {
+  .hero h1 { font-size:clamp(24px,3.25vw,34px); max-width:55% }
+  .hero .portrait { max-width:164px }
+}
+
+ .hero em,.hero small svg { color:var(--accent) }
+[data-page="shop"] .hero h1 { font-weight:610; letter-spacing:-.022em }
+[data-page="shop"] .section-title h2 { font-weight:650; letter-spacing:-.025em }
+.lookup input,.currency,.section-title .link { font-family:var(--display); font-weight:520 }
+.pickInfo { font-weight:610; letter-spacing:-.012em; line-height:1.19 }
+.pickInfo strong { font-weight:670; letter-spacing:-.012em }
+.pickInfo small { letter-spacing:0 }
+.departments button { font-weight:560 }
+.pickActions .love { color:var(--muted) }
+
+
+
+/* Tournée et missions */
+main[data-page="driver"] { padding-bottom:calc(108px + var(--safe)); --muted:var(--secondary) }
+main[data-page="driver"] > header { height:56px }
+main[data-view="route"]:has(.balance) .roundTop { padding-block:3px 9px }
+main[data-view="route"] .roundTop h1 { font-size:26px }
+main[data-view="route"]:has(.balance) .balance {
+  padding:9px var(--pad) 14px; gap:10px; border-radius:0 0 25px 25px;
+  color:white; background:var(--deep); box-shadow:none;
+}
+.balance:has(.rideBudget)::before,.balance:has(.rideBudget)::after { display:none }
+.rideCounts,.rideBudget { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:13px; gap:6px }
+.rideCounts span { flex:1; text-align:center; font-size:clamp(12px,3.4vw,14px) }
+.rideCounts span+span { border-left:1px solid #ffffff33 }
+.rideCounts strong { display:block; font:650 23px/1.15 var(--display) }
+.rideCounts+.rideBudget { border-top:1px solid #ffffff30; padding-top:8px }
+.rideBudget strong { font:620 17px var(--display); white-space:nowrap }
+[data-page="driver"] .driverFilters { margin:13px 0; display:flex }
+[data-page="driver"] .driverFilters button { padding:4px; min-width:0 }
+.jobList .job { padding:12px 14px }
+.jobList .job .destination { margin:8px 0; gap:10px; line-height:1.3 }
+.jobList .destination strong { font-size:19px }
+.jobList .job .meta,.parcelLines { display:block; font:400 13px/1.4 var(--body,system-ui); color:var(--secondary) }
+.parcelLines { margin-top:3px; color:var(--ink) }
+.jobFoot { padding-top:8px; border-top:1px solid var(--line); flex-wrap:wrap; gap:4px }
+.jobFoot strong { color:var(--brand); font-size:15px }
+.parcelPic { width:58px; height:62px; flex:none; padding:5px; border-radius:14px; background:var(--mist); display:flex; align-items:center; justify-content:center; color:var(--brand) }
+.parcelPic img { min-width:0; max-width:100%; height:100%; object-fit:contain }
+[data-page="driver"] .stageHead { padding:11px 14px; border-radius:18px }
+.stageHead h1 { margin:5px 0 9px; font-size:21px }
+.stageHead .track { margin:0 }
+.stageHead .track .done { border-color:var(--mint) }
+.mission { padding:14px; margin:10px 0 0 }
+.mission form { padding:0; border:0; margin:8px 0 }
+.mission h2 { display:flex; align-items:center; gap:6px; font-size:20px }
+.mission p { margin:8px 0; font-size:14px; line-height:1.4 }
+.mission .goodsLine,.mission .check { display:flex; align-items:center; gap:9px; margin:8px 0; font-size:14px }
+.mission .check { flex-wrap:wrap; padding:8px }
+.mission .check input { margin:0 }
+.mission .check .parcelPic { width:42px; height:48px; padding:2px }
+.mission .cost { margin:8px 0; padding:10px 0; font-size:14px }
+.mission .cost strong { color:var(--brand) }
+.mission .rideCall small { font-size:15px; color:var(--ink) }
+.mission .rideCall a { color:var(--brand); background:var(--accent); border-radius:16px; gap:7px }
+.mission .caution { font-size:14px; padding:12px; color:var(--warm); background:var(--cream); border-radius:14px }
+.mission .support { color:var(--brand); background:white; border-radius:14px; padding:10px 12px; font-size:14px }
+.mission .incidentForm summary { color:var(--danger); min-height:44px; padding-block:12px }
+.mission [name=montant] { margin-bottom:2px; font-variant-numeric:tabular-nums }
+.mission #approval { padding:8px; background:var(--cream); color:var(--warm); border-radius:12px; font-size:14px }
+.mission #receiptState:not(:empty) { display:block; color:var(--jade); margin:6px 0 }
+.mission .receipt { margin:10px 0; flex-wrap:wrap; min-height:48px }
+.mission .wide { min-height:48px; margin-top:10px; font-size:16px }
+.remaining { text-align:center }
+.codeLabel { margin:14px 0 5px }
+.codeBoxes { display:block; position:relative; margin-top:6px }
+.mission .codeBoxes input { position:absolute; inset:0; height:100%; opacity:0; margin:0; cursor:text }
+.codeBoxes > span { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
+.codeBoxes i { border:1px solid #a79bad; background:var(--mist); border-radius:12px; height:52px; display:grid; place-items:center; font:650 22px var(--display); color:var(--brand) }
+.codeBoxes:focus-within i { border-color:var(--brand) }
+.codeBoxes:focus-within i:empty:not(i:empty ~ i),.codeBoxes:focus-within i:last-child:not(:empty) { outline:2px solid var(--brand) }
+[data-page=driver] .rideError { display:block; flex-basis:100%; margin:5px 0; color:var(--danger); font:500 13px/1.35 system-ui }
+[data-page=driver] .status[data-state=incident] { background:var(--cream); color:var(--danger) }
+@media(min-width:760px) { main[data-view="route"]:has(.balance) .balance { border-radius:22px } }
+html:has([data-page="driver"]) { scroll-padding-block:12px calc(92px + var(--safe)) }
+main[data-page="driver"][data-view="mission"] { padding-bottom:calc(112px + var(--safe) + var(--ride-keyboard,0px)) }
+.mission details:not(.incidentForm) summary { color:var(--brand) }
+.mission .incidentForm[open] { padding-bottom:10px }
+[data-page=driver] .rideBudget strong,[data-page=driver] .jobFoot strong,[data-page=driver] .cost strong { letter-spacing:0; word-spacing:1px }
+.rideGreeting { font-size:13px; font-weight:500 }
+[data-page=driver] .rideCounts strong { font-size:20px }
+main[data-view="route"]:has(.balance) .roundTop { padding-block:0 4px }
+main[data-view="route"]:has(.balance) .balance { padding-block:6px 12px }
+@media(max-width:759px) {
+  main[data-view="route"]:has(.balance) > header { height:52px }
+  main[data-view="route"]:has(.balance) .roundTop h1 { font-size:24px }
+}
+@media(max-width:759px) {
+  main[data-view="route"]:has(.balance) { background:linear-gradient(var(--night) 110px,var(--paper) 110px) }
+}
+
+/* Assistance de tournée */
+[data-view=help] .work { --help-border:1px solid var(--line) }
+[data-view=help] .work h1 { margin:0 0 14px }
+[data-view=help] .work h2 { font-size:17px; line-height:1.2; margin:19px 0 11px }
+.helpIntro,.resumeRide { padding:14px; border-radius:20px; background:var(--accent) }
+.helpIntro > div,.resumeRide,.rideWhatsApp,.helpAnswers summary { display:flex; align-items:center; gap:10px }
+.helpIntro > div > svg { width:50px; flex:none; color:var(--brand) }
+[data-view=help] .helpIntro h2,[data-view=help] .resumeRide h2 { margin:0 }
+.helpIntro p,.helpAnswers p { color:var(--secondary); font:400 14px/1.4 system-ui; margin:4px 0 0 }
+.rideWhatsApp { color:white; background:var(--brand); border-radius:24px; justify-content:center; font:600 15px/1.2 var(--display); text-decoration:none; min-height:46px; margin-top:12px; text-align:center; padding:7px 10px }
+.rideWhatsApp svg { flex:none }
+.resumeRide { justify-content:space-between; background:var(--deep); color:white; margin-bottom:10px }
+.resumeRide small { color:var(--accent); font-size:12px; overflow-wrap:anywhere }
+[data-view=help] .resumeRide h2 { margin:4px 0; overflow-wrap:anywhere }
+.resumeBtn { flex:0 0 41%; color:var(--brand); background:white; font:600 14px/1.2 var(--display); padding:8px; border-radius:16px }
+.helpTopics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.helpTopics button { display:flex; flex-direction:column; gap:5px; align-items:center; justify-content:center; min-height:74px; border:var(--help-border); border-radius:17px; background:white; color:var(--ink); font:600 14px/1.2 var(--display); padding:7px 3px }
+.helpTopics svg { color:var(--brand) }
+.helpTopics [aria-pressed=true] { color:var(--brand); border-color:currentColor; background:var(--accent) }
+.helpAnswers details { background:white; border:var(--help-border); padding:0 13px; margin:6px 0; border-radius:15px }
+.helpAnswers summary { justify-content:space-between; min-height:48px; list-style:none; padding:8px 0; font:550 15px/1.3 var(--display); color:var(--ink) }
+.helpAnswers summary::-webkit-details-marker { display:none }
+.helpAnswers summary svg { flex:none; width:16px; color:var(--brand); transform:rotate(90deg) }
+.helpAnswers details[open] summary svg { transform:rotate(-90deg) }
+.helpAnswers details[open] { padding-bottom:12px }
+.helpAnswers details[open] summary { color:var(--brand) }
+.helpAnswers .rideWhatsApp { background:var(--accent); color:var(--brand); font-size:14px }
+[data-view=help][data-offline] .rideWhatsApp { display:none }
+@media(max-width:374px) {
+  .helpIntro,.resumeRide { padding:12px }
+  .helpIntro > div > svg { width:42px }
+  .rideWhatsApp { font-size:14px; gap:6px }
+  .helpTopics button { font-size:13px }
+}
+
+/* Tournée : compteurs interactifs et historique par date */
+html:has([data-view=route]) { overscroll-behavior-y:contain }
+[data-view=route][data-pull]::before {
+  content:attr(data-pull); display:block; text-align:center; color:white; background:var(--deep); padding:9px; font-size:14px;
+}
+.rideCounts button { flex:1; background:transparent; color:white; padding:6px 0; border:1px solid transparent; font-size:clamp(12px,3.3vw,14px); font-weight:500; border-radius:15px }
+.rideCounts button[aria-pressed=true] { background:var(--accent); color:var(--brand) }
+.rideCounts button:focus-visible { outline:2px solid var(--mint) }
+.rideCounts + .rideBudget { padding-block:9px 2px }
+.balance + .jobList { margin-top:14px }
+.jobFoot { font-size:13px; color:var(--secondary); font-weight:500 }
+.job .jobRef { display:block; margin-top:4px; font-size:11px; color:var(--secondary) }
+.pastTotals { display:flex; width:100%; justify-content:space-between; font-size:14px }
+.pastTotals span:last-child { text-align:right }
+.pastTotals strong { display:block; font:650 21px/1.4 var(--display); letter-spacing:0 }
+.rideDay h2 { font-size:16px; margin:2px 0 10px }
+.rideDay .job { width:100%; margin-bottom:8px }
+.rideDay .job .destination strong { font-size:16px; line-height:1.3 }
+.rideDay[hidden],.rideDay .job[hidden] { display:none }
+.historyTools input { margin:0 0 12px }
+.pastDetail .goodsLine { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line) }
+.pastDetail h2 { margin:14px 0 6px }
+.pastDetail p { margin:4px 0 10px }
+.pastDetail .cost { flex-wrap:wrap; gap:6px }
+.manualSync { width:100%; color:var(--secondary); background:transparent; font-size:13px; font-weight:500 }
+@media(min-width:760px) { .historyTools { grid-area:1/2 } }
+
+.roundTop { justify-content:space-between; gap:8px }
+.roundTop > div:first-child { min-width:0; overflow-wrap:anywhere }
+.roundTop .dayRing { flex:0 0 72px; height:72px; position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; color:white }
+.dayRing svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); fill:none; stroke:#ffffff35; stroke-width:4 }
+.dayRing circle:last-child { stroke:var(--mint) }
+.dayRing strong { font:650 16px/1.2 var(--display) }
+.dayRing span { font-size:11px; line-height:1.4 }
+.routeDay { display:grid; gap:10px; min-width:0 }
+.routeDay h2 { font:620 16px/1.3 var(--display); margin:0 }
+.dayEnd > svg { color:var(--brand); width:36px; height:36px }
+.dayEnd .link { margin-top:8px }
+.emptyJob.dayEnd > svg { padding:9px; width:46px; height:46px; stroke-width:2.5 }
+
+main[data-page=driver] > .work { padding-top:16px }
+.routeBrand { display:flex; align-items:center; gap:9px; margin-bottom:10px }
+.routeBrand img { width:80px }
+.routeBrand small { font:500 11px/1.6 system-ui; padding:0 7px; border-radius:20px; background:var(--glass); color:white }
+@media(min-width:760px) {
+  .routeBrand img { content:url(debz-entete.svg) }
+  .routeBrand small { color:var(--brand); background:var(--accent) }
+  .roundTop .dayRing { background:var(--night); border-radius:50% }
+}
+@media(max-width:759px) {
+  main[data-view=route]:has(.balance) { background:linear-gradient(var(--night) calc(40px + env(safe-area-inset-top, 0px)), var(--paper) 0) }
+}

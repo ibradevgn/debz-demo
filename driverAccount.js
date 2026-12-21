@@ -1,0 +1,92 @@
+import {pledgeList} from "./driverEntry.js";
+import { button, esc, icon } from "./ui.js";
+import { rounds, today, gnf, driverIdentity } from "./rounds.js";
+import { historyPeriod } from "./roundViews.js";
+
+export const accountPages = ["account","driverInfo","activity","preferences","zone","security","rules","privacy","availability","earnings"];
+const row = (id, image, label, value="") => button(id,
+  icon(image) + "<span>" + label + "</span><small>" + esc(value) + "</small>" + icon("chevron"), "accountRow");
+const group = (name,body) => `<section class="accountGroup"><h2>${name}</h2><div>${body}</div></section>`;
+const heading = title => button("account","‹ Mon compte","link") + `<h1>${title}</h1>`;
+const info = (title,text) => `<article class="rideInfo"><h2>${title}</h2><p>${text}</p></article>`;
+const fact = (name,value) => `<div class="rideFact"><span>${name}</span><strong>${esc(value)}</strong></div>`;
+export function activityCounts(list,day=today()) {
+  const delivered = rounds(list,day).history.filter(m => m.etat !== "cancelled");
+  return ["today","week","all"].map(period => historyPeriod(delivered,period,day).length);
+}
+const stats = list => `<div class="rideStats">${activityCounts(list).map((n,i)=>
+  `<div><strong>${n}</strong>${["Aujourd’hui","Cette semaine","Total"][i]}</div>`).join("")}</div>`;
+const toggle = (id,image,title,prefs,available=true) => `<button type="button" class="accountRow notifySwitch"
+  data-pref="${id}" role="switch" aria-checked="${Boolean(available && prefs[id])}" ${available?"":"aria-disabled=\"true\""}>
+  ${icon(image)}<span>${title}</span><i aria-hidden="true"></i></button>`;
+export function driverAccount({page,missions,api,token,contact,prefs,period,capabilities,profile}) {
+  const identity = driverIdentity(missions,api,profile);
+  const name = identity.name || (token && contact) || "Livreur DEBZ";
+  const initials = identity.name ? identity.name[0].toUpperCase() : "";
+  const city = identity.city || "Zone à confirmer";
+  const card = `<div class="identityCard"><div class="identityName">
+    <span class="monogram">${esc(initials) || icon("account")}</span>
+    <div><h2>${esc(name)}</h2><small>Livreur DEBZ · ${esc(city)}</small></div></div></div>`;
+  const auth = token ? button("logout","Se déconnecter","wide soft") : api ?
+    button("login","Se connecter") : button("switch","Démo · Mode client","wide soft");
+  const r = rounds(missions);
+  const areas = [...new Set(r.active.map(m=>m.proche?.quartier).filter(Boolean))];
+  const language = fact("Langue de l’application","Français");
+  const preview = api && !token ? "" : group("Livraisons effectuées",stats(missions));
+  switch(page) {
+    case "account": return `<h1>Mon compte</h1>${card}${preview}` +
+      group("Mon espace professionnel",
+        row("driverInfo","account","Mes informations") +
+        row("zone","pin","Ma zone de livraison",city) +
+        row("activity","history","Mon activité") +
+        row("filter:history","orders","Mes missions","Historique")) +
+      group("Réglages",row("preferences","tune","Préférences") + row("availability","calendar","Ma disponibilité")) +
+      group("Assistance et confidentialité",row("help","help","Centre d’aide") +
+        `<a class="accountRow" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}<span>WhatsApp</span><small></small><span>↗</span></a>` +
+        row("rules","document","Conditions d’utilisation") + row("privacy","shield","Confidentialité") +
+        row("security","lock","Sécurité du compte")) + auth;
+    case "driverInfo": return heading("Mes informations") + card +
+      group("Profil professionnel",fact("Rôle","Livreur") + (profile?.identifiant ? fact("Identifiant",profile.identifiant):"") + (profile?.telephone ? fact("Téléphone",profile.telephone):"") + fact("Ville",city) + fact("Pays","Guinée") +
+      fact("Session",api ? token ? "Pilote connecté" : "Non connectée" : "Démonstration")) +
+      info("Modifier mes informations","Pour corriger vos coordonnées ou votre zone, contactez DEBZ.") + button("help","Contacter DEBZ","wide soft");
+    case "zone": return heading("Ma zone de livraison") + info(esc(city),"Les quartiers ci-dessous correspondent aux missions ouvertes dans votre tournée.") +
+      group("Quartiers de la tournée",areas.map(a=>fact(a,r.active.filter(m=>m.proche?.quartier===a).length)).join("") || '<p>Aucun quartier pour le moment.</p>') + button("next","Voir ma tournée");
+    case "activity": {
+      const history = historyPeriod(r.history,period);
+      const paid = history.filter(m=>m.montantPaye != null);
+      const delivered = history.filter(m=>m.etat!=="cancelled").length;
+      return heading("Mon activité") + preview +
+        `<p class="rideHint">Calculé sur l’historique disponible.</p>
+        <div class="driverFilters">${[["today","Aujourd’hui"],["week","Cette semaine"],["all","Toutes"]].map(([k,t])=>`<button data-action="stats:${k}" aria-pressed="${k===period}">${t}</button>`).join("")}</div>`+
+        group("Bilan de la période",fact("Livraisons réussies",delivered)+fact("Missions annulées",history.length-delivered)+
+        fact("Achats enregistrés",paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—")) +
+        '<p class="rideHint">Les achats correspondent aux courses des clients. Ils sont exclus de votre rémunération.</p>' +
+        group("Rémunération",row("earnings","document","Mes revenus","Indisponibles")) +
+        button("filter:history","Voir l’historique");
+    }
+    case "preferences": return heading("Préférences") +
+      group("Alertes de mission",toggle("notify","alerts","Notifications",prefs) +
+        toggle("sound","sound","Son des alertes",prefs,prefs.notify && capabilities.sound) +
+        toggle("vibrate","vibrate","Vibrations",prefs,prefs.notify && capabilities.vibrate)) +
+      `<p class="rideHint">Les nouvelles missions sont signalées quand la tournée est ouverte et actualisée. Réglages enregistrés sur cet appareil.</p>
+      ${!capabilities.vibrate?'<p class="rideHint">Vibrations indisponibles sur ce navigateur.</p>':""}
+      ${!capabilities.sound?'<p class="rideHint">Son indisponible sur ce navigateur.</p>':""}
+      ${prefs.notify ? button("tryAlert","Tester une alerte","wide soft") : ""}
+      <p id="alertPreview" role="status"></p>`+
+      group("Langue",language);
+    case "availability": return heading("Ma disponibilité") +
+      info("Informer DEBZ","Choisissez le message à préparer dans WhatsApp. Seule l’équipe DEBZ peut confirmer un changement d’affectation. Vos missions actuelles restent dans votre tournée.") +
+      ["Je suis disponible pour de nouvelles missions.","Je souhaite suspendre les nouvelles affectations."].map((text,i)=>
+        `<a class="rideWhatsApp" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour DEBZ, "+text)}">${icon("phone")}${i?"Demander une pause":"Signaler ma disponibilité"}</a>`).join("");
+    case "earnings": return heading("Mes revenus") + info("Rémunération indisponible","Le service ne fournit pas encore les rémunérations, primes ou règlements. Pour une question sur votre paiement, contactez DEBZ.") + button("help","Centre d’aide");
+    case "security": return heading("Sécurité du compte") +
+      info("Protéger mon accès","Gardez votre code de connexion confidentiel. Sur un appareil partagé, déconnectez-vous après la tournée.")+
+      info("Code de remise","Saisissez-le uniquement sur place pour la commande concernée. Ne l’envoyez jamais par messagerie.") + (api?auth:"");
+    case "rules": return heading("Conditions d’utilisation") + pledgeList() +
+      info("Environnement de test","Utilisez des données fictives. Aucune livraison réelle ni rémunération n’est déclenchée par cette démonstration.")+
+      info("Pendant la tournée","Respectez le budget et les consignes. Demandez l’accord de DEBZ avant tout changement. Signalez les incidents depuis la mission.");
+    case "privacy": return heading("Confidentialité") +
+      info("Données des destinataires","Utilisez les coordonnées uniquement pour assurer la livraison. Ne photographiez pas le destinataire. Les coordonnées sont masquées dans l’historique.")+
+      info("Sur cet appareil","Les préférences d’alerte sont locales. Les brouillons de mission restent en mémoire pendant la session. Les messages WhatsApp sont envoyés uniquement après votre intervention.");
+  }
+}

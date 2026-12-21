@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEBZ · Identité visuelle</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="palette.css" />
+    <link rel="stylesheet" href="charte.css" />
+  </head>
+  <body>
+    <header>
+      <img src="debz.svg" alt="DEBZ" /><span
+        >Horizon 2060</span
+      >
+    </header>
+    <main>
+      <section class="cover">
+        <div>
+          <small>Mamou · Guinée</small>
+          <h1>Même loin,<br />prenez soin<br /><em>des vôtres.</em></h1>
+        </div>
+        <img src="debz-blanc.svg" alt="DEBZ sur fond prune" />
+      </section>
+      <h2><span>01</span> La signature</h2>
+      <p>
+        Deux plis dessinent un envoi au creux du D. Le premier évoque la main qui offre, le second celle qui reçoit. Garder autour du logo une marge au moins égale à l’épaisseur du E.
+      </p>
+      <div class="marks">
+        <a download href="debz.svg"
+          ><img src="debz.svg" alt="DEBZ" /><span>Fond clair · SVG ↓</span></a
+        >
+        <a download href="debz-blanc.svg"
+          ><img src="debz-blanc.svg" alt="DEBZ" /><span
+            >Fond foncé · SVG ↓</span
+          ></a
+        >
+        <a download href="icon.svg"
+          ><img src="icon.svg" alt="Symbole" /><span>Icône · SVG ↓</span></a
+        >
+      </div>
+      <p>
+        En dessous de 80 px de largeur, privilégier le symbole seul. Sur une
+        photo, placer la signature sur un aplat blanc ou nuit.
+      </p>
+      <h2><span>02</span> Les couleurs</h2>
+      <p>
+        Choisir une couleur pour copier sa valeur. Le pli jade devient menthe sur fond nuit. Le prune identifie les actions et le lilas signale la sélection.
+      </p>
+      <div class="palette">
+        <button data-key="brand">Prune<small>Actions et liens</small></button>
+        <button data-key="deep">Aubergine<small>Bannières</small></button>
+        <button data-key="ink">Encre<small>Texte principal</small></button>
+        <button data-key="accent">Lilas<small>Sélection</small></button>
+        <button data-key="mint">Menthe<small>Ajout au panier</small></button>
+        <button data-key="warm">Terracotta<small>Famille et offres</small></button>
+        <button data-key="cream">Crème<small>Fond famille</small></button>
+        <button data-key="secondary">Gris<small>Descriptions</small></button>
+        <button data-key="white">Blanc<small>Cartes</small></button>
+        <button data-key="mist">Brume<small>Fonds légers</small></button>
+        <button data-key="jade">Jade<small>Confirmation</small></button>
+        <button data-key="danger">Grenat<small>Erreur sur clair</small></button>
+        <button data-key="orchid">Orchidée<small>Pli du logo</small></button>
+      </div>
+      <output aria-live="polite"></output>
+      <h2><span>03</span> La typographie</h2>
+      <div class="type">
+        <section>
+          <small>Outfit · 500–800</small>
+          <h3>Une attention<br />pour la famille.</h3>
+          <p>
+            Titres de 22 à 38 px. Noms de produits à 16 px. Garder les accents
+            sur les capitales.
+          </p>
+        </section>
+        <section>
+          <small>Système · 400–600</small>
+          <p class="demo">
+            Votre commande est en route vers Abattoir I, à Mamou.
+          </p>
+          <strong>200 000 GNF &nbsp; · &nbsp; 56,00 $US</strong>
+          <p>
+            Texte courant de 15 à 16 px. Champs à 16 px. Informations
+            secondaires de 13 à 14 px.
+          </p>
+        </section>
+      </div>
+      <h2><span>04</span> Les usages</h2>
+      <div class="usages">
+        <a href="./">Boutique client →</a
+        ><a href="./?livreur">Tournée livreur →</a>
+      </div>
+    </main>
+    <footer>DEBZ &nbsp; / &nbsp; Identité mobile &nbsp; · &nbsp; 2026</footer>
+    <script>
+      for (const el of document.querySelectorAll("[data-key]")) {
+        const value = getComputedStyle(document.documentElement)
+          .getPropertyValue("--" + el.dataset.key)
+          .trim();
+        el.style.setProperty("--swatch", value);
+        const code = document.createElement("code");
+        code.textContent = value;
+        el.append(code);
+        el.onclick = async () => {
+          let result = value;
+          try {
+            await navigator.clipboard.writeText(value);
+            result += " copié";
+          } catch {
+            result += " · à copier manuellement";
+          }
+          document.querySelector("output").textContent = result;
+        };
+      }
+    </script>
+  </body>
+</html>

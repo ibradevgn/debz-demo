@@ -1,0 +1,17 @@
+export const weights = {
+  "pack-famille": 69,
+  "pack-grande-famille": 119,
+  "pack-essentiel": 15,
+  "riz-etuve-25": 25,
+  "riz-premium-50": 50,
+  "riz-ciao-50": 50,
+  "huile-1": 1,
+  "huile-5": 5,
+  "huile-10": 9,
+  "huile-20": 19,
+  "oignons-10": 10,
+  "oignons-25": 25,
+  "sucre-25": 25,
+  "sucre-50": 50,
+  "farine-luxe-50": 50,
+};
