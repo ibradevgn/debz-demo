@@ -125,7 +125,7 @@ export const catalog = [
     usd: 64,
     eur: 62,
     rayon: "epicerie",
-    images: ["sac-sucre", "bol-sucre"],
+    images: ["sac-sucre"],
   },
   {
     id: "farine-luxe-50",

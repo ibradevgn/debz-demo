@@ -838,7 +838,6 @@ function account() {
       row("help","help",t("Centre d’aide","Help center")) + whatsapp(t, null, true) +
       row("terms","document",t("Conditions d’utilisation","Terms of use")) +
       row("privacy","shield",t("Confidentialité","Privacy")) +
-      row("credits","document",t("Crédits photos","Photo credits")) +
       row("delete","lock",t("Gérer mes données","Manage my data")))}
     ${!api ? link("switch",t("Démo · Mode livreur","Demo · Driver mode")) : ""}
     ${connected ? link("logout",t("Se déconnecter","Sign out")) : ""}`;
@@ -915,17 +914,6 @@ const views = {
       : t("Le profil de démo, les proches, les favoris et les commandes sont enregistrés dans cet onglet. Utilisez uniquement des données fictives.","Your demo profile, recipients, favorites and orders are saved in this tab. Only use fictional information.")) +
     "</p><p>" + t("WhatsApp s’ouvre séparément. Vous choisissez d’envoyer le message.","WhatsApp opens separately. You decide whether to send a message.") + "</p></article>" +
     link("delete",t("Gérer mes données","Manage my data")),
-  // Page obligatoire tant que ces photos de Wikimedia Commons sont affichées (même liste que web/…/credits).
-  credits: () =>
-    heading(t("Crédits photos","Photo credits")) +
-    "<article><p>" + t("Photos partagées par leurs auteurs sur Wikimedia Commons. Nous les avons recadrées et réduites.","Photos shared by their authors on Wikimedia Commons. We cropped and resized them.") + "</p>" +
-    [
-      [t("Bol de sucre","Bowl of sugar"), "Douglas P Perkins", "Bowl_of_white_sugar.jpg", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0/"],
-      [t("Bol de riz étuvé","Bowl of parboiled rice"), "Uthman salma", "A_Bowl_of_Raw_Parboiled_Rice.jpg", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/"],
-    ].map(([title, author, file, licence, url]) =>
-      `<p><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong></a><br>${author} · <a href="${url}" target="_blank" rel="noopener noreferrer">${licence}</a></p>`
-    ).join("") +
-    "<p>" + t("Les images des produits sont des illustrations. L’emballage livré peut varier.","Product images are illustrations. The delivered packaging may vary.") + "</p></article>",
   delete: () =>
     heading(t("Gérer mes données", "Manage my data")) +
     "<p>" +

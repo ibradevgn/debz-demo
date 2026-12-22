@@ -7,7 +7,7 @@ const IMAGES = [
   "icon.svg", "192.png", "debz-blanc.svg", "debz-entete.svg", "courses.svg", "flux.svg", "ride.svg",
   "sac-premium.webp", "sac-lot.webp", "sac-sucre.webp", "sucre-25.webp", "ciao-5.webp", "ciao-10.webp",
   "ciao-20.webp", "oignons-rouges.webp", "oignons-ciao.webp", "farine-luxe.webp", "farine-agb.webp",
-  "bol-etuve.webp", "bol-jaune.webp", "bol-sucre.webp",
+  "bol-etuve.webp", "bol-jaune.webp",
 ];
 
 self.addEventListener("install", (e) => {
