@@ -23,7 +23,7 @@ nav :focus-visible { outline-color:var(--brand) }
   top:50%;
   transform:translateY(-50%);
   border-radius:50%;
-  background:url(famille-kampala.jpg) 45% center/cover;
+  background:none;
   filter:grayscale(1);
   box-shadow:0 0 0 1px #ffffff35;
 }

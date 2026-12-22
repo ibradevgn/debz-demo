@@ -238,7 +238,7 @@ input::placeholder {
   top: 6%;
   height: 93%;
   border-radius: 50% 50% 12px 50% / 40% 40% 12px 40%;
-  background: linear-gradient(25deg,#100e2166,transparent 55%),url(famille-kampala.jpg) 42% 40% / cover;
+  background: linear-gradient(25deg,#100e2166,transparent 55%);
 }
 .portrait::before {
   content: "";
