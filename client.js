@@ -229,8 +229,8 @@ function formatPicker(product, options) {
   if (options.length < 2) return "";
   return `<div class="formatPicker" role="group" aria-label="${t("Format", "Size")} · ${label(product.nom)}">
     ${options.map(({p,i,size,kind}) => `<button type="button" data-action="format:${i}"
-      aria-pressed="${p.id === product.id}" aria-label="${label(p.nom)} · ${size}${p.id === "riz-ciao-50" ? t(" transparent", " clear bag") : ""}${s.cart[p.id] ? " · " + s.cart[p.id] + t(" au panier"," in cart") : ""}">
-      <span>${size}</span>${kind ? `<small>${p.id === "riz-ciao-50" ? t("Transparent", "Clear bag") : kind}</small>` : ""}
+      aria-pressed="${p.id === product.id}" aria-label="${label(p.nom)} · ${size}${s.cart[p.id] ? " · " + s.cart[p.id] + t(" au panier"," in cart") : ""}">
+      <span>${size}</span>${kind ? `<small>${kind}</small>` : ""}
       ${s.cart[p.id] ? `<b>×${s.cart[p.id]}</b>` : ""}
     </button>`).join("")}
   </div>`;
@@ -270,7 +270,7 @@ function cards() {
   const home = page === "shop" && !query;
   if (home) {
     const featured = [
-      "riz-premium-50",
+      "riz-chameau-50",
       "pack-essentiel",
       "huile-20",
       "oignons-10",
@@ -410,7 +410,7 @@ function cartItem(p, i) {
   const options = optionsFor(p.id, products.map((p,i) => ({p,i})));
   const current = options.find(option => option.i === i);
   const format = current ? `<button class="cartSize" data-action="cartSize:${i}" aria-expanded="${editingFormat === i}">
-    ${current.size}${current.kind ? " · " + (p.id === "riz-ciao-50" ? t("Transparent","Clear bag") : current.kind) : ""} ${icon("chevron")}</button>` : cardDetail(p);
+    ${current.size}${current.kind ? " · " + current.kind : ""} ${icon("chevron")}</button>` : cardDetail(p);
   return `<article class="basket">
     ${photo(p)}
     <div class="cartInfo"><h3>${label(p.nom)}</h3>${format}</div>
@@ -418,7 +418,7 @@ function cartItem(p, i) {
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
     </button>
     ${editingFormat !== i ? "" : `<div class="cartOptions">${options.map(({p:v,i:j,size,kind}) =>
-      `<button data-action="swap:${i}:${j}" aria-pressed="${i === j}">${size} ${v.id === "riz-ciao-50" ? t("Transparent","Clear bag") : kind || ""}<span>${money(v.amount_cents)}</span></button>`).join("")}</div>`}
+      `<button data-action="swap:${i}:${j}" aria-pressed="${i === j}">${size} ${kind || ""}<span>${money(v.amount_cents)}</span></button>`).join("")}</div>`}
     <div class="row">${quantity(p,i)}<div class="cartPrice"><strong>${money(s.cart[p.id]*p.amount_cents)}</strong>
     <small>${money(p.amount_cents)}${t(" l’unité"," each")}</small></div></div>
   </article>`;

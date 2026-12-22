@@ -142,11 +142,11 @@ export const quartiers = [
 ];
 export const packs = {
   "pack-famille": [
-    "riz-premium-50",
+    "riz-subhada-50",
     "huile-20"
   ],
   "pack-grande-famille": [
-    "riz-premium-50",
+    "riz-subhada-50",
     "huile-20",
     "sucre-50"
   ],

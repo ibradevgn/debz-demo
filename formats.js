@@ -1,6 +1,6 @@
 // Only group known offers. The order, stock, amount and cart key remain per SKU.
 const families = [
-  [["riz-etuve-25", "25 kg"], ["riz-premium-50", "50 kg", "Premium"], ["riz-ciao-50", "50 kg", "Ciao"]],
+  [["riz-chameau-25", "25 kg"], ["riz-chameau-50", "50 kg"]],
   [["huile-5", "5 L"], ["huile-10", "10 L"], ["huile-20", "20 L"]],
   [["oignons-10", "10 kg"], ["oignons-25", "25 kg"]],
   [["sucre-25", "25 kg"], ["sucre-50", "50 kg"]],

@@ -98,10 +98,10 @@ function newTour() {
         numero: "DEBZ-MAM-2026-000001",
         etat: "confirmed",
         revision: 1,
-        articles: { "riz-premium-50": 1 },
-        achatPrevu: 200000,
+        articles: { "riz-subhada-50": 1 },
+        achatPrevu: 300000,
         proche: {...recipient},
-        lignes: ["1 × Riz Ciao Premium · 50 kg"],
+        lignes: ["1 × Riz Subhada · 50 kg"],
       },
       {
         numero: "DEBZ-MAM-2026-000002",
