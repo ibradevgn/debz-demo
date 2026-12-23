@@ -100,7 +100,7 @@ function historyList(rows,list,api) {
     <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round">
       <path d="M6 18 27 7l21 11v20L27 52 6 41zM6 18l21 11 21-11M27 29v23M16 13l21 11"/>
       <circle cx="45" cy="43" r="14" fill="white"/><path d="M45 34v9l6 4"/>
-    </svg><h2>Aucune livraison pour cette période</h2><p>Vos missions terminées apparaîtront ici.</p></article>`;
+    </svg><h2>${list.some(closed) ? "Aucune livraison pour cette période" : "Votre première livraison arrive bientôt"}</h2><p>Vos livraisons terminées apparaîtront ici, avec vos gains et vos photos.</p></article>`;
   const days = new Map();
   for (const m of rows) {
     const day = m.date?.slice(0,10) || "";
@@ -110,12 +110,22 @@ function historyList(rows,list,api) {
   return [...days].map(([day,items])=>`<section class="rideDay"><h2>${day ? date(day) : "Date indisponible"}</h2>
     ${items.map(m=>card(m,list.indexOf(m),api)).join("")}</section>`).join("") + '<p id="noMatch" hidden>Aucune mission pour cette référence.</p>';
 }
+// Le matin : ce qu'il peut gagner. Ensuite : ce qu'il a gagné, sur le total possible, avec une barre.
 function gainJour(list, api, {done,total}) {
-  const livrees = list.filter(m => m.etat === "delivered" && (m.date || "").slice(0,10) === today());
-  const gains = livrees.map(m => gain(m, api));
-  if (gains.some(g => g == null) || (api && !list.some(m => m.gain_gnf != null))) return null;
-  return `<div class="gainJour" role="img" aria-label="Gagné aujourd’hui : ${gnf(gains.reduce((a,b)=>a+b,0))}, ${done} livraisons sur ${total}">
-    <small>Gagné aujourd’hui</small><strong>${gnf(gains.reduce((a,b)=>a+b,0))}</strong>${total ? `<span>${done} sur ${total} livrées</span>` : ""}</div>`;
+  const jour = today();
+  const prevues = list.filter(m => m.etat !== "cancelled" && (m.proche?.jour || (closed(m) && m.date?.slice(0,10))) === jour);
+  const livrees = list.filter(m => m.etat === "delivered" && (m.date || "").slice(0,10) === jour);
+  const somme = arr => arr.reduce((a,b)=>a+b,0);
+  const gains = livrees.map(m => gain(m, api)), possibles = prevues.map(m => gain(m, api));
+  if ([...gains, ...possibles].some(g => g == null) || (api && !list.some(m => m.gain_gnf != null))) return null;
+  if (!total) return "";
+  const gagne = somme(gains), possible = Math.max(somme(possibles), gagne);
+  if (!done) return `<div class="gainJour" role="img" aria-label="À gagner aujourd’hui : ${gnf(possible)}">
+    <small>À gagner aujourd’hui</small><strong>${gnf(possible)}</strong><span>pour ${total} mission${total>1?"s":""}</span></div>`;
+  const pct = possible ? Math.round(100 * gagne / possible) : 100;
+  return `<div class="gainJour" role="img" aria-label="Gagné aujourd’hui : ${gnf(gagne)} sur ${gnf(possible)}">
+    <small>Gagné aujourd’hui</small><strong>${gnf(gagne)}</strong><span>sur ${gnf(possible)}</span>
+    <span class="gainBarre" aria-hidden="true"><i style="width:${pct}%"></i></span></div>`;
 }
 function ring({done,total,percent}) {
   if (!total) return "";
@@ -159,20 +169,20 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
     (a.proche?.jour || "9999").localeCompare(b.proche?.jour || "9999") ||
     heure(a) - heure(b) ||
     [a.proche?.quartier,a.proche?.secteur].join(" ").localeCompare([b.proche?.quartier,b.proche?.secteur].join(" "),"fr"));
-  const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}</button>`;
+  const counter = (key,text,n)=>`<button data-action="count:${key}" class="${n ? (key==="fresh" ? "aFaire" : "") : "zero"}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}${key==="fresh" && n ? " ›" : ""}</button>`;
   const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
   return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
     ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
       ${history ? (() => {
-        const achats = paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—";
+        const achats = gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0));
         const gains = completed.map(m => gain(m, api));
-        const connu = completed.length && !gains.some(g => g == null);
+        const connu = !gains.some(g => g == null) && (!api || !completed.length || completed.some(m => m.gain_gnf != null));
         return `<div class="pastTotals"><span>Livraisons<strong>${completed.length}</strong></span>
       ${connu ? `<span>Gagné<strong class="gainTotal">${gnf(gains.reduce((a,b)=>a+b,0))}</strong><small>Achats payés · ${achats}</small></span>`
         : `<span>Achats payés<strong>${achats}</strong></span>`}</div>`; })() :
       `<div class="rideCounts">${counter("fresh","À accepter",daily.fresh.length)}${counter("ongoing","En cours",ongoing.length)}${counter("today","Livrées du jour",deliveredToday)}</div>
-      <div class="rideBudget"><span>Budget restant du jour</span><strong>${gnf(daily.budget)}</strong></div>`}
+      <div class="rideBudget"><span>${icon("cart")}Argent des courses restant</span><strong>${gnf(daily.budget)}</strong></div>`}
     </section>
     ${history ? `<div class="historyTools"><div class="driverFilters">${[["today","Aujourd’hui"],["week","Cette semaine"],["all","Toutes"]].map(([id,name])=>`<button data-action="period:${id}" aria-pressed="${period===id}">${name}</button>`).join("")}</div>
       ${past.length>=5?'<input type="search" id="historySearch" aria-label="Rechercher par référence" placeholder="Rechercher par référence">':""}</div>` : ""}

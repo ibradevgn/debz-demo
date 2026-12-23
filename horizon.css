@@ -1129,3 +1129,59 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .driverProfile .rideStats.gainsStats strong { display:block; font:650 15px/1.3 var(--display); color:#2E7D5B; white-space:nowrap }
 main .gainPeriode { display:flex; flex-direction:column; align-items:flex-start }
 main .gainPeriode > * { display:block }
+
+/* Livreur · connexion par numéro guinéen */
+main.entry .numeroGn { display:flex; align-items:stretch; margin-top:6px; border:1px solid #D9CFE0; border-radius:14px; background:#fff; overflow:hidden }
+main.entry .numeroGn:focus-within { border-color:#58226E; box-shadow:0 0 0 3px rgba(88,34,110,.15) }
+main.entry .numeroGn > span { display:flex; align-items:center; padding:0 12px; background:#F5EDFA; color:#33223B; font-weight:650; font-size:16px; white-space:nowrap; border-right:1px solid #E6DDEB }
+main.entry .numeroGn input { border:0; margin:0; border-radius:0; flex:1; min-width:0; font-size:17px; letter-spacing:.03em; box-shadow:none; outline:none }
+main.entry form button.wide:disabled { opacity:.6 }
+
+/* Livreur · règles avec une icône par règle (entrée et compte) */
+.ridePledge li { align-items:center }
+.ridePledge .reglePic { flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:#F5EDFA; color:#58226E }
+.ridePledge .reglePic svg { width:20px; height:20px; color:inherit }
+
+/* Livreur · bienvenue sur fond violet, comme l'accueil */
+body:has(main.entry.riderEntry[data-page=ready]) { background:#33223B }
+main.entry.riderEntry[data-page=ready] { background:#33223B; color:#fff }
+main.entry.riderEntry[data-page=ready] .entrySuccess { min-height:calc(100dvh - 60px); justify-content:center }
+main.entry.riderEntry[data-page=ready] h1 { color:#fff }
+main.entry.riderEntry[data-page=ready] .entrySuccess > p { color:#D9CFE0; margin:10px 0 6px }
+main.entry.riderEntry[data-page=ready] .successCoche { width:92px; height:92px; margin-bottom:22px; position:relative }
+main.entry.riderEntry[data-page=ready] .successCoche svg { width:100%; height:100%; fill:none; stroke-linecap:round; stroke-linejoin:round }
+main.entry.riderEntry[data-page=ready] .successCoche circle { fill:#AAF3D6; stroke:none }
+main.entry.riderEntry[data-page=ready] .successCoche path { stroke:#33223B; stroke-width:4.5; stroke-dasharray:40; stroke-dashoffset:0 }
+main.entry.riderEntry[data-page=ready] .metierEtapes { list-style:none; padding:0; margin:16px 0 26px; width:100%; text-align:left; display:grid; gap:10px }
+main.entry.riderEntry[data-page=ready] .metierEtapes li { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:#ffffff12; border:1px solid #ffffff1f; line-height:1.35; font-size:15px }
+main.entry.riderEntry[data-page=ready] .metierEtapes li > svg { flex:none; width:22px; height:22px; color:#AAF3D6 }
+main.entry.riderEntry[data-page=ready] .metierEtapes strong { color:#AAF3D6; white-space:nowrap }
+main.entry.riderEntry[data-page=ready] button.wide { width:100%; background:#AAF3D6; color:#33223B }
+@media (prefers-reduced-motion:no-preference) {
+  main.entry.riderEntry[data-page=ready] .successCoche circle { animation:cocheRond .45s cubic-bezier(.2,.9,.3,1.3) both; transform-origin:center }
+  main.entry.riderEntry[data-page=ready] .successCoche path { stroke-dashoffset:40; animation:cocheTrait .45s .35s ease-out forwards }
+  main.entry.riderEntry[data-page=ready] .successCoche::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid #AAF3D6; opacity:0; animation:cocheOnde .9s .55s ease-out }
+  main.entry.riderEntry[data-page=ready] .metierEtapes li { animation:monte .6s cubic-bezier(.2,.8,.2,1) both }
+  main.entry.riderEntry[data-page=ready] .metierEtapes li:nth-child(1) { animation-delay:.7s }
+  main.entry.riderEntry[data-page=ready] .metierEtapes li:nth-child(2) { animation-delay:.82s }
+  main.entry.riderEntry[data-page=ready] .metierEtapes li:nth-child(3) { animation-delay:.94s }
+}
+@keyframes cocheRond { from { transform:scale(.3); opacity:0 } }
+@keyframes cocheTrait { to { stroke-dashoffset:0 } }
+@keyframes cocheOnde { 0% { opacity:.7; transform:scale(.8) } 100% { opacity:0; transform:scale(1.35) } }
+
+/* Livreur · en-tête de tournée : gain à venir, barre, compteurs et argent des courses */
+.roundTop .gainJour { min-width:118px }
+.roundTop .gainJour .gainBarre { display:block; width:100%; height:6px; margin-top:5px; border-radius:99px; background:#ffffff24; overflow:hidden }
+.roundTop .gainJour .gainBarre i { display:block; height:100%; border-radius:inherit; background:#A8F0CF; transition:width .6s cubic-bezier(.2,.8,.2,1) }
+main[data-view="route"]:has(.balance) .balance { background:var(--night,#33223B); padding-top:4px }
+.rideCounts button { border-radius:14px; padding:6px 4px; color:#fff }
+.rideCounts button.zero { color:#ffffff73 }
+.rideCounts button.zero strong { color:#ffffff73 }
+.rideCounts button.aFaire { background:#A8F0CF; color:#33223B; font-weight:650 }
+.rideCounts button.aFaire strong { color:#33223B }
+.rideCounts button.aFaire + button { border-left-color:transparent }
+.rideBudget { color:#D9CCE0 }
+.rideBudget > span { display:flex; align-items:center; gap:7px }
+.rideBudget > span svg { width:16px; height:16px; color:#D9CCE0 }
+main[data-page="driver"] .rideBudget strong { font:600 15px var(--display); color:#fff }

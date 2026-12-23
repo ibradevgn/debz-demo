@@ -1,5 +1,5 @@
 import {accessError,accessDraft,busyMessage,codeClock,clockState,checkCodeTime} from "./access.js";
-import {driverEntry,accessPages,demoDriver,needsActivation,invitationStates} from "./driverEntry.js";
+import {driverEntry,accessPages,demoDriver,needsActivation,invitationStates,numeroLivreur} from "./driverEntry.js";
 import {cleanCode} from "./entry.js";
 import { next, demoAdvance } from "./model.js";
 import { esc, button, icon } from "./ui.js";
@@ -170,7 +170,7 @@ async function request(path, data, retry = true) {
       {
         400: "Vérifiez les champs et le format des données.",
         401: "Code incorrect ou session expirée.",
-        403: path==="tournee" ? "Accès livreur refusé. Vérifiez votre adresse avec votre administrateur DEBZ." : "Accès refusé pour ce compte.",
+        403: path==="tournee" ? "Accès livreur refusé. Vérifiez votre numéro avec DEBZ sur WhatsApp." : "Accès refusé pour ce compte.",
         409: "Données modifiées ou action refusée. Actualisez avant de réessayer.",
         413: "Reçu trop volumineux.",
       }[r.status] || "Service indisponible. Réessayez plus tard.",
@@ -229,14 +229,14 @@ function render() {
   const entry=accessPages.includes(page);
   main.classList.toggle("entry",entry);
   main.classList.toggle("riderEntry",entry);
-  document.querySelector('meta[name="theme-color"]').content=page==="intro" || page==="route" ? "#33223B":"#ffffff";
+  document.querySelector('meta[name="theme-color"]').content=["intro","ready","route"].includes(page) ? "#33223B":"#ffffff";
   if(entry) {
     main.classList.remove("driverProfile","accepting");
     main.dataset.view=page;
     main.dataset.page=page;
     main.innerHTML=`<div class="entryWrap"><div id="network" role="status"></div>${driverEntry({page,api,contact,profile,missions,first,expired,inviteState})}</div>`;
     if(["code","reviewDriver","commitments"].includes(page)) progressDraft.save({pending:true});
-    if(page==="login" && progressDraft.read().pending)main.querySelector("form").insertAdjacentHTML("beforebegin",'<div class="entryHint">Vérifiez à nouveau votre adresse pour reprendre.</div>');
+    if(page==="login" && progressDraft.read().pending)main.querySelector("form").insertAdjacentHTML("beforebegin",'<div class="entryHint">Confirmez à nouveau votre numéro pour reprendre votre activation.</div>');
     network();
     resendState();
     window.scrollTo(0,0);
@@ -300,12 +300,20 @@ function network() {
   const el = main.querySelector("#network");
   if (el)
     el.textContent = !navigator.onLine
-      ? page === "help" ? "Hors ligne · Les conseils restent disponibles. Reconnectez-vous pour contacter DEBZ ou transmettre une opération." : "Hors ligne · Aucune transmission au serveur."
+      ? page === "help" ? "Pas d’internet pour le moment. Les conseils restent lisibles. Pour écrire à DEBZ ou envoyer une étape, attendez le retour du réseau."
+        : accessPages.includes(page) ? "Pas d’internet pour le moment. Vous pourrez vous connecter dès le retour du réseau."
+        : "Pas d’internet pour le moment. Rien n’est envoyé à DEBZ avant le retour du réseau."
       : stale
         ? (accessPages.includes(page) ? "" : "Tournée non actualisée. Revenez à la tournée et actualisez.")
         : "";
   if (el && page === "route" && stale && navigator.onLine) {
     el.innerHTML = "Échec de l’actualisation. " + button("syncNow","Réessayer","link");
+  }
+  // Connexion : le bouton attend le réseau au lieu d’échouer après la saisie.
+  for (const b of main.querySelectorAll('form[data-action="send"] button.wide')) {
+    b.dataset.label ??= b.textContent;
+    b.disabled = !navigator.onLine;
+    b.textContent = navigator.onLine ? b.dataset.label : "En attente du réseau…";
   }
   const timestamp = main.querySelector(".manualSync");
   if (timestamp) {
@@ -537,16 +545,17 @@ async function perform(action, data) {
     if (token) await request("sortir", {});
     if (cmd === "switch") return location.replace(api ? "/?api" : "/");
     reset();
-  } else if (cmd==="firstLogin" || cmd==="returnLogin") {
-    first=cmd==="firstLogin";
-    if(!first)progressDraft.clear();
+  } else if (["start","firstLogin","returnLogin"].includes(cmd)) {
+    // Un seul bouton : les étapes d’activation s’affichent après le code, seulement si le compte en a besoin.
+    first=false;
+    if(!api && !contact) contact=demoDriver;
     page="login";
   } else if (cmd==="send" || cmd==="resend") {
 
-    if(cmd==="send") contact=data.contact.trim().toLowerCase();
+    if(cmd==="send") contact=numeroLivreur(data.contact);
     if(codeAddress===contact && clockState(sentAt).wait){page="code";render();return;}
     if(api) await request("envoyer",{contact});
-    else if(contact!==demoDriver) throw Error("Utilisez l’adresse de l’invitation de démonstration.");
+    else if(contact!==demoDriver) throw Error("En démonstration, utilisez le numéro 622 00 00 00.");
     codeAddress=contact;
     sentAt=Date.now();
     attempts=0;
@@ -587,7 +596,7 @@ async function perform(action, data) {
   } else if(cmd==="confirmDriver"){
     page="commitments";
   } else if(cmd==="acceptPledge"){
-    if(page!=="commitments" || !data.accord) throw Error("Confirmez la lecture des règles.");
+    if(page!=="commitments") throw Error("Acceptez les règles pour continuer.");
     acceptedHere=true;
     if(api)acceptedAccount=contact;
     progressDraft.clear();
@@ -646,6 +655,7 @@ async function run(task) {
     stopPending();
     main.removeAttribute("aria-busy");
     busy = false;
+    network();
     resendState();
   }
 }
