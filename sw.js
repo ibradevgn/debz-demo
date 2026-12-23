@@ -2,7 +2,7 @@
 // Images, icônes et polices : gardées sur le téléphone après la première visite.
 // Pages, scripts et styles : toujours demandés au serveur d'abord, la copie ne sert que hors connexion.
 // L'API (/v1/) n'est jamais gardée.
-const CACHE = "debz-v114";
+const CACHE = "debz-v116";
 const IMAGES = [
   "icon.svg", "192.png", "debz-blanc.svg", "debz-entete.svg", "courses.svg", "flux.svg", "ride.svg",
   "sac-chameau.webp", "sac-bulmex.webp", "sac-dollar.webp", "sac-subhada.webp", "sac-fougoun.webp",

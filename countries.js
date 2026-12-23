@@ -36,6 +36,12 @@ export function setupCountry(form,{lang,api,locked,draft,t}) {
     results.innerHTML=matches.map(x=>`<button type="button" data-region="${x.code}">${x.flag} ${esc(x.name)}</button>`).join("") || '<small>'+t("Aucun pays trouvé","No country found")+'</small>';
     results.hidden=false;
     results.scrollTop=0;
+    // Clavier ouvert : remonter le champ pour que la liste des pays ne passe pas derrière le clavier.
+    requestAnimationFrame(()=>{
+      const v=window.visualViewport, bas=(v?.offsetTop??0)+(v?.height??innerHeight)-8;
+      const liste=results.getBoundingClientRect(), haut=search.closest("label").getBoundingClientRect().top-(v?.offsetTop??0)-8;
+      if(liste.bottom>bas && haut>0) scrollBy(0,Math.min(liste.bottom-bas,haut));
+    });
   }
   search.onfocus=()=>{search.select();show()};
   search.onclick=show;

@@ -1188,3 +1188,9 @@ main[data-page="driver"] .rideBudget strong { font:600 15px var(--display); colo
 .roundTop .pauseNote i { width:8px; height:8px; border-radius:50%; background:#F3C98B }
 .roundTop .pauseNote span { color:#fff; text-decoration:underline; text-underline-offset:2px }
 .mission .gainMission strong { white-space:nowrap }
+
+/* Pas de zoom : toute la page en « manipulation » (défilement oui, pincement et double toucher non). */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+
+/* Saisie au clavier sur téléphone : barre du bas et boutons flottants masqués pour laisser la place au champ. */
+html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick { visibility:hidden !important; pointer-events:none }
