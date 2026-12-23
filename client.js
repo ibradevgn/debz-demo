@@ -281,16 +281,45 @@ function habitude() {
 }
 // Pack Ramadan : mis en avant sur l’accueil jusqu’à la fin du mois de jeûne.
 const ramadanVisible = () => new Date().toISOString().slice(0, 10) < "2027-03-12" && products.some((p) => p.id === "pack-ramadan");
+// Début du jeûne prévu (date indicative, à ajuster selon l'annonce officielle).
+const debutRamadan = Date.UTC(2027, 1, 8);
 function ramadan() {
   if (!ramadanVisible()) return "";
   const i = products.findIndex((p) => p.id === "pack-ramadan"), p = products[i];
-  return `<button type="button" class="ramadan" data-action="detail:${i}">
-    <span class="ramadanTexte"><small>${t("Ramadan 2027 · vers le 8 février", "Ramadan 2027 · around 8 Feb")}</small>
+  const jours = Math.ceil((debutRamadan - Date.now()) / 864e5);
+  const quand = jours > 1 ? t(`Ramadan · dans ${jours} jours`, `Ramadan · in ${jours} days`)
+    : jours === 1 ? t("Ramadan · demain", "Ramadan · tomorrow") : t("Ramadan · bon mois à tous", "Ramadan Mubarak");
+  // Croissant de lune doré et étoiles : même langage que l'animation de lancement.
+  const ciel = `<svg class="ramadanCiel" aria-hidden="true" viewBox="0 0 120 70">
+    <defs><radialGradient id="lueurLune"><stop offset="0" stop-color="#F3D98B" stop-opacity=".45"/><stop offset="1" stop-color="#F3D98B" stop-opacity="0"/></radialGradient>
+      <mask id="croissant"><rect width="120" height="70" fill="#fff"/><circle cx="96" cy="24" r="15" fill="#000"/></mask></defs>
+    <circle class="lueur" cx="88" cy="30" r="30" fill="url(#lueurLune)"/>
+    <circle cx="88" cy="30" r="16" fill="#E8C56B" mask="url(#croissant)"/>
+    <path class="et e1" d="M40 14l1.6 3.4 3.4 1.6-3.4 1.6L40 24l-1.6-3.4L35 19l3.4-1.6z"/>
+    <path class="et e2" d="M62 46l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z"/>
+    <circle class="et e3" cx="112" cy="12" r="1.6"/><circle class="et e1" cx="20" cy="40" r="1.3"/></svg>`;
+  return `<button type="button" class="ramadan${ramadanAnime ? "" : " attente"}" data-action="detail:${i}">${ciel}
+    <span class="ramadanTexte"><small>${quand}</small>
       <span class="ramadanTitre">${t("Le mois de vos parents, livré avant le jeûne", "Your parents’ month, delivered before the fast")}</span>
-      <span>${t("Riz 50 kg, sucre 50 kg, huile 10 L · une seule livraison", "50 kg rice, 50 kg sugar, 10 L oil · one delivery")}</span>
-      ${prixCarte(p)}</span>
+      <span class="ramadanLigne">${t("Riz, sucre, huile pour tout le mois", "Rice, sugar and oil for the whole month")}</span>
+      <span class="ramadanPrix">${prixCarte(p)}${economieCarte(p)}</span>
+      <span class="ramadanVoir">${t("Voir le pack", "See the pack")} <i aria-hidden="true">›</i></span></span>
     ${photo(p)}
   </button>`;
+}
+// Les produits montent une seule fois par visite, quand la bannière entre à l'écran.
+let ramadanAnime = false, suiviRamadan;
+function observerRamadan() {
+  suiviRamadan?.disconnect();
+  const carte = main.querySelector(".ramadan.attente");
+  if (!carte) return;
+  suiviRamadan = new IntersectionObserver(([entree]) => {
+    if (!entree.isIntersecting) return;
+    ramadanAnime = true;
+    carte.classList.replace("attente", "anime");
+    suiviRamadan.disconnect();
+  }, { threshold: 0.4 });
+  suiviRamadan.observe(carte);
 }
 const check = (id, text, val = false) =>
   `<label class="check"><input type="checkbox" name="${id}" ${val ? "checked" : ""}>${text}</label>`;
@@ -565,16 +594,16 @@ function welcome() {
       ${nextSlot(api ? catalogueDays : demoDays(),!api)}
     </section>
     ${paysConfirm()}
-    ${commentCaMarche()}
     ${habitude()}
-    ${ramadan()}
     ${departments()}</div>`;
 }
+// Après les produits : la vitrine du moment, puis le mode d'emploi (nouveau client seulement).
+const apresProduits = () => `<div class="apresProduits">${ramadan()}${commentCaMarche()}</div>`;
 function shop() {
   const home = page === "shop";
   return `<div class="lookup">${icon("search")}<input type="search" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"></div>
  ${home ? welcome() : ""}
- <div class="section-title"><h2>${home ? (query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")) : t("Produits", "Products")}</h2>${home ? b("products", t("Tout voir", "View all"), "link") : ""}</div>
+ <div class="section-title"><h2>${home ? (query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")) : t("Produits", "Products")}</h2>${home && !query ? b("products", t(`Voir les ${products.length} ›`, `See all ${products.length} ›`), "link") : ""}</div>
  ${
    home
      ? ""
@@ -594,7 +623,7 @@ function shop() {
  }
  ${!home && category === "fav" && s.fav.length ? b("toutAjouter", icon("cart") + t("Tout ajouter au panier", "Add all to cart"), "wide soft toutAjouter") : ""}
  <div id="results">${cards()}</div>
- ${home && !query ? b("products", t(`Voir les ${products.length} produits`, `See all ${products.length} products`), "wide soft voirTout") : ""}`;
+ ${home && !query ? apresProduits() : ""}`;
 }
 // Repère provisoire : environ 100 kg de riz par personne et par an en Guinée, soit 1,65 kg par jour pour 6 personnes.
 function dureeSac(p) {
@@ -1576,6 +1605,7 @@ function render(y = 0) {
   connectionStatus();
   support.update(page, page === "order" ? s.orders[index]?.number : null);
   if (page === "detail") observerAjout(); else suiviAjout?.disconnect();
+  if (page === "shop") observerRamadan(); else suiviRamadan?.disconnect();
   typographie(main);
 }
 function record(o) {
