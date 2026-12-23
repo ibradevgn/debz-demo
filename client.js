@@ -6,7 +6,7 @@ const chosenFormats = new Set();
 import { quartiers } from "./mamou.js";
 import { catalog, english, cases, taux } from "./catalog.js";
 import { fiches, avertissement } from "./fiches.js";
-import { parrainage, prime } from "./famille.js";
+import { parrainage, prime, messageParrain } from "./famille.js";
 import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
 import {
   fresh,
@@ -85,7 +85,7 @@ if(resumeLogin) {
   mode=resume.mode==="returning"?"returning":"new";
 }
 const t = (fr, en) => (s.lang === "en" ? en : fr);
-import { createSupport, supportLinks, whatsapp } from "./support.js";
+import { createSupport, supportLinks } from "./support.js";
 const support = createSupport({
   t,
   getZones: () => zones,
@@ -93,11 +93,17 @@ const support = createSupport({
 });
 const label = (v) => e(t(v, english[v] || v));
 // Espace insécable normale : certaines polices n’affichent pas l’espace fine (« 1015000 GNF »).
-const money = (n, iso = s.iso) =>
-  (n / 100).toLocaleString(t("fr-FR", "en-US"), {
+// « 134 $ », « 115 € », « 345 000 GNF » : pas de centimes quand le montant est rond.
+const money = (n, iso = s.iso) => {
+  const v = n / 100;
+  return v.toLocaleString(t("fr-FR", "en-US"), {
     style: "currency",
     currency: iso,
+    currencyDisplay: iso === "GNF" ? "code" : "narrowSymbol",
+    minimumFractionDigits: Number.isInteger(v) ? 0 : 2,
+    maximumFractionDigits: 2,
   }).replace(/\u202f/g, "\u00a0");
+};
 // Prix en francs guinéens, pour repère seulement : le paiement reste en dollars ou en euros.
 const gnf = (cents, iso = s.iso) => iso === "GNF" ? "" :
   taux[iso] ? (Math.round((cents / 100) * taux[iso] / 1000) * 1000).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " GNF" : "";
@@ -116,7 +122,7 @@ function prixDetail(p) {
   const repere = s.iso === "GNF"
     ? t("+ livraison à la porte : ", "+ door delivery: ") + money(zones[0]?.fee_cents || 0) + t(" par commande · paiement Orange Money", " per order · Orange Money payment")
     : t("Soit environ ", "About ") + gnf(p.amount_cents) + " · " + t("livré à la porte à Mamou", "delivered to the door in Mamou");
-  return `<div class="prixDetail">${eco ? `<s>${money(p.avant_cents)}</s>` : ""}<h2>${money(p.amount_cents)}</h2>${badgePromo(p)}</div>
+  return `<div class="prixDetail">${eco ? `<s>${money(p.avant_cents)}</s>` : ""}<h2>${money(p.amount_cents)}</h2>${prixUnite(p)}${badgePromo(p)}</div>
     <p class="gnf">${repere}</p>
     ${note ? `<p class="economieNote">${note}</p>` : ""}`;
 }
@@ -224,21 +230,34 @@ function voix(o, done, stage) {
       <div class="photoLegende">${icon("camera")}<span><span class="voixTitre">${t("Photo de la livraison", "Delivery photo")}</span><small>${t("Prise par le livreur à la remise", "Taken by the driver at handover")}${heure ? " · " + e(heure) : ""}</small></span></div>
       <small class="demoNote">${t("Démo : photo d’exemple. En vrai, la photo des courses devant la porte de votre proche.", "Demo: sample photo. For real, a photo of the groceries at your relative’s door.")}</small>
     </section>`;
-  return `${photoRemise}${merci}<section class="vocaux">
-    <h3>${icon("sound")}${t("Messages vocaux envoyés à ", "Voice messages sent to ")}${e(who)}</h3>
+  const ouvre = done ? `<details class="vocaux"><summary>` : `<section class="vocaux">`;
+  const titre = `<h3>${icon("sound")}${t("Messages vocaux envoyés à ", "Voice messages sent to ")}${e(who)}</h3>`;
+  return `${photoRemise}${merci}${ouvre}${titre}${done ? "</summary>" : ""}
     <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : DEBZ l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: DEBZ calls them or sends a WhatsApp voice note in their language.")}</p>
     <ul>${lignes.join("")}</ul>
     <small class="demoNote">${t("Démo : exemple en français généré avec ElevenLabs, adressé à « Tonton Ibrahima ». Les vrais messages porteront le nom de votre proche et seront dits par une voix humaine, dans sa langue.", "Demo: French example made with ElevenLabs, addressed to “Tonton Ibrahima”. Real messages will use your relative’s name and a human voice in their language.")}</small>
-  </section>`;
+  ${done ? "</details>" : "</section>"}`;
 }
 
+// Pour un nouveau client : ce que fait DEBZ, en 3 images.
+function commentCaMarche() {
+  if (s.orders.length) return "";
+  const etapes = [
+    ["cart", t("Vous choisissez", "You choose")],
+    ["moto", t("Nous achetons à Mamou et livrons", "We buy in Mamou and deliver")],
+    ["camera", t("Photo, code et message vocal", "Photo, code and voice note")],
+  ];
+  return `<section class="commentMarche" aria-label="${t("Comment ça marche", "How it works")}">
+    ${etapes.map(([ic, txt], i) => `<div><span class="cmIcone">${icon(ic)}</span><small><i>${i + 1}</i>${txt}</small></div>`).join("")}
+  </section>`;
+}
 // Une seule fois : « Vous êtes aux États-Unis · paiement en dollars. Changer ».
 function paysConfirm() {
   if (s.paysVu || api) return "";
   const p = paysDe(s.pays);
   const monnaie = s.iso === "EUR" ? "euros" : s.iso === "GNF" ? t("francs guinéens, par Orange Money", "Guinean francs, by Orange Money") : "dollars";
   return `<div class="paysConfirm">${drapeau(p[0])}
-    <p>${t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[3]} · paying in ${monnaie}.`)}</p>
+    <p>${p[0] === "ZZ" ? t(`Paiement en ${monnaie}, depuis votre pays.`, `Paying in ${monnaie}, from your country.`) : t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[3]} · paying in ${monnaie}.`)}</p>
     <button type="button" class="paysChanger" data-action="settings">${t("Changer", "Change")}</button>
     <button type="button" class="paysOk" data-action="paysOk" aria-label="${t("C’est bon", "That’s right")}">${icon("check")}</button></div>`;
 }
@@ -266,7 +285,7 @@ function ramadan() {
   if (!ramadanVisible()) return "";
   const i = products.findIndex((p) => p.id === "pack-ramadan"), p = products[i];
   return `<button type="button" class="ramadan" data-action="detail:${i}">
-    <span class="ramadanTexte"><small>${t("Ramadan · vers le 8 février 2027", "Ramadan · around 8 February 2027")}</small>
+    <span class="ramadanTexte"><small>${t("Ramadan 2027 · vers le 8 février", "Ramadan 2027 · around 8 Feb")}</small>
       <span class="ramadanTitre">${t("Le mois de vos parents, livré avant le jeûne", "Your parents’ month, delivered before the fast")}</span>
       <span>${t("Riz 50 kg, sucre 50 kg, huile 10 L · une seule livraison", "50 kg rice, 50 kg sugar, 10 L oil · one delivery")}</span>
       ${prixCarte(p)}</span>
@@ -287,6 +306,19 @@ const notice = (text, added = false) => {
     alert.classList.remove("added");
   }, added ? 1500 : 5000);
 };
+// Confirmation brève après un ajout (3 s), sans rien cacher durablement.
+const toast = document.createElement("div");
+toast.className = "ajoutToast";
+toast.setAttribute("role", "status");
+document.body.append(toast);
+let bienvenue = "", signalerOuvert = "", toastTimer, rebond = false, reprendreDevis = false, enregistrerProche = false;
+function ajoutToast(p) {
+  clearTimeout(toastTimer);
+  toast.innerHTML = `${icon("check")}<span><strong>${label(p.nom)}</strong> ${t("ajouté", "added")} · ${t("Total", "Total")} ${money(total())}</span><button type="button">${t("Voir", "View")}</button>`;
+  toast.querySelector("button").onclick = () => { toast.classList.remove("visible"); run(() => action("cart")); };
+  toast.classList.add("visible");
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 3000);
+}
 const remember = () => {
   if (!api)
     try {
@@ -383,7 +415,7 @@ function photo(p) {
 }
 function quantity(p, i) {
   const n = s.cart[p.id] || 0;
-  return `<div class="quantity ${n ? "selected" : ""}">${n ? `<button aria-label="${t("Retirer", "Remove")} ${label(p.nom)} · ${label(p.detail)}" data-action="minus:${i}">−</button><span>${n}</span>` : ""}<button aria-label="${t("Ajouter", "Add")} ${label(p.nom)} · ${label(p.detail)}" data-action="add:${i}">+${n ? "" : " <span>" + t("Ajouter", "Add") + "</span>"}</button></div>`;
+  return `<div class="quantity ${n ? "selected" : ""}">${n ? `<button aria-label="${t("Retirer", "Remove")} ${label(p.nom)} · ${label(p.detail)}" data-action="minus:${i}" ${n === 1 && page === "cart" ? "disabled" : ""}>${n === 1 && page !== "cart" ? icon("trash") : "−"}</button><span>${n}</span>` : ""}<button aria-label="${t("Ajouter", "Add")} ${label(p.nom)} · ${label(p.detail)}" data-action="add:${i}">+${n ? "" : " <span>" + t("Ajouter", "Add") + "</span>"}</button></div>`;
 }
 const heart = (p, i) =>
   `<button class="love" aria-label="${t("Favoris", "Favorites")} · ${label(p.nom)}" aria-pressed="${s.fav.includes(p.id)}" data-action="fav:${i}">${icon("heart")}</button>`;
@@ -393,10 +425,19 @@ function formatPicker(product, options) {
     ${options.map(({p,i,size,kind}) => `<button type="button" data-action="format:${i}"
       aria-pressed="${p.id === product.id}" aria-label="${label(p.nom)} · ${size}${s.cart[p.id] ? " · " + s.cart[p.id] + t(" au panier"," in cart") : ""}">
       <span>${size}</span>${kind ? `<small>${kind}</small>` : ""}
-      ${s.cart[p.id] ? `<b>×${s.cart[p.id]}</b>` : ""}
+      ${s.cart[p.id] ? `<i class="formatPastille" aria-hidden="true">${s.cart[p.id]}</i>` : ""}
     </button>`).join("")}
   </div>`;
 }
+// Poids ou volume lu dans la description (« sac de 50 kg », « Bidon de 20 L »). Les packs n'en ont pas.
+function contenance(p) {
+  if (p.rayon === "packs") return null;
+  const m = [...String(p.detail).matchAll(/(\d+(?:[.,]\d+)?)\s?(kg|L)\b/gi)].pop();
+  return m ? { n: Number(m[1].replace(",", ".")), u: m[2].toLowerCase() === "l" ? "L" : "kg" } : null;
+}
+const poidsPastille = (p) => { const c = contenance(p); return c ? `<span class="poidsPastille">${c.n} ${c.u}</span>` : ""; };
+// Prix au kilo ou au litre : le client compare les formats d'un coup d'œil.
+const prixUnite = (p) => { const c = contenance(p); return c ? `<small class="prixUnite">${money(Math.round(p.amount_cents / c.n))}/${c.u}</small>` : ""; };
 function cardDetail(p) {
   if (p.rayon !== "packs") return `<small>${label(p.detail)}</small>`;
   const contents = {
@@ -424,10 +465,10 @@ function cards() {
     });
   if (!rows.length)
     return products.length
-      ? "<p>" +
-          t("Aucun produit dans cette sélection.", "No matching products.") +
-          "</p>" +
-          link("products", t("Tout afficher", "Show all"))
+      ? `<div class="videAccueil"><span>${icon(category === "fav" ? "heart" : category === "cart" ? "cart" : "search")}</span>
+          <h2>${category === "fav" ? t("Pas encore de favori", "No favourites yet") : category === "cart" ? t("Votre panier est vide", "Your cart is empty") : t("Aucun produit trouvé", "No products found")}</h2>
+          <p>${category === "fav" ? t("Touchez ♡ sur un produit pour le retrouver ici.", "Tap ♡ on a product to find it here.") : category === "cart" ? t("Ajoutez du riz, de l’huile ou un pack pour votre famille.", "Add rice, oil or a pack for your family.") : t("Essayez un autre mot, par exemple « riz » ou « huile ».", "Try another word, such as “rice” or “oil”.")}</p>
+          ${b("filter:all", t("Voir tous les produits", "See all products"))}</div>`
       : link("reload", t("Réessayer", "Try again"));
   const home = page === "shop" && !query;
   if (home) {
@@ -447,9 +488,9 @@ function cards() {
       .slice(0, home ? 4 : rows.length)
       .map(
         ({ p, i, options }) =>
-          `<article class="pick${options.length > 1 ? " adjustable" : ""}">
-            <button class="product" data-action="detail:${i}">${photo(p)}
-            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}${prixCarte(p)}</span>${badgePromo(p, true)}</button>
+          `<article class="pick${options.length > 1 ? " adjustable" : ""}${s.cart[p.id] || options.some((o) => s.cart[o.p.id]) ? " dansPanier" : ""}">
+            <button class="product" data-action="detail:${i}">${photo(p)}${poidsPastille(p)}
+            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}${prixCarte(p)}${prixUnite(p)}</span>${badgePromo(p, true)}</button>
             <div class="pickActions">${heart(p,i)}${quantity(p,i)}</div>
             ${formatPicker(p,options)}
           </article>`,
@@ -509,6 +550,7 @@ function welcome() {
       ${nextSlot(api ? catalogueDays : demoDays(),!api)}
     </section>
     ${paysConfirm()}
+    ${commentCaMarche()}
     ${habitude()}
     ${ramadan()}
     ${departments()}</div>`;
@@ -524,18 +566,20 @@ function shop() {
      : `<div class="filters">${Object.entries(sections())
          .filter(
            ([k]) =>
-             ["all", "fav", "cart"].includes(k) ||
+             ["all", "fav"].includes(k) ||
              products.some((p) => p.rayon === k),
          )
          .map(
            ([k, v]) =>
-             `<button data-action="filter:${k}" aria-pressed="${category === k}">${v}</button>`,
+             `<button data-action="filter:${k}" aria-pressed="${category === k}">${k === "fav" ? icon("heart") : ""}${v}</button>`,
          )
          .join(
            "",
          )}</div>`
  }
- <div id="results">${cards()}</div>`;
+ ${!home && category === "fav" && s.fav.length ? b("toutAjouter", icon("cart") + t("Tout ajouter au panier", "Add all to cart"), "wide soft toutAjouter") : ""}
+ <div id="results">${cards()}</div>
+ ${home && !query ? b("products", t(`Voir les ${products.length} produits`, `See all ${products.length} products`), "wide soft voirTout") : ""}`;
 }
 // Fiche courte : à quoi sert le produit, et à qui il faut faire attention.
 function fiche(p) {
@@ -580,12 +624,32 @@ function related(p) {
       .join("")
   );
 }
+// Ce qu'on achète vraiment avec DEBZ, rappelé sous le bouton.
+const reperes = () => `<ul class="reperes">
+  <li>${icon("pin")}${t("Livré à la porte à Mamou", "Delivered to the door in Mamou")}</li>
+  <li>${icon("camera")}${t("Photo à la livraison", "Photo on delivery")}</li>
+  <li>${icon("lock")}${t("Code de remise", "Handover code")}</li></ul>`;
+// « Souvent pris avec » : ce qui complète naturellement le produit regardé.
+const COMPLEMENTS = {
+  riz: ["huile-5", "oignons-10", "sucre-25"],
+  huile: ["riz-chameau-50", "oignons-10", "sel-25"],
+  epicerie: ["riz-chameau-50", "huile-5"],
+  packs: ["oignons-10", "huile-tournesol-5", "sel-25"],
+};
+function avec(p) {
+  const ids = (COMPLEMENTS[p.rayon] || []).filter((id) => id !== p.id);
+  const items = ids.map((id) => ({ v: products.find((x) => x.id === id), i: products.findIndex((x) => x.id === id) })).filter((x) => x.v).slice(0, 3);
+  if (!items.length) return "";
+  return `<h2>${t("Souvent pris avec", "Often bought with")}</h2>` + items.map(({ v, i }) =>
+    b("related:" + i, photo(v) + "<span>" + label(v.nom) + "<small>" + label(v.detail) + "</small></span><strong>" + money(v.amount_cents) + "</strong>", "related")).join("");
+}
 function detail() {
   const p = products[index];
   return (
     heading(label(p.nom), "backList") +
-    `<article class="detail">${heart(p, index)}${photo(p)}<p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${(p.compris || []).map((k) => "<p>✓ " + label(k) + "</p>").join("")}${prixDetail(p)}${quantity(p, index)}${fiche(p)}</article>` +
-    link("cart", t("Voir le panier", "View cart")) +
+    `<article class="detail">${heart(p, index)}${photo(p)}<p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${prixDetail(p)}${quantity(p, index)}${reperes()}${(p.compris || []).length ? `<div class="compris">${p.compris.map((k) => "<p>✓ " + label(k) + "</p>").join("")}</div>` : ""}${fiche(p)}</article>` +
+    avec(p) +
+    (total() ? link("cart", t("Voir le panier", "View cart")) : "") +
     related(p)
   );
 }
@@ -604,8 +668,22 @@ function cartItem(p, i) {
     ${editingFormat !== i ? "" : `<div class="cartOptions">${options.map(({p:v,i:j,size,kind}) =>
       `<button data-action="swap:${i}:${j}" aria-pressed="${i === j}">${size} ${kind || ""}<span>${money(v.amount_cents)}</span></button>`).join("")}</div>`}
     <div class="row">${quantity(p,i)}<div class="cartPrice"><strong>${money(s.cart[p.id]*p.amount_cents)}</strong>
-    <small>${money(p.amount_cents)}${t(" l’unité"," each")}</small></div></div>
+    ${s.cart[p.id] > 1 ? `<small>${money(p.amount_cents)}${t(" l’unité"," each")}</small>` : ""}</div></div>
   </article>`;
+}
+// Une seule suggestion, qui complète le panier sans le surcharger.
+function suggestionPanier() {
+  const dedans = products.filter((p) => s.cart[p.id]);
+  for (const p of dedans) {
+    const id = (COMPLEMENTS[p.rayon] || []).find((c) => !s.cart[c]);
+    const i = products.findIndex((x) => x.id === id);
+    if (i < 0) continue;
+    const v = products[i];
+    return `<div class="cartSuggestion"><small>${t("Souvent pris avec", "Often bought with")}</small>
+      <div>${photo(v)}<span><strong>${label(v.nom)}</strong><small>${label(v.detail)}</small></span><b class="sugPrix">${money(v.amount_cents)}</b>
+      <button data-action="add:${i}" aria-label="${t("Ajouter", "Add")} ${label(v.nom)}">+</button></div></div>`;
+  }
+  return "";
 }
 function cart() {
   const restoreLink = savedCart && Object.keys(savedCart).length
@@ -623,18 +701,25 @@ function cart() {
     </svg>
     <h2>${t("Votre panier est vide","Your cart is empty")}</h2>
     <p>${t("Faites plaisir à vos proches en quelques gestes.","Treat your loved ones in just a few taps.")}</p>
-    ${b("products",t("Explorer les produits","Browse products"))}</div>`;
+    ${b("products",t("Choisir mes courses","Choose my groceries"))}
+    ${(() => { const k = s.orders.findIndex((o) => o.status !== "cancelled" && Object.keys(o.items || {}).length); return k < 0 ? "" : b("repeat:" + k, icon("refresh") + t("Recommander comme la dernière fois", "Reorder like last time"), "wide soft recommander"); })()}</div>
+    ${suggestionDepart()}`;
   const name = nickname(address);
   const zone = zones.find(z => z.district === address.quartier);
   const fee = zone?.fee_cents ?? Math.min(...zones.map(z => z.fee_cents));
   const fixedFee = zone || zones.every(z=>z.fee_cents===fee);
   return heading + (name ? recipientLine("address") : "") +
     products.map((p,i) => s.cart[p.id] ? cartItem(p,i) : "").join("") +
+    suggestionPanier() +
     `<section class="cartSummary">
       <div class="row">${t("Sous-total","Subtotal")}<span>${money(total())}</span></div>
-      ${zones.length ? `<div class="row">${t("Livraison à Mamou","Delivery to Mamou")}${fixedFee ? "" : t(" dès"," from")}<span>${!fee && fixedFee ? t("Incluse","Included") : money(fee)}</span></div>
-      <div class="row cartTotal">${fixedFee ? t("Total estimé","Estimated total") : t("Total estimé à partir de","Estimated total from")}<strong>${money(total()+fee)}</strong></div>
-      <small>${t("Le devis confirmera le total selon le quartier.","The quote will confirm the total for the district.")}</small>` : t("Aucun quartier ouvert.","No open districts.")}
+      ${zones.length ? (fixedFee
+        ? `<div class="row livraisonLigne">${t("Livraison à la porte, à Mamou","Door delivery in Mamou")}<span class="${fee ? "" : "offerte"}">${fee ? money(fee) : icon("check") + t("Offerte","Free")}</span></div>
+      <div class="row cartTotal">${t("Total","Total")}<strong>${money(total()+fee)}</strong></div>
+      <small class="prixFinal">${t("Prix final, livraison comprise.","Final price, delivery included.")}</small>`
+        : `<div class="row">${t("Livraison à Mamou dès","Delivery to Mamou from")}<span>${money(fee)}</span></div>
+      <div class="row cartTotal">${t("Total estimé à partir de","Estimated total from")}<strong>${money(total()+fee)}</strong></div>
+      <small>${t("Le devis confirmera le total selon le quartier.","The quote will confirm the total for the district.")}</small>`) : t("Aucun quartier ouvert.","No open districts.")}
     </section>
     ${zones.length ? b("address", name ? t("Continuer","Continue") : t("Choisir le destinataire","Select recipient")) : ""}
     ${link("products", t("Continuer mes achats", "Keep shopping"))}`;
@@ -659,8 +744,8 @@ const local = () =>
   ) +
   "</p>";
 function people() {
-  const title = heading(t("Mes proches", "My recipients"));
-  const add = b("edit:-1",t("+ Ajouter un destinataire","+ Add recipient"));
+  const title = heading(t("Mes destinataires", "My recipients"));
+  const add = b("edit:-1",t("+ Ajouter un destinataire","+ Add recipient"), "wide soft");
   if (!s.people.length) return title + `<div class="emptyCart emptyPeople">
     <svg width="128" height="112" viewBox="0 0 128 112" aria-hidden="true">
       <circle cx="64" cy="56" r="54" fill="var(--accent)"/>
@@ -670,26 +755,32 @@ function people() {
         <path fill="currentColor" stroke-width="1" d="M70 34C47 20 67 11 70 22C77 12 92 22 70 34Z"/>
       </g>
     </svg>
-    <h2>${t("Gardez vos proches à portée de main","Keep your loved ones close")}</h2>
+    <h2>${t("Enregistrez vos destinataires","Save your recipients")}</h2>
     <p>${t("Enregistrez leurs coordonnées pour leur envoyer des courses plus facilement.","Save their details to send groceries more easily.")}</p>
     ${add}</div>`;
-  return title + `<p class="defaultNote">${t("Le destinataire par défaut est présélectionné pour vos prochaines commandes.","Your default recipient is preselected for future orders.")}</p>` +
-    s.people.map((a,i) => `<article class="personCard">
-      <div class="identityName"><span class="monogram">${initials(nickname(a))}</span>
-      <div><h2>${e(nickname(a))}</h2><small>${e(a.nom)}</small></div>
-      ${b("edit:"+i,t("Modifier","Edit"),"link")}</div>
-      <p>${city} · ${e(a.quartier)}<br>${e(a.repere)}<br>+224 ${e(localPhone(a.tel).replace(/^(...)(..)(..)(..)$/, "$1 $2 $3 $4"))}</p>
-      <div class="row"><button class="link defaultPerson" aria-pressed="${s.defaultPerson===i}" data-action="defaultPerson:${i}">
-      ${s.defaultPerson===i ? icon("check")+t("Par défaut","Default") : t("Définir par défaut","Set as default")}</button>
-      ${b("remove:"+i,t("Supprimer","Delete"),"link removePerson")}</div></article>`).join("") + add;
+  return title + s.people.map((a,i) => {
+    const nom = nickname(a), parDefaut = s.defaultPerson === i;
+    return `<article class="procheFiche">
+      <div class="procheTete"><span class="initiales">${e((nom || "?").slice(0,1).toUpperCase())}</span>
+        <div><h2>${e(nom)}${parDefaut ? `<span class="parDefaut">★ ${t("Par défaut","Default")}</span>` : ""}</h2><small>${e(a.nom)}</small></div>
+        <div class="procheIcones">
+          <button type="button" data-action="edit:${i}" aria-label="${t("Modifier","Edit")} ${e(nom)}">${icon("edit")}</button>
+          <button type="button" data-action="remove:${i}" aria-label="${t("Supprimer","Delete")} ${e(nom)}">${icon("trash")}</button>
+        </div></div>
+      <p class="procheAdresse"><span>${icon("pin")}${city} · ${e(a.quartier)}${a.repere ? " · " + e(a.repere) : ""}</span>
+        <span>${icon("phone")}+224 ${e(localPhone(a.tel).replace(/^(...)(..)(..)(..)$/, "$1 $2 $3 $4"))}</span></p>
+      ${b("commanderPour:"+i, t("Commander pour ","Order for ") + e(nom), "wide")}
+      ${parDefaut ? "" : b("defaultPerson:"+i, t("Choisir par défaut","Set as default"), "link")}
+    </article>`;
+  }).join("") + add;
 }
 function addressPage() {
   return (
-    `<h1>${t("Votre proche", "Your recipient")}</h1>` +
+    `<h1>${t("Votre destinataire", "Your recipient")}</h1>` +
     local() +
-    s.people
-      .map((p, i) => link("pick:" + i, e(nickname(p)) + " · " + e(p.quartier)))
-      .join("") +
+    (s.people.length ? `<div class="prochesCartes">${s.people.map((p, i) =>
+      `<button type="button" class="procheCarte" data-action="pick:${i}"><span class="initiales">${e((nickname(p) || "?").slice(0, 1).toUpperCase())}</span><span><strong>${e(nickname(p))}</strong><small>${e(p.nom)} · ${e(p.quartier)}</small></span>${icon("chevron")}</button>`).join("")}</div>
+      <p class="ouNouveau">${t("ou un nouveau destinataire :", "or a new recipient:")}</p>` : "") +
     form(
       "estimate",
       personFields(address) +
@@ -704,9 +795,10 @@ function addressPage() {
         check(
           "save",
           t(
-            "Enregistrer ce proche sur cet appareil",
-            "Save recipient on this device",
+            "Enregistrer ce destinataire pour la prochaine fois",
+            "Save this recipient for next time",
           ),
+          true,
         ) +
         (api
           ? consent(
@@ -716,8 +808,9 @@ function addressPage() {
               ),
             )
           : ""),
-      t("Obtenir le devis", "Get a quote"),
-    )
+      t("Voir le récapitulatif", "See summary"),
+    ) +
+    `<p class="rassure">${icon("phone")}${t("Nous l’appellerons avant d’arriver.", "We will call them before arriving.")}</p>`
   );
 }
 const summary = (items) =>
@@ -734,24 +827,30 @@ const summary = (items) =>
     })
     .join("");
 function review() {
+  const fee = api ? 0 : zones.find(z=>z.district===address.quartier)?.fee_cents || 0;
+  const nom = nickname(address);
+  const tel = String(address.tel || "").replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4");
+  const jour = (d) => new Date(String(d).slice(0,10) + "T12:00Z").toLocaleDateString(t("fr-FR","en-US"), { weekday:"short", day:"numeric", month:"short", timeZone:"UTC" });
   return (
-    `<h1>${t("Vérifier la réservation", "Review reservation")}</h1><article><h3>${e(address.nom)}</h3><p>${e(address.tel)} · ${e(address.quartier)}<br>${e(address.repere)}</p>${address.surprise ? "<b>Surprise</b>" : ""}${summary(s.cart)}${api ? "" : "<p>" + t("Livraison", "Delivery") + " · " + money(zones.find(z=>z.district===address.quartier).fee_cents) + "</p>"}<div class="row checkoutSum">${t("Total du devis","Quote total")}<strong>${money(quote.quote.total_cents)}</strong></div><small>${t("Livraison incluse","Delivery included")} · ${s.iso}</small></article>${nextSlot(quote.dates)}` +
+    `<h1>${t("Vérifier et payer", "Review and pay")}</h1>
+    <article class="recapCommande">
+      <div class="recapDestinataire"><span class="initiales">${e((nom || "?").slice(0,1).toUpperCase())}</span>
+        <div><strong>${e(nom)}</strong>${nom !== address.nom ? `<small>${e(address.nom)}</small>` : ""}
+        <small>${e(address.quartier)} · ${e(tel)}${address.repere ? " · " + e(address.repere) : ""}</small>
+        ${address.surprise ? `<small class="surpriseTag">🎁 ${t("Surprise","Surprise")}</small>` : ""}</div>
+        ${b("address", t("Modifier","Edit"), "link")}</div>
+      ${summary(s.cart)}
+      ${api ? "" : `<div class="row livraisonLigne">${t("Livraison à la porte","Door delivery")}<span class="${fee ? "" : "offerte"}">${fee ? money(fee) : icon("check") + t("Offerte","Free")}</span></div>`}
+      <div class="row checkoutSum">${t("Total","Total")}<strong>${money(quote.quote.total_cents)}</strong></div>
+      <small class="prixFinal">${t("Prix final, livraison comprise.","Final price, delivery included.")}</small>
+    </article>` +
     form(
       "reserve",
-      select(
-        "jour",
-        t("Date de livraison", "Delivery date"),
-        quote.dates.map((d) => [d, date(d)]),
-      ) +
-        consent(
-          t(
-            "Je confirme ces articles, ce montant et cette date pour un test sans débit.",
-            "I confirm the items, price and date for a test with no charge.",
-          ),
-        ),
-      t("Réserver en test", "Test reservation"),
-    ) +
-    link("address", t("Modifier", "Edit"))
+      `<fieldset class="choixDate"><legend>${t("Jour de livraison", "Delivery day")}</legend><div class="pastilles">${quote.dates.map((d, i) =>
+        `<label class="pastilleChoix"><input type="radio" name="jour" value="${e(d)}" ${i === 0 ? "checked" : ""}><span>${jour(d)}</span></label>`).join("")}</div></fieldset>` +
+        consent(api ? t("Je confirme ma commande.", "I confirm my order.") : t("Je confirme ma commande (test, aucun débit).", "I confirm my order (test, no charge).")),
+      t("Confirmer et payer · ", "Confirm and pay · ") + money(quote.quote.total_cents),
+    )
   );
 }
 const caseText = (v) => e(cases.statuts[v]?.[t(0, 1)] || v);
@@ -777,20 +876,41 @@ function orderDate(o) {
   const day = new Date(o.due_on.slice(0,10) + "T12:00Z");
   return prefix + day.toLocaleDateString(t("fr-FR","en-US"), {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
+// Ce que le client veut savoir d'abord : le fait du moment, en clair.
+function titreCommande(o) {
+  const jour = (d) => new Date(String(d).slice(0, 10) + "T12:00Z").toLocaleDateString(t("fr-FR", "en-US"), { day: "numeric", month: "short", timeZone: "UTC" });
+  if (o.status === "cancelled") return t("Commande annulée", "Order cancelled");
+  if (delivered(o)) return o.remise ? t("Livrée le ", "Delivered on ") + jour(o.remise) : t("Livrée", "Delivered");
+  if (o.status === "awaiting_payment") return o.paiement === "a_la_livraison" ? t("Paiement à la livraison", "Pay on delivery") : t("À payer pour confirmer", "Pay to confirm");
+  if (o.status === "in_delivery") return t("En route vers Mamou", "On its way in Mamou");
+  return o.due_on ? t("Arrivée prévue le ", "Arriving on ") + jour(o.due_on) : t("En préparation", "Being prepared");
+}
 function orderOverview(o, detail = false) {
   const who = nickname(o.person);
   const lines = Object.entries(o.items || {});
   const product = products.find(p => p.id === lines[0]?.[0]);
-  const preview = product ? `${e(lines[0][1]?.quantity ?? lines[0][1])} × ${label(product.nom)} · ${label(product.detail)}${lines.length > 1 ? " +" + (lines.length - 1) : ""}` : "";
-  return `<div class="orderMeta">${orderBadge(o)}<span>${e(o.number)}</span></div>
+  const c = product && contenance(product);
+  const preview = product ? `${label(product.nom)}${c ? " " + c.n + " " + c.u : ""}${lines.length > 1 ? " · +" + (lines.length - 1) + t(" article(s)", " item(s)") : ""}` : "";
+  return `<div class="orderMeta">${orderBadge(o)}<span class="orderNumero">${e(o.number)}</span></div>
     <div class="orderOverview">
       ${product ? photo(product) : `<span class="orderParcel">${icon("orders")}</span>`}
-      <div><h2>${who ? e(who) + " · " + city : t("Commande ", "Order ") + e(o.number)}</h2>
+      <div><h2>${detail ? (who ? e(who) + " · " + city : t("Commande ", "Order ") + e(o.number)) : titreCommande(o)}</h2>
       ${detail && o.person?.quartier ? `<small>${e(o.person.nom)} · ${e(o.person.quartier)}</small>` : ""}
-      ${orderDate(o) ? `<small>${orderDate(o)}</small>` : ""}
+      ${!detail && who ? `<small>${t("Pour ", "For ")}${e(who)} · ${city}</small>` : ""}
       ${!detail && preview ? `<small>${preview}</small>` : ""}
       <strong>${amount(o)}</strong></div>
     </div>`;
+}
+// Une première commande à deux gestes : le Pack Ramadan en saison, sinon le Riz Chameau 50 kg.
+function suggestionDepart() {
+  const id = ramadanVisible() ? "pack-ramadan" : "riz-chameau-50";
+  const i = products.findIndex((p) => p.id === id);
+  if (i < 0) return "";
+  const p = products[i];
+  return `<button type="button" class="suggestionDepart" data-action="detail:${i}">${photo(p)}
+    <span><small>${id === "pack-ramadan" ? t("En ce moment", "Right now") : t("Pour commencer", "To get started")}</small><strong>${label(p.nom)}</strong>
+    <em>${id === "pack-ramadan" ? t("Une seule livraison pour tout le mois", "One delivery for the whole month") : label(p.detail)}</em></span>
+    <b class="sugPrix">${money(p.amount_cents)}</b></button>`;
 }
 function orders() {
   const title = `<h1>${t("Commandes","Orders")}</h1>`;
@@ -803,9 +923,13 @@ function orders() {
         <path fill="currentColor" stroke-width="1" d="M46 76C25 59 43 55 46 64C52 56 66 69 46 76Z"/>
       </g>
     </svg>
-    <h2>${t("Vous n’avez pas encore de commande","No orders yet")}</h2>
-    <p>${t("Suivez ici vos courses, de la préparation à la livraison à vos proches.","Track your groceries here, from preparation to delivery to your loved ones.")}</p>
-    ${b("products",t("Explorer les produits","Browse products"))}</div>`;
+    <h2>${t("Aucune commande pour l’instant","No orders yet")}</h2>
+    <ol class="apercuSuivi" aria-label="${t("Aperçu du suivi","Tracking preview")}">
+      ${[["card", t("Payé","Paid")], ["cart", t("Acheté au marché","Bought at market")], ["moto", t("En route","On the way")], ["camera", t("Photo","Photo")]].map(([ic, txt]) => `<li><span>${icon(ic)}</span><small>${txt}</small></li>`).join("")}
+    </ol>
+    <p>${t("Ici, vous suivrez chaque étape, jusqu’à la photo de la livraison.","Here you will follow every step, up to the delivery photo.")}</p>
+    ${b("products",t("Choisir mes courses","Choose my groceries"))}</div>
+    ${suggestionDepart()}`;
   const filters = [["all", t("Toutes","All")],["active",t("En cours","In progress")],["closed",t("Terminées","Past orders")]];
   const rows = s.orders.map((o,i)=>({o,i}))
     .filter(({o}) => orderFilter === "all" || closedOrder(o) === (orderFilter === "closed"))
@@ -813,7 +937,7 @@ function orders() {
   return `<div class="row">${title}<button data-action="orders" class="orderRefresh" aria-label="${t("Actualiser les commandes","Refresh orders")}">${icon("refresh")}</button></div>
     <div class="filters orderFilters">${filters.map(([key,text]) => `<button data-action="orderFilter:${key}" aria-pressed="${orderFilter===key}">${text}</button>`).join("")}</div>
     ${rows.map(({o,i}) => `<article class="orderCard">${orderOverview(o)}
-      <div class="orderActions">${b("order:"+i, closedOrder(o) ? t("Voir les détails","View details") : o.status === "awaiting_payment" ? t("Reprendre le paiement","Continue to payment") : t("Suivre ma commande","Track my order"))}
+      <div class="orderActions">${b("order:"+i, closedOrder(o) ? t("Détails","Details") : o.status === "awaiting_payment" ? t("Reprendre le paiement","Continue to payment") : t("Suivre ma commande","Track my order"))}
       ${delivered(o) && Object.keys(o.items || {}).length ? link("repeat:"+i,t("Commander à nouveau","Order again")) : ""}</div>
     </article>`).join("") || `<p>${orderFilter==="active" ? t("Aucune commande en cours.","No active orders.") : t("Aucune commande terminée.","No past orders.")}</p>`}`;
 }
@@ -834,26 +958,22 @@ function trackingSteps(o, stage, done, paid) {
       ${current ? `<small>${t("En cours","Current")}</small>` : ""}</li>`;
   }).join("")}</ol>`;
 }
+// Grand encadré d'état : l'étape en cours, en gros, avec une icône.
+function etatHero(o, stage, done, message) {
+  const pictos = ["card", "document", "cart", "orders", "moto", "shop"];
+  const ic = o.status === "cancelled" ? "help" : done ? "check" : pictos[Math.max(0, stage)] || "orders";
+  const titre = o.status === "cancelled" ? t("Commande annulée", "Order cancelled") : done ? t("Livrée", "Delivered")
+    : o.status === "awaiting_payment" ? t("En attente de paiement", "Awaiting payment") : status(o.status);
+  return `<section class="etatHero" data-state="${e(o.status)}"><span class="etatIcone">${icon(ic)}</span>
+    <div><strong>${titre}</strong>${orderDate(o) ? `<small>${orderDate(o)}</small>` : ""}${message ? `<small>${message}</small>` : ""}</div></section>`;
+}
 function order() {
   const o = s.orders[index],
     done = delivered(o),
     paid = ["paid", "partially_refunded"].includes(o.paiement),
     stage = steps.indexOf(o.status);
-  const score = (name) =>
-    select(
-      name,
-      name === "livraison"
-        ? t("Livraison", "Delivery")
-        : t("Produits", "Products"),
-      [
-        ["", t("Choisir une note", "Select a rating")],
-        ...[5, 4, 3, 2, 1].map((n) => [n, n + " / 5"]),
-      ],
-    );
   const reason = field("detail", t("Détails", "Details"), 'maxlength="300"');
   const actions = [];
-  if (o.status === "awaiting_payment")
-    actions.push(b("pay", t("Paiement de test", "Test payment")));
   if (!api && stage > 0 && stage < 5)
     actions.push(
       link(
@@ -888,13 +1008,14 @@ function order() {
         caseText(o.annulation.etat) +
         "</p>",
     );
-  else if (
+  const aide = [];
+  if (!o.annulation &&
     !o.retard &&
     (stage === 1 ||
       (!api && stage === 0) ||
       (api && paid && !done && o.status !== "cancelled"))
   )
-    actions.push(
+    aide.push(
       "<details><summary>" +
         t("Annuler la commande", "Cancel order") +
         "</summary>" +
@@ -906,36 +1027,19 @@ function order() {
         ) +
         "</details>",
     );
-  if (done && !o.note)
-    actions.push(
-      "<details><summary>" +
-        t("Donner mon avis", "Rate order") +
-        "</summary>" +
-        form(
-          "rate",
-          score("livraison") + score("produits"),
-          t("Envoyer mon avis", "Submit rating"),
-        ) +
-        "</details>",
-    );
-  if (o.note)
-    actions.push("<p>" + t("Avis enregistré", "Rating recorded") + "</p>");
-  if (paid || done)
-    actions.push(
-      "<details><summary>" +
-        t("Signaler un problème", "Report a problem") +
-        "</summary>" +
-        form(
-          "report",
-          select(
-            "motif",
-            t("Motif", "Reason"),
-            Object.entries(cases.motifs).map(([k, v]) => [k, v[t(0, 1)]]),
-          ) + reason,
-          t("Envoyer le signalement", "Send report"),
-        ) +
-        "</details>",
-    );
+  const note = Number(o.note?.livraison) || 0;
+  const noter = !done ? "" : `<section class="noter"><h3>${note ? t("Merci pour votre avis !", "Thanks for your rating!") : t("Comment s’est passée la livraison ?", "How was the delivery?")}</h3>
+    <div class="etoiles" role="group" aria-label="${t("Note sur 5", "Rating out of 5")}">${[1, 2, 3, 4, 5].map((n) => note
+      ? `<span class="etoile${n <= note ? " pleine" : ""}" aria-hidden="true">★</span>`
+      : `<button type="button" class="etoile" data-action="noter:${n}" aria-label="${n} / 5">★</button>`).join("")}</div></section>`;
+  const icMotif = { missing: "orders", damaged: "alerts", not_received: "moto", other: "document" };
+  const signalement = signalerOuvert !== o.number ? "" : form("report",
+    `<fieldset class="motifsTuiles"><legend>${t("Que s’est-il passé ?", "What happened?")}</legend><div class="tuiles">${Object.entries(cases.motifs).map(([k, v], j) =>
+      `<label class="tuile"><input type="radio" name="motif" value="${k}" ${j === 0 ? "checked" : ""}><span>${icon(icMotif[k] || "help")}${v[t(0, 1)]}</span></label>`).join("")}</div></fieldset>
+    <label>${t("Détails (facultatif)", "Details (optional)")}<input name="detail" maxlength="300" placeholder="${t("Il manque le bidon d’huile", "The oil container is missing")}"></label>
+    <label class="photoAjout">${icon("camera")}<span>${t("Ajouter une photo (facultatif)", "Add a photo (optional)")}</span><input type="file" name="photoSignalement" accept="image/*"></label>`,
+    t("Envoyer", "Send")) + `<small class="promesse">${t("Nous vous répondons sous 24 h : remboursement ou nouvelle livraison.", "We reply within 24 h: refund or new delivery.")}</small>`;
+  const waUrl = "https://wa.me/19295419405?text=" + encodeURIComponent(t("Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ", "Hello DEBZ, I need help with my order ") + o.number + ".");
   const who = nickname(o.person);
   const message = done && typeof o.remise==="string" && Number.isFinite(Date.parse(o.remise)) && who
     ? e(who) + t(" a bien reçu ses courses à ", " received their groceries in ") + city + "."
@@ -946,17 +1050,25 @@ function order() {
     ? t("Votre commande est en route","Your order is on its way") : t("Suivi de commande","Order tracking");
   return (
     heading(title,"orders") +
-    (message ? `<p class="familyNote">${message}</p>` : "") +
+    etatHero(o, stage, done, message) +
     `<article class="orderCard orderDetail">${orderOverview(o,true)}
+      ${o.status === "awaiting_payment" ? b("pay", o.currency === "GNF" ? t("Payer avec Orange Money", "Pay with Orange Money") : t("Paiement de test", "Test payment"), "wide payerHaut") : ""}
       ${o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans DEBZ à l’ouverture de l’application.","Show in-app updates when you open DEBZ.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : ""}
       ${handover}
       ${voix(o, done, stage)}
+      ${noter}
       ${done && o.items && Object.keys(o.items).length ? `<p class="deliveryCount">${t("Articles commandés","Items ordered")} · ${Object.values(o.items).reduce((sum,v)=>sum+Number(v.quantity??v),0)}</p>` : ""}
       ${done ? again : ""}
-      ${trackingSteps(o,stage,done,paid)}
+      ${done ? `<details class="etapesFinies"><summary>${icon("check")}${t("Étapes terminées", "Steps completed")}<span>${t("Voir", "View")}</span></summary>${trackingSteps(o,stage,done,paid)}</details>` : trackingSteps(o,stage,done,paid)}
       ${o.items ? `<div class="orderContents">${summary(o.items)}</div>` : ""}
       ${actions.join("")}${done ? "" : again}
-    </article>${supportLinks(t,o.number)}` +
+    </article>
+    <section class="aideCommande"><h3>${t("Un souci avec cette commande ?", "A problem with this order?")}</h3>
+      <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
+      <div class="aideBoutons"><a class="aideWa" href="${e(waUrl)}" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a>${paid || done ? `<button type="button" class="aideSignaler" data-action="signaler" aria-expanded="${signalerOuvert === o.number}">${icon("alerts")}${t("Signaler", "Report")}</button>` : ""}</div>
+      ${signalement}
+      ${aide.length ? `<div class="annulerDiscret">${aide.join("")}</div>` : ""}
+    </section>` +
     (o.dossiers || [])
       .map(
         (d) =>
@@ -1002,31 +1114,32 @@ function account() {
       <div class="identityName">
         <span class="monogram">${connected && s.profile ? initials(name) : icon("account")}</span>
         <div><h2>${connected ? e(name) : t("Bienvenue chez DEBZ","Welcome to DEBZ")}</h2>
-        ${connected ? (contact ? `<small>${e(contact)}</small>` : "") +
-          b("profile",t("Modifier mon profil","Edit my profile"),"link")
-          : `<small>${t("Retrouvez vos proches, vos favoris et vos commandes.","Find your recipients, favorites and orders.")}</small>`}
+        ${connected ? (contact ? `<small>${e(contact)}</small>` : "")
+          : `<small>${t("Retrouvez vos destinataires, vos favoris et vos commandes.","Find your recipients, favorites and orders.")}</small>`}
         </div>
       </div>
-      ${connected ? "" : b("login",t("Se connecter ou créer un compte","Sign in or create an account"))}
+      ${connected ? `<div class="compteChiffres">
+        <button type="button" data-action="orders"><strong>${s.orders.filter(delivered).length}</strong><small>${t("livrées","delivered")}</small></button>
+        <button type="button" data-action="parrainage"><strong>${money(s.parrain?.gagne || 0)}</strong><small>${t("de crédit","credit")}</small></button>
+        <button type="button" data-action="people"><strong>${s.people.length}</strong><small>${s.people.length > 1 ? t("destinataires","recipients") : t("destinataire","recipient")}</small></button>
+      </div>` : b("login",t("Se connecter ou créer un compte","Sign in or create an account"))}
     </div>
     ${group(t("Mon espace","My space"),
       row(connected ? "profile" : "login","account",t("Mes informations","My profile")) +
-      row("people","people",t("Mes proches","Recipients"),count(s.people.length,t("destinataire","recipient"),t("destinataires","recipients"))) +
+      row("people","people",t("Mes destinataires","Recipients"),count(s.people.length,t("destinataire","recipient"),t("destinataires","recipients"))) +
       row("favorites","heart",t("Mes favoris","Favorites"),count(s.fav.length,t("produit","product"),t("produits","products"))) +
-      row("parrainage","people",t("Inviter un proche","Invite a relative"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
+      row("parrainage","people",t("Inviter un ami","Invite a friend"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
     ${group(t("Préférences","Preferences"),
       (api && !token ? row("login","alerts","Notifications",t("Se connecter","Sign in")) :
         `<button type="button" class="accountRow notifySwitch" role="switch" aria-checked="${s.notify}" data-action="toggle">
-          ${icon("alerts")}<span>Notifications</span><i aria-hidden="true"></i></button>` +
+          ${icon("alerts")}<span class="notifTexte">Notifications<small>${t("Suivi de livraison et code de remise","Delivery tracking and handover code")}</small></span><i aria-hidden="true"></i></button>` +
         row("alerts","history",t("Historique des alertes","Alert history"))) +
-      row("settings","globe",t("Pays, langue et devise","Country, language and currency"),drapeau(s.pays)+" "+e(nomPays(s.pays))+" · "+s.iso))}
+      row("settings","globe",t("Pays, langue et devise","Country, language and currency"),drapeau(s.pays)+" "+s.iso))}
     ${group(t("Assistance et confidentialité","Support and privacy"),
-      row("help","help",t("Centre d’aide","Help center")) + whatsapp(t, null, true) +
-      row("terms","document",t("Conditions d’utilisation","Terms of use")) +
-      row("privacy","shield",t("Confidentialité","Privacy")) +
-      row("delete","lock",t("Gérer mes données","Manage my data")))}
-    ${!api ? link("switch",t("Démo · Mode livreur","Demo · Driver mode")) : ""}
-    ${connected ? link("logout",t("Se déconnecter","Sign out")) : ""}`;
+      row("help","help",t("Aide et WhatsApp","Help and WhatsApp")) +
+      row("privacy","shield",t("Confidentialité et conditions","Privacy and terms")))}
+    ${!api ? b("switch",t("Démo · Mode livreur","Demo · Driver mode"),"link modeLivreur") : ""}
+    ${connected ? b("logout",t("Se déconnecter","Sign out"),"deconnexion") : ""}`;
 }
 const terms = () =>
   t(
@@ -1060,15 +1173,16 @@ const views = {
   profile: () =>
     heading(t("Mes informations", "My profile")) +
     (api ? "<p>" + t("La modification du nom affiché vaut uniquement pour cette session.", "Your display name changes only for this session.") + "</p>" : local()) +
+    `<button type="button" class="accountRow paysLigneProfil" data-action="settings">${icon("globe")}<span>${t("Pays","Country")}</span><small>${drapeau(s.pays)} ${e(nomPays(s.pays))}</small>${icon("chevron")}</button>` +
     form(
       "saveProfile",
-      (contact ? "<p>" + e(contact) + "</p>" : "") +
-      (s.country ? "<p>"+e(s.country)+"</p>" : "") +
       field(
         "nom",
-        t("Nom affiché", "Display name"),
+        t("Votre nom", "Your name"),
         'maxlength="100" value="' + e(s.profile) + '"',
       ) +
+      `<label>${t("Téléphone WhatsApp (facultatif)", "WhatsApp phone (optional)")}<input name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+1 929 000 0000" value="${e(s.telephone || "")}"><small class="aideChamp">${t("Pour recevoir le suivi et le code de remise.", "To receive tracking and the handover code.")}</small></label>` +
+      (contact ? `<label>${t("E-mail", "Email")}<input value="${e(contact)}" readonly aria-readonly="true"></label>` : "") +
         (s.profile || token
           ? ""
           : consent(
@@ -1089,24 +1203,29 @@ const views = {
     "</p>" +
     (s.alerts
       .map((a) => `<article>${e(a.numero)} · ${status(a.etat)}</article>`)
-      .join("") || "<p>" + t("Aucune alerte.", "No alerts.") + "</p>"),
+      .join("") || `<div class="videAccueil"><span>${icon("alerts")}</span><h2>${t("Aucune alerte pour l’instant", "No alerts yet")}</h2><p>${t("Vous verrez ici chaque étape de vos livraisons.", "You will see every delivery step here.")}</p></div>`),
   terms: () =>
     heading(t("Conditions et confidentialité", "Terms and privacy")) +
     "<article>" +
     terms() +
     "</article>",
   privacy: () =>
-    heading(t("Confidentialité","Privacy")) +
+    heading(t("Confidentialité et conditions","Privacy and terms")) +
     "<article><h2>" + t("Vos données","Your information") + "</h2><p>" +
-    (api ? t("Le pilote transmet les informations du compte et des commandes au serveur local. Les proches enregistrés ici restent en mémoire pendant cette session.","The pilot sends account and order details to the local server. Saved recipients are kept in memory for this session.")
-      : t("Le profil de démo, les proches, les favoris et les commandes sont enregistrés dans cet onglet. Utilisez uniquement des données fictives.","Your demo profile, recipients, favorites and orders are saved in this tab. Only use fictional information.")) +
+    (api ? t("Le pilote transmet les informations du compte et des commandes au serveur local. Les destinataires enregistrés ici restent en mémoire pendant cette session.","The pilot sends account and order details to the local server. Saved recipients are kept in memory for this session.")
+      : t("Le profil de démo, les destinataires, les favoris et les commandes sont enregistrés dans cet onglet. Utilisez uniquement des données fictives.","Your demo profile, recipients, favorites and orders are saved in this tab. Only use fictional information.")) +
     "</p><p>" + t("WhatsApp s’ouvre séparément. Vous choisissez d’envoyer le message.","WhatsApp opens separately. You decide whether to send a message.") + "</p></article>" +
+    link("terms",t("Conditions d’utilisation","Terms of use")) +
     link("delete",t("Gérer mes données","Manage my data")),
   delete: () =>
     heading(t("Gérer mes données", "Manage my data")) +
+    `<section class="donneesCarte"><h3>${icon("document")}${t("Télécharger mes données", "Download my data")}</h3>
+      <p>${t("Votre profil, vos destinataires, vos favoris et vos commandes, dans un fichier.", "Your profile, recipients, favourites and orders, in one file.")}</p>
+      ${b("exportData", t("Télécharger", "Download"), "wide soft")}</section>
+    <h3 class="effacerTitre">${t("Supprimer mes données", "Delete my data")}</h3>` +
     "<p>" +
     (api ? t("Cette action ferme la session et efface les données locales. Le compte et les commandes sur le serveur sont conservés.","This signs you out and clears local data. Your server account and orders are kept.")
-      : t("Le profil de démo, les proches, les favoris, le panier et les commandes de cet onglet seront effacés définitivement.","Your demo profile, recipients, favorites, cart and orders in this tab will be permanently cleared.")) +
+      : t("Le profil de démo, les destinataires, les favoris, le panier et les commandes de cet onglet seront effacés définitivement.","Your demo profile, recipients, favorites, cart and orders in this tab will be permanently cleared.")) +
     "</p>" +
     form(
       "erase",
@@ -1117,74 +1236,52 @@ const views = {
               "Clear local data and sign out. The server account will remain.",
             )
           : t(
-              "Supprimer mon profil de démonstration, mes proches et mes commandes.",
+              "Supprimer mon profil de démonstration, mes destinataires et mes commandes.",
               "Delete my demo profile, recipients and orders.",
             ),
       ),
       t("Effacer les données locales", "Erase local data"),
-    ),
+    ).replace('<form data-action="erase">', '<form data-action="erase" class="effacerForm">'),
   help: () =>
     heading(t("Centre d’aide", "Help center")) +
-    supportLinks(t) +
+    `<section class="aideCommande"><h3>${t("Une question ?", "A question?")}</h3>
+      <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
+      <div class="aideBoutons"><a class="aideWa" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a><button type="button" class="aideSignaler" data-action="assistant">${icon("help")}${t("Poser une question", "Ask a question")}</button></div>
+    </section>
+    <h2 class="faqTitre">${t("Questions fréquentes", "Frequently asked questions")}</h2>` +
     [
-      [
-        t("Où livrez-vous ?", "Where do you deliver?"),
-        t(
-          "À Mamou. Les quartiers ouverts et leurs frais figurent à l’étape Proche.",
-          "In Mamou. Areas and fees are shown at the recipient step.",
-        ),
-      ],
-      [
-        t("Mon proche doit-il payer ?", "Does my recipient pay?"),
-        t(
-          "Non. Aucun paiement réel dans cet essai.",
-          "No. No real payments in this test.",
-        ),
-      ],
-      [
-        t("Comment vérifier la remise ?", "How is delivery verified?"),
-        t(
-          "Quand la commande est en route, ouvrez son suivi. Transmettez le code au proche à l’arrivée du livreur.",
-          "Open tracking while the order is out for delivery. Share the code with your recipient when the driver arrives.",
-        ),
-      ],
-      [
-        t("Un problème ?", "Need help?"),
-        t(
-          "Ouvrez la commande pour signaler un problème et consulter les réponses et remboursements.",
-          "Open the order to report a problem and check replies and refunds.",
-        ),
-      ],
-    ]
-      .map(
-        ([a, d]) =>
-          "<details><summary>" + a + "</summary><p>" + d + "</p></details>",
-      )
-      .join("") +
-    link("orders", t("Mes commandes", "My orders")),
-  pay: () => s.orders[index].currency === "GNF" ? orangeMoney(s.orders[index]) :
-    heading(t("Paiement simulé", "Simulated payment"), "order") +
-    `<article><strong>${e(nickname(s.orders[index].person) || city)} · ${e(s.orders[index].number)}</strong>
-    <p>${orderDate(s.orders[index])}</p>
-    <small>${t("Total à payer, livraison incluse","Total due including delivery")} · ${e(s.orders[index].currency || "USD")}</small>
-    <h2>${amount(s.orders[index])}</h2><p>` +
-    t(
-      "Aucune carte requise. Aucun débit réel.",
-      "No card needed. No real charge.",
-    ) +
-    "</p>" +
-    form(
-      "simulate",
-      consent(
-        t(
-          "Je confirme le paiement fictif.",
-          "I confirm this simulated payment.",
-        ),
-      ),
-      t("Simuler le paiement", "Simulate payment"),
-    ) +
-    "</article>",
+      [t("Combien coûte la livraison ?", "How much is delivery?"), t("En dollars ou en euros, la livraison à la porte est comprise dans le prix. En Guinée, elle coûte 20 000 GNF par commande, dans tous les quartiers de Mamou.", "In dollars or euros, door delivery is included in the price. In Guinea it costs 20,000 GNF per order, in every district of Mamou.")],
+      [t("Quand mon destinataire sera-t-il livré ?", "When will my recipient get the delivery?"), t("Vous choisissez la date proposée au moment de réserver. Nous appelons votre destinataire avant d’arriver.", "You pick an available date when you book. We call your recipient before arriving.")],
+      [t("Comment payer ?", "How do I pay?"), t("Depuis l’étranger : par carte bancaire. En Guinée : par Orange Money, tout de suite ou à la livraison.", "From abroad: by card. In Guinea: by Orange Money, now or on delivery.")],
+      [t("Mon destinataire doit-il payer ?", "Does my recipient pay?"), t("Non, tout est payé à la commande. Il donne seulement le code de remise au livreur. Seule exception : si vous avez choisi de payer à la livraison par Orange Money.", "No, everything is paid when you order. They only give the handover code to the driver. Only exception: if you chose to pay on delivery with Orange Money.")],
+      [t("Comment vérifier la remise ?", "How is delivery verified?"), t("Votre destinataire reçoit un code par message vocal. Il le donne au livreur seulement quand il a tout reçu. Vous recevez ensuite la photo de la livraison.", "Your recipient gets a code by voice message and gives it to the driver only once everything is received. You then get the delivery photo.")],
+      [t("Il manque un article ou un produit est abîmé ?", "An item is missing or damaged?"), t("Ouvrez la commande et touchez « Signaler ». Nous répondons sous 24 h : remboursement ou nouvelle livraison.", "Open the order and tap “Report”. We reply within 24 hours: refund or new delivery.")],
+      [t("Mes données sont-elles protégées ?", "Is my data protected?"), t("Vos reçus et les photos de livraison sont privés : seuls vous et l’équipe DEBZ les voient. Vous pouvez télécharger ou supprimer vos données dans Compte, Confidentialité et conditions.", "Receipts and delivery photos are private: only you and the DEBZ team can see them. You can download or delete your data in Account, Privacy and terms.")],
+    ].map(([q, r]) => `<details class="faq"><summary>${q}</summary><p>${r}</p></details>`).join(""),
+  pay: () => s.orders[index].currency === "GNF" ? orangeMoney(s.orders[index]) : paiementCarte(s.orders[index]),
 };
+// Paiement par carte (démo) : rassurer au moment où le client hésite le plus.
+function paiementCarte(o) {
+  const n = Object.values(o.items || {}).reduce((a, v) => a + Number(v.quantity ?? v), 0);
+  const who = nickname(o.person) || city;
+  return heading(t("Paiement", "Payment"), "order") +
+    `<article class="paiementCarte">
+      <p class="securise">${icon("lock")}${t("Paiement sécurisé", "Secure payment")}</p>
+      <div class="recap">
+        <div><span>${n} ${n > 1 ? t("articles", "items") : t("article", "item")} ${t("pour", "for")} ${e(who)}</span><span>${amount(o)}</span></div>
+        <div><span>${t("Livraison à la porte, à Mamou", "Door delivery in Mamou")}</span><span>${t("Incluse", "Included")}</span></div>
+        <div class="recapTotal"><span>${t("Total", "Total")}</span><strong>${amount(o)}</strong></div>
+      </div>
+      <p class="moyens">${icon("card")}${t("Carte bancaire · Visa, Mastercard", "Card · Visa, Mastercard")}</p>
+      ${form("simulate", consent(t("Je confirme le paiement fictif.", "I confirm this simulated payment.")), t("Payer ", "Pay ") + amount(o))}
+      <small class="demoNote">${t("Démo : aucune carte requise, aucun débit réel.", "Demo: no card needed, no real charge.")}</small>
+    </article>
+    <section class="ensuite"><h3>${t("Et ensuite ?", "What happens next?")}</h3><ol>
+      <li><span>${icon("cart")}</span>${t("Nous achetons vos courses au marché de Mamou.", "We buy your groceries at the Mamou market.")}</li>
+      <li><span>${icon("moto")}</span>${t(`Le livreur les apporte chez ${e(who)}.`, `The driver brings them to ${e(who)}.`)}</li>
+      <li><span>${icon("camera")}</span>${t("Vous recevez la photo, le code et le merci.", "You get the photo, the code and the thank-you.")}</li>
+    </ol></section>`;
+}
 // Paiement Orange Money (démo) : DEBZ ne voit jamais le code secret, il se tape sur le téléphone du client.
 const omLogo = `<span class="omLogo" aria-hidden="true">OM</span>`;
 let omNumero = "";
@@ -1196,7 +1293,8 @@ function orangeMoney(o) {
         <ol class="omEtapes"><li>${t("Regardez votre téléphone", "Check your phone")}</li><li>${t("Tapez votre code secret Orange Money", "Enter your Orange Money PIN")}</li><li>${t("La commande passe à « Payée » toute seule", "The order switches to “Paid” by itself")}</li></ol>
         <small>${t("DEBZ ne voit jamais votre code secret.", "DEBZ never sees your PIN.")}</small>
         ${b("omValide", t("Démo · Simuler la validation", "Demo · Simulate confirmation"), "wide")}
-        ${link("omAnnule", t("Changer de numéro", "Change number"))}
+        ${link("omRenvoyer", t("Je n’ai rien reçu · Renvoyer la demande", "Nothing received · Send again"))}
+        ${b("omAnnule", t("Changer de numéro", "Change number"), "link")}
       </article>`;
   return heading(t("Payer avec Orange Money", "Pay with Orange Money"), "order") +
     `<article class="omCarte">${omLogo}
@@ -1292,7 +1390,7 @@ function registrationFields(){
   const form=main.querySelector("form[data-action=create]");
   const saved=registration.read();
   const store=prefs=>registration.save({pending:true,mode,destination,...prefs});
-  setupCountry(form,{lang:s.lang,api,locked:!!s.currencyChosen || total()>0,draft:{...saved,store},t});
+  setupCountry(form,{lang:s.lang,api,locked:!!s.currencyChosen || total()>0,draft:{country: s.pays && s.pays !== "ZZ" ? s.pays : undefined,...saved,store},t});
   if(temporaryName?.address===contact && temporaryName.until>Date.now()){
     form.elements.prenom.value=temporaryName.prenom;
     form.elements.nom.value=temporaryName.nom;
@@ -1301,7 +1399,29 @@ function registrationFields(){
     temporaryName={prenom:form.elements.prenom.value,nom:form.elements.nom.value,address:contact,until:Date.now()+900000};
   });
 }
+// Typographie française : espaces insécables avant ? ! ; : et dans les guillemets, pour qu'aucun signe ne reste seul en début de ligne.
+function typographie(racine) {
+  if (s.lang !== "fr" || !racine) return;
+  const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => /[?!;:»«]/.test(n.nodeValue) && !n.parentElement?.closest("script,style,textarea,input,code") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const noeuds = [];
+  while (parcours.nextNode()) noeuds.push(parcours.currentNode);
+  for (const n of noeuds) {
+    const v = n.nodeValue
+      .replace(/ ([?!;])/g, "\u202f$1")
+      .replace(/ :(?=\s|$)/g, "\u00a0:")
+      .replace(/« /g, "«\u00a0")
+      .replace(/ »/g, "\u00a0»");
+    if (v !== n.nodeValue) n.nodeValue = v;
+  }
+}
 function render(y = 0) {
+  if (reprendreDevis && page === "address" && (api ? token : s.profile)) {
+    reprendreDevis = false;
+    const d = { ...address, surprise: address.surprise ? "on" : "", save: enregistrerProche ? "on" : "" };
+    setTimeout(() => run(() => action("estimate", d)).then(() => { if (bienvenue) { notice(bienvenue); bienvenue = ""; } }), 0);
+  }
   bottomNavSize.disconnect();
   remember();
   document.documentElement.lang = s.lang;
@@ -1311,12 +1431,13 @@ function render(y = 0) {
     support.update(page,null);
     main.dataset.page=page;
     main.className="entry";
-    main.innerHTML=`<div class="entryWrap"><div id="network" role="status"></div>${entryView({page,api,t,contact,lang:s.lang,iso:s.iso,mode,provider,name:s.profile,destination,terms})}</div>`;
+    main.innerHTML=`<div class="entryWrap"><div id="network" role="status"></div>${entryView({page,api,t,contact,lang:s.lang,iso:s.iso,mode,provider,name:s.profile,destination,terms,pays:s.pays})}</div>`;
     if(api) connectionStatus();
     if(page==="register") registrationFields();
     if(page==="code" || page==="register") registration.save({...registration.read(),pending:true,mode,destination});
     if(page==="login" && registration.read().pending)main.querySelector("form").insertAdjacentHTML("beforebegin", '<div class="entryHint">'+t("Pour reprendre, vérifiez à nouveau votre adresse.","Verify your email again to continue.")+"</div>");
     if(page==="code") countdown();
+    typographie(main);
     window.scrollTo(0,0);
     return;
   }
@@ -1330,9 +1451,9 @@ function render(y = 0) {
   const count = Object.values(s.cart).reduce((a, n) => a + n, 0);
   if (!["orders","order","pay"].includes(page)) orderFilter = "all";
   if (page !== "cart") removedItem = editingFormat = undefined;
-  const progress = ["cart", "address", "quote"].indexOf(page);
+  const progress = ["cart", "address", "quote", "pay"].indexOf(page);
   const active =
-    progress >= 0
+    progress >= 0 && page !== "pay"
       ? "cart"
       : ["order", "pay"].includes(page)
         ? "orders"
@@ -1341,21 +1462,22 @@ function render(y = 0) {
           : ["choose","newRecipient"].includes(page) ? "shop" : tabs[page]
             ? page
             : "account";
-  const quickCart = count > 0 && ["shop", "products"].includes(page);
-  main.className = quickCart ? "has-cart" : "";
+  main.className = "";
+  if (page === "cart") toast.classList.remove("visible");
   main.dataset.page = page;
   const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil DEBZ", "DEBZ home")}"><img src="debz-entete.svg" alt="DEBZ"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
   <button type="button" popovertarget="preferences" class="currency pastille" aria-label="${t("Pays, langue et devise","Country, language and currency")} · ${e(nomPays(s.pays))} · ${t("Français","English")} · ${s.iso}" data-action="settings">
     ${drapeau(s.pays)}${s.iso} ${icon("chevron")}
   </button></header>` : "";
-  main.innerHTML = `${homeHeader}${["shop","account"].includes(page) ? preferencesMenu() : ""}
- ${progress < 0 || (page === "cart" && !total()) ? "" : `<div class="progress">${[tabs.cart, t("Destinataire", "Recipient"), t("Vérification", "Review")].map((v, i) => `<span class="${i <= progress ? "done" : ""}">${i + 1}. ${v}</span>`).join("")}</div>`}
- <div id="network" role="status"></div><div class="screen">${views[page]()}</div>${quickCart ? b("cart", `<span>${count}</span><span class="cartLabel">${t("Voir le panier", "View cart")}</span><span class="cartAdded">${t("Ajouté au panier", "Added to cart")}</span><strong>${money(total())}</strong>`, "quick") : ""}<nav aria-label="Navigation">${Object.entries(
+  const rebondFait = rebond; rebond = false;
+  main.innerHTML = `${homeHeader}${["shop","account","profile"].includes(page) ? preferencesMenu() : ""}
+ ${progress < 0 || (page === "cart" && !total()) ? "" : `<div class="progress">${[tabs.cart, t("Destinataire", "Recipient"), t("Vérification", "Review"), t("Paiement", "Payment")].map((v, i) => `<span class="${i <= progress ? "done" : ""}">${i + 1}. ${v}</span>`).join("")}</div>`}
+ <div id="network" role="status"></div><div class="screen">${views[page]()}</div><nav aria-label="Navigation">${Object.entries(
    tabs,
  )
    .map(
      ([k, v]) =>
-       `<button data-action="${k}" ${k === active ? 'aria-current="page"' : ""}>${icon(k)}${k === "cart" && count ? "<sup>" + count + "</sup>" : ""}${v}</button>`,
+       `<button data-action="${k}" ${k === active ? 'aria-current="page"' : ""}>${icon(k)}${k === "cart" && count ? `<sup class="${rebondFait ? "rebond" : ""}">${count}</sup>` : ""}${v}</button>`,
    )
    .join("")}</nav>`;
   const activeFilter = main.querySelector('.filters [aria-pressed="true"]');
@@ -1371,6 +1493,7 @@ function render(y = 0) {
   } else window.scrollTo(0, y);
   connectionStatus();
   support.update(page, page === "order" ? s.orders[index]?.number : null);
+  typographie(main);
 }
 function record(o) {
   if (s.notify) s.alerts.unshift({ numero: o.number, etat: o.status });
@@ -1380,7 +1503,7 @@ const confirmReplace = () =>
   confirm(t("Remplacer votre panier actuel ?", "Replace your current cart?"));
 async function go(target) {
   stopSpeaking();
-  if ((api ? !token : !s.profile) && (["login","address"].includes(target) || (api && ["orders","alerts"].includes(target)))) {
+  if ((api ? !token : !s.profile) && (target === "login" || (api && ["orders","alerts"].includes(target)))) {
     entryOrigin=page;
     destination=target==="login"?"account":target;
     mode=target==="login"?"returning":"new";
@@ -1449,6 +1572,10 @@ async function action(id, d = {}) {
     case "entryFinish":
       page=destination;
       break;
+    case "phone":
+      if(api) return;
+      page="phone";
+      break;
     case "provider":
       if(api || !["Apple","Google"].includes(arg)) return;
       provider=arg;
@@ -1478,6 +1605,7 @@ async function action(id, d = {}) {
       break;
     case "filter":
       category = arg;
+      if (arg === "all") { query = ""; if (page === "shop") page = "products"; }
       break;
     case "department":
       await go("products");
@@ -1539,11 +1667,12 @@ async function action(id, d = {}) {
       if (page === "cart" && cmd === "minus" && s.cart[p.id] === 1)
         return action("removeItem:" + i);
       change(s.cart, p.id, cmd === "add" ? 1 : -1);
-      if (cmd === "add" && page !== "cart") notice(t("Ajouté au panier", "Added to cart"), true);
+      if (cmd === "add" && page !== "cart") { ajoutToast(p); rebond = true; }
       y = page === "cart" ? main.scrollTop : scrollY;
       break;
     case "saveProfile":
       s.profile = d.nom.trim();
+      s.telephone = String(d.telephone || "").trim();
       if(s.demoIdentity) s.demoIdentity.name=s.profile;
       page = "account";
       break;
@@ -1590,7 +1719,7 @@ async function action(id, d = {}) {
       y = main.scrollTop;
       break;
     case "remove":
-      if (confirm(t("Supprimer ce proche ?", "Delete recipient?"))) {
+      if (confirm(t("Supprimer ce destinataire ?", "Delete recipient?"))) {
         s.people.splice(i, 1);
         if (s.defaultPerson === i) delete s.defaultPerson;
         else if (s.defaultPerson > i) s.defaultPerson--;
@@ -1600,6 +1729,24 @@ async function action(id, d = {}) {
         } else if (s.selectedPerson > i) s.selectedPerson--;
       }
       break;
+    case "commanderPour":
+      s.selectedPerson = i;
+      address = { ...s.people[i] };
+      await go("products");
+      notice(t(`Vos courses seront livrées à ${nickname(address)}.`, `Your groceries will go to ${nickname(address)}.`));
+      break;
+    case "toutAjouter": {
+      let n = 0;
+      for (const id of s.fav) if (products.some((p) => p.id === id) && (s.cart[id] || 0) < 20) { change(s.cart, id, 1); n++; }
+      if (n) { rebond = true; notice(t(`${n} produit(s) ajouté(s) au panier.`, `${n} product(s) added to cart.`)); }
+      break;
+    }
+    case "partager": {
+      const texte = messageParrain({ t, money }, s);
+      if (navigator.share) await navigator.share({ text: texte }).catch(() => {});
+      else { await navigator.clipboard?.writeText(texte).catch(() => {}); notice(t("Message copié : collez-le où vous voulez.", "Message copied: paste it anywhere.")); }
+      break;
+    }
     case "pick":
       s.selectedPerson = i;
       address = { ...s.people[i] };
@@ -1627,7 +1774,7 @@ async function action(id, d = {}) {
     case "send":
     case "resend":
 
-      if(cmd==="send") contact=d.contact.trim().toLowerCase();
+      if(cmd==="send") contact=d.telephone ? "+" + String(d.telephone).replace(/\D/g,"") : d.contact.trim().toLowerCase();
       if(contact===codeAddress && clockState(sentAt).wait){page="code";break;}
       if(api) await request("envoyer",{contact});
       codeAddress=contact;
@@ -1682,7 +1829,7 @@ async function action(id, d = {}) {
         s.demoIdentity={email:contact,name:nom};
         s.iso=["EUR","GNF"].includes(d.iso)?d.iso:"USD";
         if(PAYS.some(p=>p[0]===d.country)) s.pays=d.country;
-        else s.pays=paysPourDevise(s.iso);
+        else if(d.country) s.pays="ZZ";
         s.paysVu=true;
         products=demoProducts(s.iso);
       }
@@ -1690,7 +1837,8 @@ async function action(id, d = {}) {
       s.profile=nom;
       s.notify=false;
       markEntered();
-      page="ready";
+      page = reprendreDevis ? destination : "ready";
+      if (reprendreDevis) bienvenue = t(`Compte créé · Bienvenue ${nom.split(" ")[0]} !`, `Account created · Welcome ${nom.split(" ")[0]}!`);
       if(api) {
         try { await sync(false); }
         catch { notice(t("Compte créé. Actualisez vos commandes après reconnexion.","Account created. Refresh orders when online.")); }
@@ -1698,14 +1846,28 @@ async function action(id, d = {}) {
       break;
     }
     case "estimate": {
-      const { save, surprise, ...a } = d;
+      // Le compte est demandé ici, une fois le proche rempli ; le devis reprend tout seul après.
+      if (api ? !token : !s.profile) {
+        const { save, surprise, ...a } = d;
+        address = { ...a, surprise: !!surprise };
+        enregistrerProche = !!save;
+        reprendreDevis = true;
+        entryOrigin = page;
+        destination = "address";
+        mode = "new";
+        contact = provider = "";
+        page = "login";
+        break;
+      }
+      const { save, surprise, lien, ...a } = d;
+      a.surnom = (a.surnom || "").trim() || lien || String(a.nom || "").trim().split(/\s+/)[0] || "";
       address = { ...a, surprise: !!surprise };
       if (save && !s.people.some((x) => x.tel === a.tel && x.nom === a.nom))
         s.people.push(a);
       s.selectedPerson = s.people.findIndex(x => x.nom === a.nom && x.tel === a.tel && x.quartier === a.quartier && x.repere === a.repere);
       if (s.selectedPerson >= 0) s.people[s.selectedPerson] = { ...a };
       if (api) {
-        const { surnom, langue, ...deliveryAddress } = address;
+        const { surnom, langue, lien, ...deliveryAddress } = address;
         const { buyer, cart } = await request("cart", {});
         quote = {
           ...(await request("quote", {
@@ -1756,14 +1918,36 @@ async function action(id, d = {}) {
       quote = null;
       index = 0;
       attempt = crypto.randomUUID();
-      page = "order";
+      page = "pay";
       break;
     }
     case "paysOk":
       s.paysVu = true;
       break;
+    case "signaler":
+      signalerOuvert = signalerOuvert === o.number ? "" : o.number;
+      break;
+    case "exportData": {
+      const donnees = { exporte_le: new Date().toISOString(), profil: s.profile, email: contact || s.email || "", telephone: s.telephone || "", pays: s.pays, langue: s.lang, devise: s.iso, destinataires: s.people, favoris: s.fav, commandes: s.orders };
+      const lien = document.createElement("a");
+      lien.href = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" }));
+      lien.download = "debz-mes-donnees.json";
+      lien.click();
+      setTimeout(() => URL.revokeObjectURL(lien.href), 2000);
+      notice(t("Fichier téléchargé.", "File downloaded."));
+      break;
+    }
+    case "ecouterMerci":
+      playAudio("voix-merci.mp3", "ecouterMerci");
+      return;
+    case "noter":
+      return action("rate", { produits: i, livraison: i });
     case "omPay":
       omNumero = String(d.om || "").replace(/\D/g, "").slice(0, 9);
+      page = "pay";
+      break;
+    case "omRenvoyer":
+      notice(t("Nouvelle demande envoyée. Regardez votre téléphone.", "New request sent. Check your phone."));
       page = "pay";
       break;
     case "omAnnule":
@@ -1836,6 +2020,13 @@ async function action(id, d = {}) {
     case "delay":
     case "rate":
     case "report": {
+      if (cmd === "report") {
+        const f = d.photoSignalement;
+        delete d.photoSignalement;
+        d.detail = d.detail || "";
+        if (!api && f && f.name) d.photo = f.name;
+        signalerOuvert = "";
+      }
       if (
         cmd === "delay" &&
         arg === "cancel" &&
@@ -1862,7 +2053,10 @@ async function action(id, d = {}) {
         attempt = crypto.randomUUID();
       } else {
         if (cmd === "rate") o.note = { ...d };
-        else if (cmd === "report") (o.dossiers ??= []).push(d);
+        else if (cmd === "report") {
+          (o.dossiers ??= []).push(d);
+          notice(t("Signalement envoyé. Réponse sous 24 h.", "Report sent. Reply within 24 h."));
+        }
         else {
           if (cmd === "cancel") cancel(o);
           else advance(o);

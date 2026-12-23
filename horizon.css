@@ -131,14 +131,16 @@ main[data-view="route"] { --panel:var(--paper) }
 }
 .job[data-state=preparing] .reached,.job[data-state=in_delivery] .reached { background:var(--jade) }
 /* Navigation claire, avec le prune du monogramme. */
+/* Barre collée en bas, pleine largeur (réflexe Android), au-dessus de la barre de gestes. */
 nav {
-  bottom:max(14px,var(--safe));
-  width:min(calc(100% - 24px),calc(var(--shell) - 24px));
+  bottom:0;
+  width:min(100%,var(--shell));
   background:white;
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding-block:2px;
-  box-shadow:0 3px 12px #29162510;
+  border:0;
+  border-top:1px solid var(--line);
+  border-radius:0;
+  padding:3px 4px calc(3px + var(--safe));
+  box-shadow:0 -4px 16px #2916250a;
 }
 nav button { min-height:52px; border-radius:15px; color:var(--muted); font-weight:520 }
 nav [aria-current="page"] {
@@ -175,7 +177,7 @@ nav [aria-current="page"] svg { background:var(--selection); color:var(--brand) 
   background:currentColor;
 }
 .driverFilters [aria-pressed=true] span { background:var(--selection); color:inherit }
-.quick,[role="alert"]:not(:empty) { bottom:calc(74px + max(14px,var(--safe))) }
+.quick,[role="alert"]:not(:empty) { bottom:calc(68px + var(--safe)) }
 .chatBubble {
   display:grid;
   place-items:center;
@@ -227,19 +229,8 @@ nav [aria-current="page"] svg { background:var(--selection); color:var(--brand) 
   nav { padding-inline:3px }
   nav button { font-size:10px }
 }
-/* Estomper le contenu qui défile derrière la zone du geste système. */
-body:has(nav:not([hidden]))::after {
-  content:"";
-  position:fixed;
-  z-index:2;
-  bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(100%,var(--shell));
-  height:calc(24px + max(14px,var(--safe)));
-  background:linear-gradient(transparent,var(--paper) 22px);
-  pointer-events:none;
-}
+/* Plus de vide sous la barre : le voile n'est plus utile. */
+body:has(nav:not([hidden]))::after { display:none }
 body:has(.accepting)::after { display:none }
 @media(min-width:760px) {
   .hero h1 { font-size:clamp(24px,3.25vw,34px); max-width:55% }
@@ -451,17 +442,17 @@ main[data-page=driver] > .work { padding-top:16px }
 /* Parrainage et cagnotte familiale */
 .famille { display:grid; gap:14px }
 .famille .intro { margin:0; font-size:15px; line-height:1.5; color:#615B64 }
-.famille .codeCarte, .famille .codeCarte small, .famille .waPartage { display:flex; justify-content:center; align-items:center; min-height:50px; border-radius:16px; background:#33223B; color:#fff; font-weight:650; text-decoration:none }
-.famille .regles { margin:0; padding-left:18px; color:#615B64; font-size:13px; line-height:1.5 }
+.famille .codeCarte, .famille .codeCarte small, .famille .waPartage { display:flex; justify-content:center; align-items:center; min-height:50px; border-radius:16px; background:#58226E; color:#fff; font-weight:650; text-decoration:none }
+.famille .regles { margin:0; padding-left:18px; color:#615B64; font-size:13.5px; line-height:1.5 }
 .parrain .etapes { list-style:none; margin:0; padding:14px; border-radius:16px; background:#F5EDFA; display:grid; gap:10px }
-.parrain .etapes li { display:flex; align-items:center; gap:10px; font-size:14px; color:#33223B }
+.parrain .etapes li { display:flex; align-items:center; gap:10px; font-size:15px; color:#33223B }
 .parrain .etapes span { flex:none; width:24px; height:24px; border-radius:50%; background:#58226E; color:#fff; display:grid; place-items:center; font-size:12px; font-weight:700 }
 .parrain .codeLigne { display:flex; align-items:center; justify-content:space-between; padding:10px 10px 10px 14px; border:1.5px dashed #C9B6D3; border-radius:14px }
 .parrain .codeLigne div { display:grid }
 .parrain .codeLigne small { font-size:12px; color:#615B64 }
 .parrain .codeLigne strong { font-size:17px; letter-spacing:.06em; color:#33223B }
-.parrain button.copier { width:auto; min-height:36px; padding:0 14px; border-radius:10px; background:#33223B; color:#fff; border:0; font-weight:600; font-size:14px }
-.parrain .bilan { margin:0; font-size:13px; color:#615B64; text-align:center }
+.parrain button.copier { width:auto; min-height:36px; padding:0 14px; border-radius:10px; background:#33223B; color:#fff; border:0; font-weight:600; font-size:15px }
+.parrain .bilan { margin:0; font-size:13.5px; color:#615B64; text-align:center }
 .parrain .bilan b { background:none; padding:0; color:#58226E }
 .parrain details.regles { padding-left:0 }
 .parrain details.regles summary { cursor:pointer; font-weight:600; color:#58226E }
@@ -481,13 +472,13 @@ main .orderSteps.pictos li[aria-current] > span { background:#F5EDFA; border-col
 main .vocaux { margin:14px 0 4px; padding:14px; border-radius:18px; background:#F5EDFA; display:grid; gap:10px }
 main .vocaux h3 { margin:0; display:flex; align-items:center; gap:8px; font-size:16px; color:#33223B }
 main .vocaux h3 svg { color:#58226E }
-main .vocaux p { margin:0; font-size:13px; line-height:1.45; color:#615B64 }
+main .vocaux p { margin:0; font-size:13.5px; line-height:1.45; color:#615B64 }
 main .vocaux ul { list-style:none; margin:0; padding:0; display:grid; gap:8px }
-main .vocaux small.demoNote { font-size:11.5px; color:#8A8290 }
+main .vocaux small.demoNote { font-size:12px; color:#8A8290 }
 main button.voixPlay { width:100%; min-height:54px; padding:8px 12px; border-radius:14px; background:#fff; color:#33223B; display:flex; align-items:center; gap:12px; text-align:left; font-weight:500 }
 main button.voixPlay > svg, main button.merciPlay > svg { flex:none; width:34px; height:34px; padding:9px; border-radius:50%; background:#58226E; color:#fff; fill:#fff }
 main button.voixPlay > span { display:grid }
-main .voixTitre { font-weight:650; font-size:14.5px; color:#33223B }
+main .voixTitre { font-weight:650; font-size:15px; color:#33223B }
 main button.voixPlay small, main .merciTete small { font-size:12px; color:#8A8290; font-weight:400 }
 main button.voixPlay.playing, main button.merciPlay.playing { box-shadow:0 0 0 2px #58226E }
 main button.playing > svg { animation:pulse 1.2s ease-in-out infinite }
@@ -505,12 +496,12 @@ main .merci .onde i { flex:1; max-width:4px; border-radius:2px; background:#FFD9
 main .merci small:last-child { font-size:12px }
 
 /* Bannière Ramadan */
-main button.ramadan { width:100%; margin:12px 0 2px; padding:16px; border-radius:20px; background:linear-gradient(135deg,#1F3B2E,#2E5A43); color:#fff; display:flex; align-items:center; gap:10px; text-align:left; font-weight:400; overflow:hidden }
+main button.ramadan { width:100%; margin:12px 0 2px; padding:16px; border-radius:20px; background:radial-gradient(circle at 88% 12%,#E8C56B33 0 18%,transparent 19%),linear-gradient(135deg,#2A1633,#4A1F5C); color:#fff; display:flex; align-items:center; gap:10px; text-align:left; font-weight:400; overflow:hidden }
 main .ramadanTexte { flex:1; display:grid; gap:4px; min-width:0 }
-main .ramadanTexte small { font-size:11.5px; color:#F3D98B; letter-spacing:.02em }
+main .ramadanTexte small { font-size:12px; color:#E8C56B; letter-spacing:.02em }
 main .ramadanTitre { font-family:var(--display); font-size:18px; line-height:1.2; font-weight:650 }
-main .ramadanTexte > span:not(.ramadanTitre) { font-size:12.5px; color:#DCEBE2 }
-main .ramadanTexte strong { margin-top:4px; font-size:18px; color:#F3D98B }
+main .ramadanTexte > span:not(.ramadanTitre) { font-size:13.5px; color:#DCEBE2 }
+main .ramadanTexte strong { margin-top:4px; font-size:18px; color:#E8C56B }
 main button.ramadan .photos { flex:none; width:120px; height:96px; margin:0; padding:0; border:0; border-radius:0; background:none; display:flex; align-items:flex-end; justify-content:center }
 main button.ramadan .photos img { width:50px; height:84px; transform:none; margin:0 }
 main button.ramadan .photos img + img { margin-left:-14px }
@@ -520,32 +511,32 @@ main button.ramadan .photos img:last-child { height:62px; transform:none }
 /* Prix barré, économie et repère en francs guinéens */
 main .prixBarre { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap }
 main .prixBarre s, main .prixDetail s { color:#8A8290; font-size:.82em; font-weight:500 }
-main .ramadan .prixBarre s { color:#C9D9CF }
+main .ramadan .prixBarre s { color:#CDBBD6 }
 main .pick { position:relative }
-main .badgePromo { display:inline-block; padding:3px 8px; border-radius:999px; background:#C8102E; color:#fff; font-size:11.5px; font-weight:700; line-height:1.3 }
-main .pick .badgePromo { position:absolute; left:12px; bottom:12px; z-index:1; font-size:11px; padding:2px 7px }
+main .badgePromo { display:inline-block; padding:3px 8px; border-radius:999px; background:#C8102E; color:#fff; font-size:12px; font-weight:700; line-height:1.3 }
+main .pick .badgePromo { position:absolute; left:12px; bottom:12px; z-index:1; font-size:12px; padding:2px 7px }
 main .prixDetail { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px }
 main .prixDetail h2 { margin:0 }
 main .prixDetail s { font-size:17px }
-main .detail p.gnf { margin:2px 0 0; font-size:13px; color:#615B64 }
-main .detail p.economieNote { margin:6px 0 0; padding:8px 10px; border-radius:10px; background:#FDECEE; color:#8A0E22; font-size:13px; line-height:1.4 }
+main .detail p.gnf { margin:2px 0 0; font-size:13.5px; color:#615B64 }
+main .detail p.economieNote { margin:6px 0 0; padding:8px 10px; border-radius:10px; background:#FDECEE; color:#8A0E22; font-size:13.5px; line-height:1.4 }
 
 /* Comme d'habitude */
 main button.habitude { width:100%; margin:12px 0 0; padding:12px 14px; border-radius:18px; background:#fff; color:#33223B; display:flex; align-items:center; gap:12px; text-align:left; font-weight:400; border:1.5px solid #E6DDEB }
 main .habitudeIcone { flex:none; width:40px; height:40px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center }
 main .habitudeTexte { flex:1; display:grid; min-width:0 }
 main .habitudeTitre { font-weight:700; font-size:15px }
-main .habitudeTexte small { color:#615B64; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-main .habitudeAction { flex:none; padding:7px 12px; border-radius:999px; background:#58226E; color:#fff; font-size:13px; font-weight:650 }
+main .habitudeTexte small { color:#615B64; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+main .habitudeAction { flex:none; padding:7px 12px; border-radius:999px; background:#58226E; color:#fff; font-size:13.5px; font-weight:650 }
 
 /* Orange Money */
 main .omCarte { display:grid; gap:12px }
 main .omCarte h2 { margin:0 }
 main .omLogo { width:48px; height:48px; border-radius:12px; background:#FF7900; color:#fff; display:grid; place-items:center; font-weight:800; font-size:17px; letter-spacing:-.02em }
-main .omCarte small { color:#615B64; font-size:12.5px; line-height:1.45 }
-main .omOu { display:flex; align-items:center; gap:10px; color:#8A8290; font-size:13px }
+main .omCarte small { color:#615B64; font-size:13.5px; line-height:1.45 }
+main .omOu { display:flex; align-items:center; gap:10px; color:#8A8290; font-size:13.5px }
 main .omOu::before, main .omOu::after { content:""; flex:1; height:1px; background:#E6DDEB }
-main .omEtapes { margin:0; padding-left:20px; display:grid; gap:6px; font-size:14px; color:#33223B }
+main .omEtapes { margin:0; padding-left:20px; display:grid; gap:6px; font-size:15px; color:#33223B }
 main .handover .omRappel { display:block; margin-top:8px; padding:8px 10px; border-radius:10px; background:#FFF1E5; color:#8A3B00 }
 
 /* Photo de livraison */
@@ -553,20 +544,20 @@ main .photoRemise { margin:14px 0 4px; display:grid; gap:8px }
 main .photoCadre { position:relative; height:190px; border-radius:18px; background:linear-gradient(180deg,#E9DFD3,#CDBBA6); display:flex; align-items:flex-end; justify-content:center; padding:18px 14px 30px; overflow:hidden }
 main .photoCadre img { height:130px; max-width:34%; object-fit:contain; filter:drop-shadow(0 8px 6px #0003) }
 main .photoCadre img + img { margin-left:-14px }
-main .photoLieu { position:absolute; left:10px; bottom:8px; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; background:#0008; color:#fff; font-size:11.5px }
+main .photoLieu { position:absolute; left:10px; bottom:8px; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px; background:#0008; color:#fff; font-size:12px }
 main .photoLieu svg { width:13px; height:13px }
 main .photoLegende { display:flex; gap:10px; align-items:center }
 main .photoLegende > svg { flex:none; color:#58226E }
 main .photoLegende > span { display:grid }
 main .photoLegende small { font-size:12px; color:#8A8290 }
-main .photoRemise .demoNote { font-size:11.5px; color:#8A8290 }
+main .photoRemise .demoNote { font-size:12px; color:#8A8290 }
 
 /* « Où êtes-vous ? » : volet du bas, pastille d'accueil, confirmation */
 #preferences.sheet { inset:auto 0 0 0 !important; top:auto !important; right:0 !important; width:100%; max-width:520px; margin:0 auto; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; max-height:86dvh; overflow:auto; box-shadow:0 -12px 40px #231b2740 }
 #preferences.sheet::backdrop { background:#1b1320a6 }
 #preferences .sheetPoignee { display:block; width:42px; height:5px; min-height:0; border:0; border-radius:3px; background:#D9D0DE; margin:2px auto 12px }
 #preferences h2 { margin:0; font:650 20px var(--display); color:#33223B }
-#preferences .sheetAide { margin:4px 0 12px; font-size:13px; color:var(--secondary) }
+#preferences .sheetAide { margin:4px 0 12px; font-size:13.5px; color:var(--secondary) }
 #preferences .paysListe { display:grid; gap:5px; margin-bottom:12px }
 #preferences .paysLigne { position:relative; display:block; cursor:pointer }
 #preferences .paysLigne .paysCarte { display:grid; grid-template-columns:24px 1fr auto; align-items:center; gap:10px; place-items:center start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-radius:14px; font-size:15px; font-weight:500 }
@@ -588,7 +579,7 @@ svg.flag.globe { box-shadow:none; width:18px; height:18px; border-radius:0 }
 #preferences fieldset.langue { margin:0 0 14px }
 #preferences h2 { font-size:18px }
 #preferences .sheetAide { margin:2px 0 10px }
-#preferences .paysTitre { margin:4px 0 6px; font:620 13px var(--display); color:var(--secondary); text-transform:none }
+#preferences .paysTitre { margin:4px 0 6px; font:620 13.5px var(--display); color:var(--secondary); text-transform:none }
 main header .pastille svg.flag { width:20px; height:14px; box-shadow:0 0 0 1px #ffffff40 }
 main .paysConfirm svg.flag { width:26px; height:18px }
 main .recipientLine .trajet { display:inline-flex; align-items:center; gap:6px; min-width:0 }
@@ -597,6 +588,295 @@ main .recipientLine .trajet i { font-style:normal; color:#58226E }
 
 #preferences .paysListe.deuxColonnes { grid-template-columns:1fr 1fr }
 #preferences .paysLigne .paysCarte { grid-template-columns:24px 1fr; padding:6px 10px; min-height:48px }
-#preferences .paysTexte { display:grid; min-width:0; border:0; min-height:0; place-items:start; font-size:14px }
-#preferences .paysTexte strong { font-size:14.5px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
-#preferences .paysTexte small { justify-self:start; font-size:11.5px; line-height:1.2 }
+#preferences .paysTexte { display:grid; min-width:0; border:0; min-height:0; place-items:start; font-size:15px }
+#preferences .paysTexte strong { font-size:15px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100% }
+#preferences .paysTexte small { justify-self:start; font-size:12px; line-height:1.2 }
+
+/* Confirmation d'ajout (3 s) et rebond du chiffre du panier */
+.ajoutToast { position:fixed; z-index:6; left:max(12px, calc((100% - var(--shell)) / 2 + 12px)); right:max(76px, calc((100% - var(--shell)) / 2 + 76px)); bottom:calc(70px + var(--safe)); display:flex; align-items:center; gap:10px; padding:10px 10px 10px 12px; border-radius:16px; background:#33223B; color:#fff; font:14px/1.3 system-ui,sans-serif; box-shadow:0 8px 24px #1b132033; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s, transform .2s }
+.ajoutToast.visible { opacity:1; transform:none; pointer-events:auto }
+.ajoutToast > svg { flex:none; width:22px; height:22px; padding:3px; border-radius:50%; background:#1E9E6A; color:#fff; stroke-width:3 }
+.ajoutToast span { flex:1; min-width:0 }
+.ajoutToast strong { font-weight:650 }
+.ajoutToast button { flex:none; min-height:34px; padding:0 14px; border-radius:10px; background:#fff; color:#58226E; font-weight:700; font-size:15px }
+nav sup.rebond { animation:rebond .5s ease-out }
+@keyframes rebond { 30% { transform:scale(1.45) } 60% { transform:scale(.9) } }
+@media (prefers-reduced-motion: reduce) { nav sup.rebond { animation:none } .ajoutToast { transition:none } }
+
+/* Compteur léger (prune sur mauve pâle), poubelle à 1, carte « dans le panier », pastille de format */
+main:not([data-page="driver"]) .quantity.selected { display:inline-flex; align-items:center; height:44px; padding:0 2px; background:#F5EDFA; border:1.5px solid #58226E; border-radius:999px; color:#58226E; box-shadow:none; gap:0 }
+main:not([data-page="driver"]) .quantity.selected button[data-action] { min-width:42px; min-height:40px; padding:0; background:transparent; border:0; border-radius:999px; color:#58226E; font:600 22px/1 var(--display); display:grid; place-items:center }
+main:not([data-page="driver"]) .quantity.selected button svg { width:19px; height:19px; stroke-width:2 }
+main:not([data-page="driver"]) .quantity.selected > span { min-width:22px; text-align:center; font:700 16px var(--display); color:#33223B; background:none; padding:0 }
+main .pick.dansPanier { box-shadow:inset 0 0 0 1.5px #58226E }
+main .formatPicker button { position:relative; overflow:visible }
+main .formatPicker .formatPastille { position:absolute; top:-7px; right:-3px; min-width:19px; height:19px; padding:0 5px; border-radius:10px; background:#58226E; color:#fff; font:700 12px/19px var(--display); font-style:normal; box-shadow:0 0 0 2px #fff }
+
+/* Accueil : comment ça marche, voir tout, format choisi, bulle réduite */
+main .commentMarche { margin:12px 0 0; padding:12px 8px; border-radius:18px; background:#fff; border:1px solid #EDE6F1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center }
+main .commentMarche > div { display:grid; justify-items:center; gap:6px }
+main .commentMarche .cmIcone { width:40px; height:40px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center }
+main .commentMarche .cmIcone svg { width:21px; height:21px }
+main .commentMarche small { font-size:12px; line-height:1.3; color:#33223B }
+main .commentMarche small i { font-style:normal; font-weight:700; color:#58226E; margin-right:3px }
+main button.voirTout { margin:14px 0 4px }
+main .formatPicker button[aria-pressed=true] { background:#fff; border-color:transparent; color:#33223B; font-weight:750; box-shadow:0 1px 4px #2916251f }
+.chatBubble { transition:transform .2s, opacity .2s }
+.chatBubble.reduit { transform:scale(.72); opacity:.75 }
+main .quantity.selected button:disabled { opacity:.35 }
+main button.payerHaut { margin:12px 0 4px }
+
+/* Revue de design du 23/12 */
+main .habitudeTitre { font-size:15px; white-space:nowrap }
+main .ramadanTexte small { white-space:nowrap }
+main .paiementCarte { display:grid; gap:14px }
+main .paiementCarte .securise { margin:0; display:flex; align-items:center; gap:8px; font-weight:650; color:#1E7A52 }
+main .paiementCarte .securise svg { width:20px; height:20px }
+main .recap { display:grid; gap:8px; padding:12px 14px; border-radius:14px; background:#FAF7FC; border:1px solid #EDE6F1 }
+main .recap > div { display:flex; justify-content:space-between; gap:10px; font-size:15px; color:#33223B }
+main .recap .recapTotal { padding-top:8px; border-top:1px solid #E6DDEB; font-weight:700 }
+main .recap .recapTotal strong { font-family:var(--display); font-size:20px; color:#58226E }
+main .paiementCarte .moyens { margin:0; display:flex; align-items:center; gap:8px; font-size:13.5px; color:#615B64 }
+main .paiementCarte .moyens svg { width:20px; height:20px; color:#58226E }
+main .paiementCarte .demoNote { font-size:12px; color:#8A8290 }
+main .ensuite { margin:16px 0 0; padding:14px; border-radius:18px; background:#F5EDFA }
+main .ensuite h3 { margin:0 0 10px; font-size:15px; color:#33223B }
+main .ensuite ol { list-style:none; margin:0; padding:0; display:grid; gap:10px }
+main .ensuite li { display:flex; align-items:center; gap:10px; font-size:13.5px; color:#33223B }
+main .ensuite li span { flex:none; width:34px; height:34px; border-radius:50%; background:#fff; color:#58226E; display:grid; place-items:center }
+main .ensuite li svg { width:18px; height:18px }
+main .videAccueil { margin:24px 0 8px; display:grid; justify-items:center; gap:8px; text-align:center }
+main .videAccueil > span { width:64px; height:64px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center }
+main .videAccueil > span svg { width:30px; height:30px }
+main .videAccueil h2 { margin:6px 0 0; font-size:18px; color:#33223B }
+main .videAccueil p { margin:0 0 6px; font-size:13.5px; color:#615B64; max-width:280px }
+main details.vocaux summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between }
+main details.vocaux summary::-webkit-details-marker { display:none }
+main details.vocaux summary::after { content:"›"; font-size:22px; color:#58226E; transform:rotate(90deg); transition:transform .2s }
+main details.vocaux[open] summary::after { transform:rotate(-90deg) }
+main details.vocaux:not([open]) { gap:0 }
+
+/* Produits : poids visible, prix au kilo, repères DEBZ, contenu détaillé */
+main .pick .poidsPastille { position:absolute; top:12px; left:12px; z-index:1; padding:2px 8px; border-radius:999px; background:#fff; color:#33223B; font:700 12px/1.5 var(--display); box-shadow:0 1px 4px #2916252e }
+main .pickInfo .prixUnite { display:block; margin:1px 0 0; font:500 12px/1.3 var(--body); color:#8A8290 }
+main .detail .prixUnite { display:block; margin:-2px 0 4px; font-size:13.5px; color:#8A8290 }
+main .detail .reperes { list-style:none; margin:10px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 12px }
+main .detail .reperes li { display:flex; align-items:center; gap:5px; font-size:12px; color:#615B64 }
+main .detail .reperes svg { width:15px; height:15px; color:#58226E }
+main .detail .compris { margin-top:12px; padding:10px 12px; border-radius:12px; background:#FAF7FC }
+main .detail .compris p { margin:3px 0; font-size:13.5px }
+main .detail .prixDetail .prixUnite { margin:0; align-self:flex-end; padding-bottom:3px }
+
+/* Panier : total clair, livraison offerte, suggestion */
+main .cartSummary .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#1E7A52; font-weight:650 }
+main .cartSummary .livraisonLigne .offerte svg { width:16px; height:16px; stroke-width:3 }
+main .cartSummary .prixFinal { color:#1E7A52 }
+main .cartSuggestion { margin:10px 0 4px; padding:10px 12px; border-radius:16px; border:1px dashed #C9B6D3; background:#FAF7FC; display:grid; gap:6px }
+main .cartSuggestion > small { font-size:12px; font-weight:650; color:#58226E }
+main .cartSuggestion > div { display:flex; align-items:center; gap:10px }
+main .cartSuggestion .photos { flex:none; width:44px; height:44px; padding:2px; margin:0; border-radius:10px; background:#fff }
+main .cartSuggestion span { flex:1; min-width:0; display:grid }
+main .cartSuggestion strong { font-size:15px; color:#33223B }
+main .cartSuggestion span small { font-size:12px; color:#8A8290; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+main .cartSuggestion .sugPrix { background:none; padding:0; color:#58226E; font:700 15px var(--display) }
+main .cartSuggestion button { flex:none; width:38px; min-height:38px; padding:0; border-radius:50%; background:var(--mint); color:var(--deep); border:1px solid var(--jade); font-size:22px }
+main .progress span { white-space:nowrap }
+
+/* Écran « Votre proche » : pastilles, langue, cartes des proches */
+main .choixLien, main .choixLangue { border:0; margin:0 0 14px; padding:0; min-width:0; display:grid; gap:8px }
+main .choixLien legend, main .choixLangue legend { padding:0; margin:0 0 8px; font:650 15px var(--display); color:#33223B }
+main .pastilles { display:flex; flex-wrap:wrap; gap:8px }
+main .pastilleChoix { position:relative; margin:0; cursor:pointer }
+main .pastilleChoix input { position:absolute; opacity:0; inset:0; margin:0; width:100%; height:100%; cursor:pointer }
+main .pastilleChoix span { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid #E6DDEB; background:#fff; font-size:15px; font-weight:550; color:#33223B }
+main .pastilleChoix input:checked + span { border-color:#58226E; background:#F5EDFA; color:#58226E; font-weight:700 }
+main .pastilleChoix input:focus-visible + span { outline:2px solid #58226E; outline-offset:2px }
+main .choixLangue small, main .quartierNote { display:block; font-size:12px; color:#8A8290; margin-top:-4px }
+main .quartierNote { margin:-6px 0 12px }
+main .rassure { display:flex; align-items:center; justify-content:center; gap:6px; margin:10px 0 0; font-size:13.5px; color:#615B64 }
+main .rassure svg { width:16px; height:16px; color:#58226E }
+main .prochesCartes { display:grid; gap:8px; margin:6px 0 4px }
+main button.procheCarte { width:100%; min-height:60px; padding:8px 12px; border-radius:16px; background:#fff; border:1.5px solid #E6DDEB; color:#33223B; display:flex; align-items:center; gap:12px; text-align:left; font-weight:400 }
+main .procheCarte .initiales { flex:none; width:40px; height:40px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center; font:700 17px var(--display) }
+main .procheCarte span:nth-child(2) { flex:1; display:grid; min-width:0 }
+main .procheCarte strong { font-size:15px }
+main .procheCarte small { font-size:12px; color:#8A8290; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+main .procheCarte > svg { flex:none; color:#8A8290 }
+main .ouNouveau { margin:10px 0 6px; font-size:13.5px; color:#615B64 }
+
+/* Commandes : état en titre, encadré d'état, étapes repliées, étoiles, aide */
+main .orderMeta .orderNumero { font-size:12px; color:#8A8290; font-weight:500 }
+main .orderCard:not(.orderDetail) .orderOverview h2 { font-size:17px; color:#33223B }
+main .etatHero { margin:4px 0 12px; padding:14px; border-radius:18px; background:#F5EDFA; display:flex; align-items:center; gap:12px }
+main .etatHero .etatIcone { flex:none; width:48px; height:48px; border-radius:50%; background:#58226E; color:#fff; display:grid; place-items:center }
+main .etatHero .etatIcone svg { width:24px; height:24px }
+main .etatHero strong { display:block; font:700 19px var(--display); color:#33223B }
+main .etatHero small { display:block; margin-top:2px; font-size:13.5px; color:#615B64 }
+main .etatHero[data-state="delivered"], main .etatHero[data-state="completed"] { background:#E8F6EF }
+main .etatHero[data-state="delivered"] .etatIcone, main .etatHero[data-state="completed"] .etatIcone { background:#1E9E6A }
+main .etatHero[data-state="cancelled"] { background:#F3F1F4 }
+main .etatHero[data-state="cancelled"] .etatIcone { background:#8A8290 }
+main details.etapesFinies { margin:12px 0 4px; border-top:1px solid var(--line); padding-top:10px }
+main details.etapesFinies summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:#1E7A52 }
+main details.etapesFinies summary::-webkit-details-marker { display:none }
+main details.etapesFinies summary svg { width:18px; height:18px; stroke-width:3 }
+main details.etapesFinies summary span { margin-left:auto; font-size:13.5px; font-weight:600; color:#58226E }
+main .noter { margin:14px 0 6px; padding:14px; border-radius:18px; background:#FFF8E8; text-align:center }
+main .noter h3 { margin:0 0 8px; font-size:15px; color:#33223B }
+main .etoiles { display:flex; justify-content:center; gap:6px }
+main .etoiles .etoile { width:44px; min-height:44px; padding:0; border-radius:50%; background:transparent; color:#D9CFC0; font-size:32px; line-height:1; display:grid; place-items:center }
+main .etoiles .etoile.pleine { color:#F2B01E }
+main .etoiles button.etoile:hover, main .etoiles button.etoile:focus-visible { color:#F2B01E }
+main .aideCommande { margin:16px 0 0 }
+main .aideCommande h3 { margin:0 0 8px; font-size:15px; color:#33223B }
+main .aideCommande details { margin-top:8px }
+main .aideCommande summary { cursor:pointer; font-size:15px; font-weight:600; color:#58226E; padding:6px 0 }
+main a.wa { background:#58226E !important; color:#fff !important; border-color:#58226E !important }
+
+/* Aide d'une commande : carte calme, tuiles de motif, photo */
+main .aideCommande { margin:16px 0 0; padding:14px; border-radius:18px; background:#fff; border:1px solid #EDE6F1 }
+main .aideCommande h3 { margin:0; font-size:15px; color:#33223B }
+main .aideCommande > p { margin:2px 0 10px; font-size:13.5px; color:#615B64 }
+main .aideBoutons { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+main .aideBoutons a.aideWa, main .aideBoutons button.aideSignaler { min-height:46px; padding:0 10px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; font:650 15px var(--display); text-decoration:none; background:#F5EDFA; color:#58226E; border:1px solid #E6DDEB }
+main .aideBoutons svg { width:18px; height:18px }
+main .aideBoutons button[aria-expanded="true"] { border-color:#58226E; background:#fff }
+main .aideCommande form { margin-top:12px; display:grid; gap:10px }
+main .motifsTuiles { border:0; margin:0; padding:0; min-width:0 }
+main .motifsTuiles legend { padding:0; margin:0 0 8px; font:650 15px var(--display); color:#33223B }
+main .tuiles { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+main .tuile { position:relative; margin:0; cursor:pointer }
+main .tuile input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer }
+main .tuile span { display:flex; align-items:center; gap:8px; min-height:52px; padding:8px 10px; border-radius:14px; border:1.5px solid #E6DDEB; background:#fff; font-size:13.5px; font-weight:600; color:#33223B; line-height:1.2 }
+main .tuile span svg { flex:none; width:20px; height:20px; color:#58226E }
+main .tuile input:checked + span { border-color:#58226E; background:#F5EDFA; color:#58226E }
+main .photoAjout { position:relative; display:flex; align-items:center; gap:8px; min-height:46px; padding:0 12px; border-radius:14px; border:1.5px dashed #C9B6D3; color:#58226E; font-weight:600; font-size:13.5px; cursor:pointer }
+main .photoAjout input { position:absolute; inset:0; opacity:0; cursor:pointer }
+main .photoAjout svg { width:18px; height:18px }
+main .aideCommande .promesse { display:block; margin-top:6px; font-size:12px; color:#1E7A52 }
+main .annulerDiscret { margin-top:12px; padding-top:10px; border-top:1px solid #EDE6F1 }
+main .annulerDiscret summary { font-size:13.5px; font-weight:550; color:#A33A52 }
+
+/* Compte : chiffres utiles, notifications expliquées, bas de page sûr */
+main .compteChiffres { margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+main .compteChiffres button { min-height:58px; padding:6px 4px; border-radius:14px; background:#fff; color:#33223B; display:grid; place-items:center; gap:0; font-weight:400 }
+main .compteChiffres strong { font:700 18px var(--display); color:#58226E }
+main .compteChiffres small { font-size:12px; color:#615B64 }
+main .notifTexte { display:grid; text-align:left }
+main .notifTexte small { font-size:12px; color:#8A8290; font-weight:400 }
+main .aideChamp { display:block; margin-top:4px; font-size:12px; color:#8A8290; font-weight:400 }
+main button.modeLivreur { margin:18px auto 4px; display:block; font-size:13.5px; color:#8A8290 }
+main button.deconnexion { width:100%; margin:6px 0 8px; min-height:46px; background:#fff; color:#B42346; border:1px solid #F0D3DA; border-radius:14px; font:650 15px var(--display) }
+
+/* Mes proches : cartes, « Commander pour », favoris et partage */
+main .procheFiche { margin:0 0 12px; padding:14px; border-radius:18px; background:#fff; border:1px solid #EDE6F1; display:grid; gap:10px }
+main .procheTete { display:flex; align-items:center; gap:12px }
+main .procheTete .initiales { flex:none; width:46px; height:46px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center; font:700 19px var(--display) }
+main .procheTete > div:nth-child(2) { flex:1; min-width:0 }
+main .procheTete h2 { margin:0; font-size:18px; color:#33223B; display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+main .procheTete small { font-size:13.5px; color:#615B64 }
+main .parDefaut { padding:2px 8px; border-radius:999px; background:#FFF3D6; color:#8A5A00; font:650 12px var(--body) }
+main .procheIcones { display:flex; gap:4px }
+main .procheIcones button { width:40px; min-height:40px; padding:0; border-radius:50%; background:#FAF7FC; color:#58226E; display:grid; place-items:center }
+main .procheIcones button:last-child { color:#B42346 }
+main .procheIcones svg { width:18px; height:18px }
+main .procheAdresse { margin:0; display:grid; gap:4px; font-size:13.5px; color:#615B64 }
+main .procheAdresse span { display:flex; align-items:center; gap:6px }
+main .procheAdresse svg { flex:none; width:15px; height:15px; color:#58226E }
+main .procheFiche button.link { justify-self:center; font-size:13.5px }
+main button.toutAjouter { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 12px }
+main button.toutAjouter svg { width:18px; height:18px }
+main .paysLigneProfil { margin:4px 0 14px }
+main .famille button.partageAutre { margin-top:-4px }
+
+/* Menus dépliants : une flèche › au lieu du triangle, partout */
+main details > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px }
+main details > summary::-webkit-details-marker { display:none }
+main details > summary::after { content:"›"; flex:none; font-size:22px; line-height:1; color:#58226E; transform:rotate(90deg); transition:transform .2s }
+main details[open] > summary::after { transform:rotate(-90deg) }
+
+/* Centre d'aide */
+main .faqTitre { margin:20px 0 6px; font-size:17px; color:#33223B }
+main details.faq { border-bottom:1px solid #EDE6F1; padding:4px 0 }
+main details.faq summary { min-height:48px; font-size:15px; font-weight:600; color:#33223B }
+main details.faq p { margin:0 0 12px; font-size:13.5px; line-height:1.5; color:#615B64 }
+
+/* Inviter un ami : Copier en prune clair */
+main .parrain button.copier { background:#F5EDFA; color:#58226E; border:1px solid #E6DDEB }
+
+/* Gérer mes données */
+main .donneesCarte { margin:4px 0 18px; padding:14px; border-radius:18px; background:#FAF7FC; border:1px solid #EDE6F1; display:grid; gap:8px }
+main .donneesCarte h3 { margin:0; display:flex; align-items:center; gap:8px; font-size:15px; color:#33223B }
+main .donneesCarte h3 svg { width:18px; height:18px; color:#58226E }
+main .donneesCarte p { margin:0; font-size:13.5px; color:#615B64 }
+main .effacerTitre { margin:0 0 4px; font-size:15px; color:#B42346 }
+main form.effacerForm button.wide { background:#fff; color:#B42346; border:1.5px solid #B42346 }
+main form.effacerForm:has(input[type=checkbox]:not(:checked)) button.wide { opacity:.4; pointer-events:none; border-color:#D9CFD6; color:#8A8290 }
+
+/* Commandes vides : aperçu du suivi et suggestion de départ */
+main .apercuSuivi { list-style:none; margin:14px auto 4px; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; max-width:340px; position:relative }
+main .apercuSuivi li { display:grid; justify-items:center; gap:4px; text-align:center }
+main .apercuSuivi span { width:40px; height:40px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center }
+main .apercuSuivi li:last-child span { background:#58226E; color:#fff }
+main .apercuSuivi svg { width:20px; height:20px }
+main .apercuSuivi small { font-size:12px; line-height:1.2; color:#615B64 }
+main button.suggestionDepart { width:100%; margin:18px 0 8px; padding:10px 12px; border-radius:18px; background:#fff; border:1px solid #EDE6F1; color:#33223B; display:flex; align-items:center; gap:12px; text-align:left; font-weight:400 }
+main .suggestionDepart .photos { flex:none; width:64px; height:64px; margin:0; padding:4px; border-radius:12px; background:#FAF7FC }
+main .suggestionDepart > span { flex:1; display:grid; min-width:0 }
+main .suggestionDepart small { font-size:12px; font-weight:650; color:#58226E }
+main .suggestionDepart strong { font-size:15px }
+main .suggestionDepart em { font-style:normal; font-size:12px; color:#8A8290 }
+main .suggestionDepart .sugPrix { background:none; padding:0; color:#58226E; font:700 17px var(--display) }
+main .emptyOrders h2 { font-size:20px; white-space:nowrap }
+
+/* Petites photos de pack (suggestions) : les images restent côte à côte dans leur cadre */
+main .suggestionDepart .photos, main .cartSuggestion .photos, main button.related .photos { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; overflow:hidden; position:relative }
+main .suggestionDepart .photos img, main .cartSuggestion .photos img, main button.related .photos img { position:static; transform:none; width:auto; min-width:0; max-width:100%; height:100%; margin:0; flex:1 1 0; object-fit:contain }
+main .suggestionDepart .photos.bundle img + img, main .cartSuggestion .photos.bundle img + img, main button.related .photos.bundle img + img { margin-left:-8% }
+main .suggestionDepart .photos.bundle img, main button.related .photos.bundle img { height:86% }
+
+/* Vérifier et payer */
+main .recapCommande { display:grid; gap:10px }
+main .recapDestinataire { display:flex; align-items:flex-start; gap:12px; padding-bottom:10px; border-bottom:1px solid #EDE6F1 }
+main .recapDestinataire .initiales { flex:none; width:42px; height:42px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center; font:700 18px var(--display) }
+main .recapDestinataire > div { flex:1; display:grid; gap:2px; min-width:0 }
+main .recapDestinataire strong { font-size:16px; color:#33223B }
+main .recapDestinataire small { font-size:13.5px; color:#615B64 }
+main .recapDestinataire .surpriseTag { color:#8A5A00 }
+main .recapDestinataire button.link { flex:none; font-size:13.5px }
+main .recapCommande .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#1E7A52; font-weight:650 }
+main .recapCommande .livraisonLigne .offerte svg { width:16px; height:16px; stroke-width:3 }
+main .recapCommande .prixFinal { margin-top:-6px; font-size:12px; color:#1E7A52 }
+main .choixDate { border:0; margin:16px 0 8px; padding:0; min-width:0 }
+main .choixDate legend { padding:0; margin:0 0 8px; font:650 15px var(--display); color:#33223B }
+
+/* Pastille d'en-tête : le globe s'affiche seul, sans carré */
+main header .pastille svg.flag.globe { box-shadow:none; width:18px; height:18px }
+
+/* Filtres : le filtre actif est une pastille pleine, fondu au bord droit, Favoris avec un cœur */
+main .filters button[aria-pressed=true] { background:#58226E; color:#fff; box-shadow:none; font-weight:650 }
+main .filters button[aria-pressed=true]::after { display:none }
+main .filters button { display:inline-flex; align-items:center; gap:5px }
+main .filters button svg { width:15px; height:15px }
+main[data-page="products"] .filters { -webkit-mask-image:linear-gradient(to right,#000 82%,transparent); mask-image:linear-gradient(to right,#000 82%,transparent); padding-right:28px }
+
+/* Panier vide */
+main .emptyCart button.recommander { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px }
+main .emptyCart button.recommander svg { width:18px; height:18px }
+
+/* Correctifs d'affichage du 23/12 */
+main .videAccueil { grid-column:1 / -1; width:100%; justify-self:center }
+main .filters button { justify-content:center }
+main .orderFilters { gap:8px }
+main .orderFilters button { flex:1 1 0; min-height:38px; padding:0 10px; border-radius:999px; font-size:14px; background:#F3F0F5; color:#33223B }
+main .orderFilters button[aria-pressed=true] { background:#58226E; color:#fff }
+main .departments button:hover { filter:none }
+main .departments button:hover span { box-shadow:0 0 0 1.5px #58226E }
+main .departments button:active span { transform:scale(.96) }
+main button.voirTout { background:transparent; border:1.5px solid #58226E; color:#58226E }
+
+/* Finitions typographiques : lignes équilibrées, pas de mot orphelin, lecture aérée */
+h1, h2, h3, legend, .ramadanTitre, .habitudeTitre { text-wrap:balance }
+p, li, small, .intro, .sheetAide { text-wrap:pretty }
+main p { line-height:1.45 }
+main .pickInfo small, main .detail > p, main .cartSummary small, main .recapDestinataire small { font-size:max(13.5px, 1em) }

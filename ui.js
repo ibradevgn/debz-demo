@@ -45,6 +45,8 @@ const icons = {
   account: "M4 21a8 8 0 0 1 16 0 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   route: "M2 5h13v12H2z M15 10h4l3 4v3h-7 M6 19h1 M17 19h1",
   card: "M2 6h20v12H2z M2 10h20 M6 15h4",
+  edit: "M4 20h4L20 8l-4-4L4 16z M14 6l4 4",
+  trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6",
   moto: "M2 17a3 3 0 1 1 6 0 3 3 0 1 1-6 0 M16 17a3 3 0 1 1 6 0 3 3 0 1 1-6 0 M8 17h8l-3-7H9 M13 10l2-4h3 M15 6l4 11",
   play: "M7 4l13 8-13 8z",
 };

@@ -10,6 +10,7 @@ export const PAYS = [
   ["ES", "Espagne", "en", "Spain", "EUR"],
   ["IT", "Italie", "en", "Italy", "EUR"],
   ["DE", "Allemagne", "en", "Germany", "EUR"],
+  ["ZZ", "Autre pays", "dans un", "Another country", "USD"],
   ["GN", "Guinée", "en", "Guinea", "GNF"],
 ];
 

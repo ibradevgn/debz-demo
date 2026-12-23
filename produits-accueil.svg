@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 230">
+<!-- Illustration dessinée à la main, dans le style de courses.svg : sac de sucre, sac de riz, bidon d'huile. -->
+<defs>
+<linearGradient id="sac" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e6d3fa"/></linearGradient>
+<linearGradient id="sac2" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#efe4fb"/></linearGradient>
+<linearGradient id="cote"><stop stop-color="#c8a3ff"/><stop offset="1" stop-color="#9967cc"/></linearGradient>
+<linearGradient id="bidon" x2="1" y2="1"><stop stop-color="#f8cd82"/><stop offset="1" stop-color="#e6a44c"/></linearGradient>
+</defs>
+<ellipse cx="160" cy="207" rx="118" ry="11" fill="#170e1c" opacity=".65"/>
+
+<!-- Sac de sucre, à l'arrière gauche -->
+<g transform="translate(-14 4) rotate(-9 66 150)">
+<path fill="url(#sac2)" d="M40 106c-3-9 6-14 12-9 8-4 17-2 25-4 8-1 15 5 13 12l4 92q-28 8-56 2z"/>
+<path fill="url(#cote)" opacity=".55" d="M82 95c8-1 10 5 8 11l4 92q-6 2-12 3z"/>
+<path d="M58 95q5-9 10 0" fill="none" stroke="#58226e" stroke-width="3" stroke-linecap="round"/>
+<path d="M44 114h44" stroke="#c8a3ff" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="42" y="140" width="40" height="24" rx="6" fill="#f4bc67"/>
+<text x="62" y="156.5" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="9" font-weight="800" fill="#58226e">SUCRE</text>
+</g>
+
+<!-- Bidon d'huile, à droite -->
+<g transform="rotate(8 214 150)">
+<rect x="228" y="80" width="15" height="13" rx="3" fill="#98f5d4"/>
+<rect x="230" y="91" width="11" height="8" fill="#d99a43"/>
+<path fill="url(#bidon)" fill-rule="evenodd" d="M192 96h46a12 12 0 0 1 12 12v82a12 12 0 0 1-12 12h-46a12 12 0 0 1-12-12v-82a12 12 0 0 1 12-12zM193 104h24a6 6 0 0 1 0 12h-24a6 6 0 0 1 0-12z"/>
+<path d="M186 126v56" stroke="#fff1cd" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<rect x="190" y="130" width="52" height="48" rx="7" fill="#fff1e7"/>
+<path fill="#006b57" d="M216 138c6 8 8 12 8 15a8 8 0 0 1-16 0c0-3 2-7 8-15z"/>
+<text x="216" y="173" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="9" font-weight="800" fill="#58226e">HUILE</text>
+</g>
+
+<!-- Sac de riz, au centre, devant -->
+<g transform="rotate(-3 126 130)">
+<path fill="url(#sac)" d="M84 70c-4-10 6-18 14-12 10-6 20-2 28-4 10-2 20 4 28 0 8-2 14 6 12 16l6 116q-44 12-92 2z"/>
+<path fill="url(#cote)" d="M156 62l10 8 6 116q-8 3-16 4z"/>
+<path d="M118 55q8-14 16 0" fill="none" stroke="#58226e" stroke-width="4" stroke-linecap="round"/>
+<path d="M90 80h70" stroke="#c8a3ff" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="92" y="108" width="62" height="58" rx="9" fill="#98f5d4"/>
+<g fill="#58226e">
+<ellipse cx="111" cy="128" rx="3" ry="6" transform="rotate(-25 111 128)"/>
+<ellipse cx="123" cy="123" rx="3" ry="6"/>
+<ellipse cx="135" cy="128" rx="3" ry="6" transform="rotate(25 135 128)"/>
+</g>
+<text x="123" y="156" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="16" font-weight="900" fill="#58226e">RIZ</text>
+<path d="M104 184l-1-14" stroke="#e6d3fa" stroke-width="3" stroke-linecap="round"/>
+</g>
+
+<path d="M33 66v20m-10-10h20m233-48v20m-10-10h20" stroke="#98f5d4" stroke-width="3" stroke-linecap="round"/>
+<circle cx="62" cy="36" r="4" fill="#c8a3ff"/><circle cx="283" cy="128" r="4" fill="#c8a3ff"/>
+</svg>

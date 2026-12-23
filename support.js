@@ -177,7 +177,8 @@ export function createSupport({ t, getZones, navigate }) {
       delete bubble.dataset.hint;
     }
     number = order;
-    bubble.hidden = !["shop", "products", "orders", "order"].includes(page);
+    // Sur la page d'une commande, WhatsApp est déjà dans la carte d'aide : pas de bulle qui cache les boutons.
+    bubble.hidden = !["shop", "products", "orders"].includes(page);
     bubble.setAttribute(
       "aria-label",
       t("Contacter DEBZ sur WhatsApp", "Contact DEBZ on WhatsApp"),
@@ -194,7 +195,8 @@ export function createSupport({ t, getZones, navigate }) {
     "scroll",
     () => {
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(position, 120);
+      bubble.classList.add("reduit");
+      scrollTimer = setTimeout(() => { position(); bubble.classList.remove("reduit"); }, 600);
     },
     { passive: true },
   );
