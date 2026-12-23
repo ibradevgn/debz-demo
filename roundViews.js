@@ -55,6 +55,12 @@ function picture(m, j = 0) {
     ? (item.rayon === "packs" ? item.images : item.images.slice(0,1)).map(f => `<img src="${esc(f)}.webp" alt="">`).join("")
     : icon("orders")}</span>`;
 }
+// « DEBZ-MAM-2026-000001 » → « N° 001 » : plus facile à lire et à dire au téléphone.
+const court = (numero) => "N° " + (String(numero).match(/(\d+)$/)?.[1].replace(/^0+(?=\d{3})/, "") || numero);
+const creneau = (m) => m.creneau ? `<span class="creneau">${icon("clock")}${esc(m.creneau)}</span>` : "";
+// Le livreur est payé par mission (décision du 23/12/2026). Le serveur enverra gain_gnf ; la démo montre 15 000 GNF.
+export const GAIN_DEMO_GNF = 15000;
+const gain = (m, api) => m.gain_gnf ?? (api ? null : GAIN_DEMO_GNF);
 const area = p => [p?.quartier || "Mamou",p?.secteur].filter(Boolean).map(esc).join(" · ");
 function card(m,i) {
   const state = phase(m), finished = closed(m);
@@ -70,7 +76,7 @@ function card(m,i) {
       <span class="parcelLines">${esc(lines.slice(finished ? 1 : 0).join(", "))}</span>
     </span>${icon("chevron")}</span>
     ${cost != null ? `<span class="row jobFoot"><span>${m.montantPaye != null ? "Achats réglés" : "Budget"}</span><strong>${gnf(cost)}</strong></span>` : ""}
-    ${finished ? "" : `<small class="jobRef">${esc(m.numero)}</small>`}
+    ${finished ? "" : `<span class="row jobRefs"><small class="jobRef">${court(m.numero)}</small>${creneau(m)}</span>`}
   </button>`;
 }
 export function historyPeriod(list, period, day = today()) {
@@ -96,6 +102,13 @@ function historyList(rows,list) {
   }
   return [...days].map(([day,items])=>`<section class="rideDay"><h2>${day ? date(day) : "Date indisponible"}</h2>
     ${items.map(m=>card(m,list.indexOf(m))).join("")}</section>`).join("") + '<p id="noMatch" hidden>Aucune mission pour cette référence.</p>';
+}
+function gainJour(list, api, {done,total}) {
+  const livrees = list.filter(m => m.etat === "delivered" && (m.date || "").slice(0,10) === today());
+  const gains = livrees.map(m => gain(m, api));
+  if (gains.some(g => g == null) || (api && !list.some(m => m.gain_gnf != null))) return null;
+  return `<div class="gainJour" role="img" aria-label="Gagné aujourd’hui : ${gnf(gains.reduce((a,b)=>a+b,0))}, ${done} livraisons sur ${total}">
+    <small>Gagné aujourd’hui</small><strong>${gnf(gains.reduce((a,b)=>a+b,0))}</strong>${total ? `<span>${done} sur ${total} livrées</span>` : ""}</div>`;
 }
 function ring({done,total,percent}) {
   if (!total) return "";
@@ -133,12 +146,16 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
   const ongoing = daily.active.filter(m=>phase(m)!=="confirmed");
   const rows = filter==="ongoing" ? ongoing : filter==="fresh" ? daily.fresh : r.active;
   const priority = {incident:0,in_delivery:1,preparing:2,purchasing:3,confirmed:4};
+  // Même étape et même jour : d'abord l'heure du créneau, puis le quartier pour éviter les allers-retours.
+  const heure = (m) => Number(m.creneau?.match(/(\d{1,2})\s*h/)?.[1] ?? 99);
   rows.sort((a,b)=>(priority[phase(a)]??5)-(priority[phase(b)]??5) ||
-    (a.proche?.jour || "9999").localeCompare(b.proche?.jour || "9999"));
+    (a.proche?.jour || "9999").localeCompare(b.proche?.jour || "9999") ||
+    heure(a) - heure(b) ||
+    [a.proche?.quartier,a.proche?.secteur].join(" ").localeCompare([b.proche?.quartier,b.proche?.secteur].join(" "),"fr"));
   const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}</button>`;
   const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
   return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
-    ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":ring(progress)}</div>
+    ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
       ${history ? `<div class="pastTotals"><span>Livraisons<strong>${completed.length}</strong></span>
       <span>Achats enregistrés<strong>${paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—"}</strong></span></div>` :
@@ -180,7 +197,7 @@ function recipient(p,state) {
 }
 function shopping(m,d,api) {
   return `${d.restored ? "<p class=rideHint>Brouillon repris. Vérifiez les articles et le montant, puis ajoutez le reçu.</p>" : ""}<div class="cost">Budget prévu<strong>${gnf(m.achatPrevu)}</strong></div>
-    <label>Montant payé en GNF<input name="montant" inputmode="numeric" required placeholder="Ex. 200 000" value="${esc(d.montant)}"></label>
+    <label>Montant payé en GNF<input name="montant" inputmode="numeric" required placeholder="Montant inscrit sur le reçu" value="${esc(d.montant)}"></label>
     <p id="variance" role="status"></p>
     <div id="approval" hidden>Tout écart exige l’accord de DEBZ avant validation.
     <a class="support" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405">Demander une autorisation ↗</a></div>
@@ -189,8 +206,13 @@ function shopping(m,d,api) {
     <small id="receiptState" role="status">${d.recu?"Photo prête à envoyer":""}</small>
     ${api?"":consent("Reçu fictif vérifié")}`;
 }
-function handoff(api) {
-  return `<p>Vérifiez les courses avec le destinataire avant de demander le code. Aucune photo du proche.</p>
+function handoff(api,d={}) {
+  return `<p>Vérifiez les courses avec le destinataire, prenez la photo, puis demandez le code.</p>
+    <label class="receipt photoRemise">${icon("camera")}<span id="photoLabel">${d.photoRemise?"Reprendre la photo":"Photo des courses devant la porte"}</span><input type="file" name="photoRemise" accept="image/*" capture="environment" ${api&&!d.photoRemise?"required":""}></label>
+    <small class="photoConsigne">Les courses et la porte seulement, sans le visage du proche. Le client la reçoit en privé.</small>
+    <img class="photoPreview receiptPreview" alt="Aperçu de la photo de livraison" ${d.photoRemise?'src="'+esc(d.photoRemise)+'"':"hidden"}>
+    <small id="photoState" role="status">${d.photoRemise?"Photo prête à envoyer":""}</small>
+    ${api?"":consent("Photo fictive des courses prise")}
     <label class="codeLabel">Code de remise
       <span class="codeBoxes"><input required name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" aria-label="Code de remise à 6 chiffres">
       <span aria-hidden="true">${"<i></i>".repeat(6)}</span></span>
@@ -203,7 +225,7 @@ export function mission(m,i,d,api,remaining=0) {
   if (closed(m)) return header+`<article class="outcome">${icon(state==="cancelled"?"history":"check")}${badge(m)}
     ${state==="cancelled"?"<h1>Mission annulée</h1><p>Ne livrez pas cette commande. Conservez les articles déjà achetés et contactez DEBZ.</p>"+support:
     "<h1>Livraison réussie</h1><p>La remise a été confirmée.<br>Merci pour votre travail.</p>"}
-    <p>${schedule(m)}</p>${m.montantPaye!=null?"<p>Achats · "+gnf(m.montantPaye)+"</p>":""}</article>
+    <p>${schedule(m)}</p>${m.montantPaye!=null?"<p>Achats · "+gnf(m.montantPaye)+"</p>":""}${state!=="cancelled"&&gain(m,api)!=null?`<p class="gainGagne">+ ${gnf(gain(m,api))} gagnés</p>`:""}</article>
     <p class="remaining">${remaining ? remaining+" mission"+(remaining>1?"s":"")+" restante"+(remaining>1?"s":"") : "Aucune mission restante"}</p>
     ${remaining?button("nextJob","Voir la prochaine mission"):""}${button("next","Retour à ma tournée",remaining?"wide soft":"wide")}`;
   const goods=`<div class="row"><h3>Courses${load(m)}</h3>${shop?'<b id="checked" role="status"></b>':""}</div>
@@ -215,14 +237,15 @@ export function mission(m,i,d,api,remaining=0) {
     ${paused?"":`<div class="track">${stages.map((_,j)=>`<i class="${j<=n?"done":""}"></i>`).join("")}</div>`}</section>
     <article class="mission" data-status="${esc(state)}">
     ${paused?`<section class="caution"><h3>${esc(d.reason||"Incident signalé")}</h3><p>${d.time?"Signalé à "+esc(d.time)+" · ":""}Mission suspendue. Contactez DEBZ avant toute substitution.</p>${support}</section>`:""}
-    ${fresh?"<p>"+schedule(m)+"</p>":""}
+    ${fresh?"<p>"+schedule(m)+"</p>"+creneau(m)+(gain(m,api)!=null?`<p class="gainMission">${icon("check")}Vous gagnez <strong>${gnf(gain(m,api))}</strong> pour cette mission</p>`:""):""}
     ${fresh||state==="preparing"?who:""}
     <form data-action="advance:${i}">
-    ${route?handoff(api):paused?"":state==="preparing"?"<p>Appelez le destinataire avant de partir.</p>":goods}
-    ${step?submit(route?"Confirmer la livraison":step[1]):""}</form>
+    ${route?handoff(api,d):paused?"":state==="preparing"?"<p>Appelez le destinataire avant de partir.</p>":goods}
+    ${shop||route?'<p class="manque" id="manque" aria-live="polite"></p>':""}${step?submit(route?"Confirmer la livraison":step[1]):""}</form>
     ${step&&!paused&&!fresh?`<details class="incidentForm"><summary>${route?"Problème avec le code ou la remise ?":"Signaler un incident"}</summary>
     <form data-action="incident:${i}"><label>Motif<select required name="motif"><option value="">Choisir un motif</option>${[...reasons,...(route?["Code de remise indisponible"]:[])].map(v=>"<option>"+v+"</option>").join("")}</select></label>
     <label>Précisions facultatives<input name="raison" maxlength="260"></label>${submit("Mettre en pause")}</form></details>`:""}
+    ${fresh?`<a class="refuserMission" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour DEBZ, je ne peux pas faire la mission "+m.numero+". Pouvez-vous la confier à un autre livreur ?")}">Je ne peux pas faire cette mission</a>`:""}
     ${shop?`<details><summary>Destinataire et consignes</summary>${who}</details>`:""}
     ${route||paused?who:""}
     ${route||paused||state==="preparing"?goods:""}</article>`;

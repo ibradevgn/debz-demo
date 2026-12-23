@@ -1056,3 +1056,35 @@ main button.ramadan .photos img:nth-child(2) { width:62px; height:104px }
 main button.ramadan .photos img:last-child { width:62px; height:90px }
 main .ramadanTexte > span.ramadanVoir { color:#2A1633; font-size:14px }
 main .ramadanTexte > .ramadanLigne { text-wrap:balance }
+
+/* Compte connecté : zone Connexion (avec qui, déconnexion confirmée, suppression) */
+main .sessionCompte .connecteAvec { display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:12px 14px; background:#fff; border:1px solid #EDE6F1; border-radius:14px; font-size:14px; color:#5E5566; overflow-wrap:anywhere }
+main .sessionCompte .connecteAvec svg { flex:none; width:16px; height:16px; color:#2E7D5B }
+main .sessionCompte .connecteAvec strong { color:#2A1633 }
+main .sessionCompte button.deconnexion { margin:0 }
+main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; min-height:44px; font-size:13.5px; color:#8A8290; text-decoration:underline; text-underline-offset:3px }
+
+/* Livreur : numéro court, créneau, ce qui manque, photo de remise, refus */
+.job .jobRefs { margin-top:6px; gap:10px; justify-content:space-between }
+.job .jobRefs .jobRef { margin:0 }
+.creneau { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:#F1EAF5; color:#58226E; font-size:13.5px; font-weight:600; white-space:nowrap }
+.creneau svg { width:15px; height:15px }
+.mission > .creneau { margin:-4px 0 10px }
+.mission #variance[data-ton="depasse"] { color:#B42346; font-weight:700 }
+.mission #variance[data-ton="economie"] { color:#2E7D5B; font-weight:600 }
+.mission .manque { margin:12px 0 0; font-size:14px; color:#8A4B00; font-weight:600 }
+.mission .manque:empty { display:none }
+.mission button.incomplet { opacity:.55 }
+.mission .photoConsigne { display:block; margin:-4px 0 6px; font-size:13.5px; color:#5E5566 }
+.mission .refuserMission { display:block; margin:14px auto 0; min-height:44px; text-align:center; line-height:44px; font-size:14px; color:#8A8290; text-decoration:underline; text-underline-offset:3px }
+.job .jobRefs .jobRef { font-size:13.5px; font-weight:600; color:#5E5566 }
+.mission a.refuserMission { background:none; border:0; padding:0; box-shadow:none; font-weight:500 }
+
+/* Livreur : gain par mission */
+.roundTop .gainJour { flex:none; display:flex; flex-direction:column; align-items:flex-end; text-align:right; color:#fff; gap:2px }
+.roundTop .gainJour small { font-size:13px; color:#D9CCE0 }
+.roundTop .gainJour strong { font:650 20px/1.15 var(--display); color:#A8F0CF; white-space:nowrap }
+.roundTop .gainJour span { font-size:13px; color:#D9CCE0 }
+.mission .gainMission { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#E7F6EE; color:#1F5C42; font-size:15px }
+.mission .gainMission svg { flex:none; width:18px; height:18px }
+.outcome .gainGagne { margin-top:4px; font:650 18px var(--display); color:#2E7D5B }

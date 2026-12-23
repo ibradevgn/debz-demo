@@ -99,6 +99,7 @@ function newTour() {
         etat: "confirmed",
         revision: 1,
         articles: { "riz-subhada-50": 1 },
+        creneau: "Matin · 8 h – 12 h",
         achatPrevu: 300000,
         proche: {...recipient},
         lignes: ["1 × Riz Subhada · 50 kg"],
@@ -108,6 +109,7 @@ function newTour() {
         etat: "confirmed",
         revision: 1,
         achatPrevu: 95000,
+        creneau: "Après-midi · 14 h – 18 h",
 
         proche: {
           nom: "Aïssatou Barry",
@@ -282,6 +284,7 @@ function render() {
   network();
   variance();
   checklist();
+  manque();
   window.scrollTo(0, 0);
 }
 const views = {
@@ -319,6 +322,22 @@ function checklist() {
   counter.textContent = done + " / " + total;
   counter.classList.toggle("ready", done === total);
 }
+// Le bouton reste actif (les messages précis s'affichent au clic), mais une ligne dit ce qui manque encore.
+function manque() {
+  const node = main.querySelector("#manque");
+  if (!node) return;
+  const d = draft(current()), reste = [];
+  const lignes = main.querySelectorAll("[data-line]"), cochees = main.querySelectorAll("[data-line]:checked").length;
+  if (lignes.length && cochees < lignes.length) reste.push(lignes.length - cochees === 1 ? "cocher 1 article" : "cocher " + (lignes.length - cochees) + " articles");
+  if (main.querySelector("[name=montant]") && !amount(main.querySelector("[name=montant]").value)) reste.push("le montant");
+  const fictif = main.querySelector('.mission input[type=checkbox]:not([data-line])');
+  if (main.querySelector("[name=recu]") && !(d.recu || (!api && fictif?.checked))) reste.push("la photo du reçu");
+  if (main.querySelector("[name=photoRemise]") && !(d.photoRemise || (!api && fictif?.checked))) reste.push("la photo des courses");
+  const code = main.querySelector(".codeBoxes input");
+  if (code && code.value.length < 6) reste.push("le code à 6 chiffres");
+  node.textContent = reste.length ? "Il reste : " + reste.join(" · ") : "";
+  [...(node.closest("form")?.querySelectorAll("button.wide") || [])].at(-1)?.classList.toggle("incomplet", reste.length > 0);
+}
 function variance() {
   const node = main.querySelector("#variance");
   if (!node) return;
@@ -330,6 +349,7 @@ function variance() {
     const msg = "Bonjour DEBZ, puis-je valider " + gnf(value) + " pour " + current().numero + " ? Budget prévu : " + gnf(current().achatPrevu);
     approval.querySelector("a").href = "https://wa.me/19295419405?text=" + encodeURIComponent(msg);
   }
+  node.dataset.ton = diff > 0 ? "depasse" : diff < 0 ? "economie" : "ok";
   node.textContent = !value
     ? ""
     : !diff
@@ -417,6 +437,8 @@ async function updateMission(m, cmd, data) {
     payload.recu = d.recu;
   }
   if (op === "livrer") {
+    if (api && !d.photoRemise) throw Error("Prenez la photo des courses devant la porte.");
+    payload.photo = d.photoRemise;
     if (d.code !== data.code) {
       d.code = data.code;
       d.attempt = crypto.randomUUID();
@@ -675,7 +697,7 @@ main.addEventListener("invalid", e => {
   const input = e.target;
   if (!input.closest("label")) return;
   e.preventDefault();
-  const message = {code:"Saisissez les six chiffres du code.",montant:"Indiquez le montant payé.",recu:"Ajoutez une photo lisible du reçu.",motif:"Choisissez le motif de l’incident."};
+  const message = {code:"Saisissez les six chiffres du code.",montant:"Indiquez le montant payé.",recu:"Ajoutez une photo lisible du reçu.",photoRemise:"Prenez la photo des courses devant la porte.",motif:"Choisissez le motif de l’incident."};
   fieldError(input, message[input.name] || (input.type==="checkbox"?"Cochez après vérification.":"Vérifiez ce champ."));
   if (input === input.form.querySelector(":invalid")) {
     input.focus();
@@ -755,34 +777,42 @@ main.oninput = (ev) => {
       Number(el.dataset.line),
     );
   if (ev.target.name === "montant" || ev.target.hasAttribute("data-line")) saveDrafts();
+  manque();
 };
 main.onchange = (ev) => {
   const input = ev.target;
-  if (input.name !== "recu" || !input.files.length) return;
+  if (input.type === "checkbox") manque();
+  const photo = { recu: ["recu", "#receiptLabel", ".receiptPreview:not(.photoPreview)", "#receiptState", "Ajouter la photo du reçu"],
+    photoRemise: ["photoRemise", "#photoLabel", ".photoPreview", "#photoState", "Photo des courses devant la porte"] }[input.name];
+  if (!photo || !input.files.length) return;
+  const [champ, labelSel, previewSel, stateSel, labelVide] = photo;
   const m = current(),
     d = draft(m);
   run(async () => {
-    const img = main.querySelector(".receiptPreview");
-    delete d.recu;
-    main.querySelector("#receiptState").textContent = "";
+    const img = main.querySelector(previewSel);
+    delete d[champ];
+    main.querySelector(stateSel).textContent = "";
     img.hidden = true;
-    main.querySelector("#receiptLabel").textContent =
-      "Ajouter la photo du reçu";
+    main.querySelector(labelSel).textContent = labelVide;
     input.required = api;
     try {
-      d.recu = await receipt(input.files[0]);
-      if (d.recu.length > 1398104)
-        throw Error("Reçu trop volumineux. Choisissez une autre photo.");
-      img.src = d.recu;
+      d[champ] = await receipt(input.files[0]);
+      if (d[champ].length > 1398104)
+        throw Error("Photo trop volumineuse. Choisissez une autre photo.");
+      img.src = d[champ];
       img.hidden = false;
-      main.querySelector("#receiptLabel").textContent = "Reprendre la photo";
-      main.querySelector("#receiptState").textContent = "Photo prête à envoyer";
+      main.querySelector(labelSel).textContent = "Reprendre la photo";
+      main.querySelector(stateSel).textContent = "Photo prête à envoyer";
       input.required = false;
+      // En démo, une vraie photo vaut la case « fictive ».
+      const fictif = main.querySelector('.mission input[type=checkbox]:not([data-line])');
+      if (!api && fictif) { fictif.checked = true; d.verified = true; }
     } catch {
-      delete d.recu;
+      delete d[champ];
       input.value = "";
       fieldError(input,"Photo illisible ou trop lourde. Choisissez une image de moins de 12 Mo.");
     }
+    manque();
   });
 };
 function searchHistory(value) {

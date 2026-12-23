@@ -1249,8 +1249,12 @@ function account() {
     ${group(t("Assistance et confidentialité","Support and privacy"),
       row("help","help",t("Aide et WhatsApp","Help and WhatsApp")) +
       row("privacy","shield",t("Confidentialité et conditions","Privacy and terms")))}
-    ${!api ? b("switch",t("Démo · Mode livreur","Demo · Driver mode"),"link modeLivreur") : ""}
-    ${connected ? b("logout",t("Se déconnecter","Sign out"),"deconnexion") : ""}`;
+    ${connected ? `<section class="accountGroup sessionCompte"><h2>${t("Connexion","Sign-in")}</h2>
+      ${contact || provider ? `<p class="connecteAvec">${icon("lock")}<span>${t("Connecté avec ","Signed in with ")}<strong>${e(contact || provider)}</strong></span></p>` : ""}
+      ${b("logout",t("Se déconnecter","Sign out"),"deconnexion")}
+      ${b("supprimerCompte",t("Supprimer mon compte","Delete my account"),"link supprimerCompte")}
+    </section>` : ""}
+    ${!api ? b("switch",t("Démo · Mode livreur","Demo · Driver mode"),"link modeLivreur") : ""}`;
 }
 const terms = () =>
   t(
@@ -1873,11 +1877,20 @@ async function action(id, d = {}) {
       remember();
       main.querySelector(".notifySwitch")?.setAttribute("aria-checked", String(s.notify));
       return;
+    // Exigé par Apple et Google : supprimer son compte depuis l'application, avec double confirmation.
+    case "supprimerCompte":
+      if (!confirm(t("Supprimer votre compte DEBZ ? Vos destinataires, favoris et informations seront effacés. Les factures de vos commandes sont gardées, comme la loi l’exige.", "Delete your DEBZ account? Your recipients, favorites and details will be erased. Order invoices are kept, as the law requires."))) return;
+      if (!confirm(t("Dernière vérification : la suppression est définitive. Continuer ?", "Last check: deletion is permanent. Continue?"))) return;
+      if (api) return notice(t("La suppression en ligne arrive bientôt. En attendant, écrivez-nous sur WhatsApp : nous la faisons pour vous.", "Online deletion is coming soon. Meanwhile, message us on WhatsApp and we will do it for you."), "info");
+      clear();
+      notice(t("Votre compte a été supprimé.", "Your account has been deleted."));
+      break;
     case "logout":
     case "erase":
     case "switch":
       if (cmd === "switch" && api) return;
       if (cmd === "erase" && !confirm(t("Effacer définitivement les données locales ?", "Permanently clear local data?"))) return;
+      if (cmd === "logout" && !confirm(t("Vous déconnecter de ce téléphone ? Vos commandes restent enregistrées.", "Sign out on this phone? Your orders stay saved."))) return;
       if (token) await request("sortir", {});
       if (cmd === "switch")
         return location.replace("/?livreur");
