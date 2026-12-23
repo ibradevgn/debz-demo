@@ -61,21 +61,28 @@ const creneau = (m) => m.creneau ? `<span class="creneau">${icon("clock")}${esc(
 // Le livreur est payé par mission (décision du 23/12/2026). Le serveur enverra gain_gnf ; la démo montre 15 000 GNF.
 export const GAIN_DEMO_GNF = 15000;
 const gain = (m, api) => m.gain_gnf ?? (api ? null : GAIN_DEMO_GNF);
+const heureRemise = (m) => {
+  if (!m.livree_a || !Number.isFinite(Date.parse(m.livree_a))) return "";
+  const [h, mn] = new Date(m.livree_a).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", timeZone:"Africa/Conakry"}).split(":");
+  return `${Number(h)}\u00a0h\u00a0${mn}`;
+};
 const area = p => [p?.quartier || "Mamou",p?.secteur].filter(Boolean).map(esc).join(" · ");
-function card(m,i) {
+function card(m,i,api) {
   const state = phase(m), finished = closed(m);
   const named = !finished && state !== "confirmed" && m.acceptee !== false && m.proche?.nom;
 
   const lines = m.lignes || [];
   const cost = m.montantPaye ?? (finished ? null : m.achatPrevu);
-  return `<button class="job" data-state="${esc(state)}" data-action="open:${i}">
-    <span class="row">${badge(m)}<small>${finished ? esc(m.numero) : ""}</small></span>
+  const g = finished && state !== "cancelled" ? gain(m, api) : null;
+  return `<button class="job" data-state="${esc(state)}" data-action="open:${i}" data-ref="${esc(m.numero)}">
+    <span class="row">${badge(m)}<small>${finished ? court(m.numero) : ""}</small></span>
     <span class="destination">${picture(m)}<span>
       <strong>${finished ? esc(lines[0] || "Détails de la mission") : named ? esc(m.proche.nom) : area(m.proche)}</strong>
-      ${named ? `<span class="meta">${area(m.proche)}</span>` : ""}
+      ${named ? `<span class="meta">${area(m.proche)}</span>` : finished && (m.proche || m.lieu || heureRemise(m)) ? `<span class="meta">${[m.proche || m.lieu ? area(m.proche || m.lieu) : "", heureRemise(m) ? "livrée à " + heureRemise(m) : ""].filter(Boolean).join(" · ")}</span>` : ""}
       <span class="parcelLines">${esc(lines.slice(finished ? 1 : 0).join(", "))}</span>
     </span>${icon("chevron")}</span>
-    ${cost != null ? `<span class="row jobFoot"><span>${m.montantPaye != null ? "Achats réglés" : "Budget"}</span><strong>${gnf(cost)}</strong></span>` : ""}
+    ${cost != null ? `<span class="row jobFoot"><span>${m.montantPaye != null ? "Achats payés" : "Budget"}</span><strong>${gnf(cost)}</strong></span>` : ""}
+    ${g != null ? `<span class="row jobGain"><span>Votre gain</span><strong>+ ${gnf(g)}</strong></span>` : ""}
     ${finished ? "" : `<span class="row jobRefs"><small class="jobRef">${court(m.numero)}</small>${creneau(m)}</span>`}
   </button>`;
 }
@@ -88,7 +95,7 @@ export function historyPeriod(list, period, day = today()) {
     return period === "all" || (period === "today" ? d === day : d >= start && d <= day);
   });
 }
-function historyList(rows,list) {
+function historyList(rows,list,api) {
   if (!rows.length) return `<article class="emptyJob">
     <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round">
       <path d="M6 18 27 7l21 11v20L27 52 6 41zM6 18l21 11 21-11M27 29v23M16 13l21 11"/>
@@ -101,7 +108,7 @@ function historyList(rows,list) {
     days.get(day).push(m);
   }
   return [...days].map(([day,items])=>`<section class="rideDay"><h2>${day ? date(day) : "Date indisponible"}</h2>
-    ${items.map(m=>card(m,list.indexOf(m))).join("")}</section>`).join("") + '<p id="noMatch" hidden>Aucune mission pour cette référence.</p>';
+    ${items.map(m=>card(m,list.indexOf(m),api)).join("")}</section>`).join("") + '<p id="noMatch" hidden>Aucune mission pour cette référence.</p>';
 }
 function gainJour(list, api, {done,total}) {
   const livrees = list.filter(m => m.etat === "delivered" && (m.date || "").slice(0,10) === today());
@@ -117,12 +124,12 @@ function ring({done,total,percent}) {
     <circle cx="36" cy="36" r="33" pathLength="100" stroke-dasharray="${percent} 100"/></svg>
     <strong>${percent} %</strong><span>${done} sur ${total}</span></div>`;
 }
-function routeGroups(rows,list,progress,filter) {
+function routeGroups(rows,list,progress,filter,api) {
   const groups = new Map();
   for (const m of rows) {
     const day = m.proche?.jour || "";
     if (!groups.has(day)) groups.set(day,[]);
-    groups.get(day).push(card(m,list.indexOf(m)));
+    groups.get(day).push(card(m,list.indexOf(m),api));
   }
   const finished = progress.total && progress.done === progress.total && filter === "active" && !rows.some(m=>actionable(m));
   const end = finished ? `<article class="emptyJob dayEnd">${icon("check")}<h2>Tournée du jour terminée</h2>
@@ -157,26 +164,38 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
   return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
     ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
-      ${history ? `<div class="pastTotals"><span>Livraisons<strong>${completed.length}</strong></span>
-      <span>Achats enregistrés<strong>${paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—"}</strong></span></div>` :
+      ${history ? (() => {
+        const achats = paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—";
+        const gains = completed.map(m => gain(m, api));
+        const connu = completed.length && !gains.some(g => g == null);
+        return `<div class="pastTotals"><span>Livraisons<strong>${completed.length}</strong></span>
+      ${connu ? `<span>Gagné<strong class="gainTotal">${gnf(gains.reduce((a,b)=>a+b,0))}</strong><small>Achats payés · ${achats}</small></span>`
+        : `<span>Achats payés<strong>${achats}</strong></span>`}</div>`; })() :
       `<div class="rideCounts">${counter("fresh","À accepter",daily.fresh.length)}${counter("ongoing","En cours",ongoing.length)}${counter("today","Livrées du jour",deliveredToday)}</div>
       <div class="rideBudget"><span>Budget restant du jour</span><strong>${gnf(daily.budget)}</strong></div>`}
     </section>
     ${history ? `<div class="historyTools"><div class="driverFilters">${[["today","Aujourd’hui"],["week","Cette semaine"],["all","Toutes"]].map(([id,name])=>`<button data-action="period:${id}" aria-pressed="${period===id}">${name}</button>`).join("")}</div>
       ${past.length>=5?'<input type="search" id="historySearch" aria-label="Rechercher par référence" placeholder="Rechercher par référence">':""}</div>` : ""}
-    <div class="jobList">${history ? historyList(past,list) : routeGroups(rows,list,progress,filter)}</div>
+    <div class="jobList">${history ? historyList(past,list,api) : routeGroups(rows,list,progress,filter,api)}</div>
     ${api ? `<button class="syncInfo manualSync" data-action="syncNow" aria-label="Actualiser la tournée">${updated ? "Dernière mise à jour · "+esc(updated) : "Actualiser"}</button>` : '<p class="syncInfo">Données de démonstration</p>'}`;
 }
-export function historyDetail(m) {
+export function historyDetail(m, api) {
   const cancelled = m.etat==="cancelled";
   const msg = encodeURIComponent("Bonjour DEBZ, j’ai une question concernant la mission "+m.numero+".");
+  const g = cancelled ? null : gain(m, api);
+  const preuve = (src, titre) => src ? `<figure class="preuve"><img src="${esc(src)}" alt="${titre}"><figcaption>${titre}</figcaption></figure>` : "";
+  const preuves = preuve(m.photo_url || m.photo, "Photo de remise") + preuve(m.recu_url || m.recu, "Photo du reçu");
   return button("route","‹ Historique","link")+`<h1>Détails de la livraison</h1>
     <article class="pastDetail">${badge(m)}
       <h2>${cancelled?"Mission annulée":"Livraison confirmée"}</h2>
-      <p>${esc(m.numero)}</p><p>${m.date ? date(m.date) : "Date indisponible"}</p>
+      <p class="pastRef">${court(m.numero)} · ${esc(m.numero)}</p>
+      <p>${m.date ? date(m.date) : "Date indisponible"}${heureRemise(m) ? " · " + heureRemise(m) : ""}</p>
+      ${m.proche || m.lieu ? `<p class="pastLieu">${icon("pin")}${area(m.proche || m.lieu)}</p>` : ""}
       ${(m.lignes||[]).map((line,i)=>`<div class="goodsLine">${picture(m,i)}${esc(line)}</div>`).join("")}
-      ${m.montantPaye!=null ? `<div class="cost">Achats enregistrés<strong>${gnf(m.montantPaye)}</strong></div>` : ""}
-    </article><a class="rideWhatsApp" href="https://wa.me/19295419405?text=${msg}" target="_blank" rel="noopener noreferrer">${icon("phone")} Contacter DEBZ pour cette mission</a>`;
+      ${m.montantPaye!=null ? `<div class="cost">Achats payés<strong>${gnf(m.montantPaye)}</strong></div>` : ""}
+      ${g != null ? `<div class="cost pastGain">Votre gain<strong>+ ${gnf(g)}</strong></div>` : ""}
+      ${preuves ? `<h3 class="preuvesTitre">Preuves</h3><div class="preuves">${preuves}</div>` : ""}
+    </article><a class="rideWhatsApp discret" href="https://wa.me/19295419405?text=${msg}" target="_blank" rel="noopener noreferrer">${icon("phone")} Un problème avec cette livraison ?</a>`;
 }
 function call(tel,label) {
   if (!tel) return "";

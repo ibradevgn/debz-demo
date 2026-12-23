@@ -290,7 +290,7 @@ function render() {
 const views = {
   help: () => driverHelp(current()),
   route: () => dashboard(missions, filter, api, updated, period, profile),
-  mission: () => filter === "history" && closed(current()) ? historyDetail(current()) :
+  mission: () => filter === "history" && closed(current()) ? historyDetail(current(), api) :
     mission(current(), missions.indexOf(current()), draft(current()), api, missions.filter(m => actionable(m)).length),
   ...Object.fromEntries(accountPages.map(id => [id, () =>
     driverAccount({page:id,missions,api,token,contact,prefs,period,capabilities,profile})])),
@@ -466,9 +466,13 @@ async function updateMission(m, cmd, data) {
       if (error) throw Error(error);
     }
   } else {
+    // Après la remise, le proche est effacé ; seul le quartier reste pour l'historique du livreur.
+    const lieu = m.proche && { quartier: m.proche.quartier, secteur: m.proche.secteur };
     demoAdvance(m, op, payload);
-    if (op === "achats") m.montantPaye = payload.montant;
-    if (closed(m)) m.date = today();
+    if (closed(m) && !m.proche && lieu) m.lieu = lieu;
+    if (op === "achats") { m.montantPaye = payload.montant; if (payload.recu) m.recu = payload.recu; }
+    if (op === "livrer" && payload.photo) m.photo = payload.photo;
+    if (closed(m)) { m.date = today(); m.livree_a = new Date().toISOString(); }
   }
   if (op === "incident") {
     delete d.incidentDraft;
@@ -820,7 +824,7 @@ function searchHistory(value) {
   let found = false;
   for (const day of main.querySelectorAll(".rideDay")) {
     for (const job of day.querySelectorAll(".job")) {
-      job.hidden = !job.querySelector("small").textContent.toLowerCase().includes(query);
+      job.hidden = !(job.dataset.ref + " " + job.querySelector("small").textContent).toLowerCase().includes(query);
       if (!job.hidden) found = true;
     }
     day.hidden = !day.querySelector(".job:not([hidden])");

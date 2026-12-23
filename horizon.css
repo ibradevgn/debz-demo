@@ -1088,3 +1088,28 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .mission .gainMission { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#E7F6EE; color:#1F5C42; font-size:15px }
 .mission .gainMission svg { flex:none; width:18px; height:18px }
 .outcome .gainGagne { margin-top:4px; font:650 18px var(--display); color:#2E7D5B }
+
+/* Historique livreur : gain d'abord, preuves dans le détail */
+.pastTotals .gainTotal { color:#A8F0CF }
+.pastTotals small { display:block; font-size:13px; color:#D9CCE0 }
+.job .jobGain { padding-top:6px; font-size:14px; color:#5E5566 }
+.job .jobGain strong { color:#2E7D5B; font:650 16px var(--display) }
+.pastDetail .pastRef { font-size:13.5px; color:#8A8290 }
+.pastDetail .pastLieu { display:flex; align-items:center; gap:6px }
+.pastDetail .pastLieu svg { width:16px; height:16px; color:#58226E }
+.pastDetail .pastGain strong { color:#2E7D5B }
+.pastDetail .preuvesTitre { margin:16px 0 8px; font:650 16px var(--display) }
+.pastDetail .preuves { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.pastDetail .preuve { margin:0 }
+.pastDetail .preuve img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px; background:var(--faint) }
+.pastDetail .preuve figcaption { margin-top:4px; font-size:13px; color:#5E5566 }
+.rideWhatsApp.discret { background:#fff; color:#58226E; border:1.5px solid #58226E; font-weight:600 }
+
+/* Centre d'aide livreur : une seule flèche, étapes numérotées, sujet Urgence */
+.helpAnswers details > summary::after { content:none }
+.helpAnswers .etapesAide { margin:2px 0 10px; padding:0; list-style:none; counter-reset:etape; display:grid; gap:8px }
+.helpAnswers .etapesAide li { counter-increment:etape; display:flex; gap:10px; align-items:flex-start; font:400 15px/1.4 system-ui; color:#2A1633 }
+.helpAnswers .etapesAide li::before { content:counter(etape); flex:none; width:24px; height:24px; border-radius:50%; background:#F1EAF5; color:#58226E; display:grid; place-items:center; font:700 13px/1 var(--display) }
+.helpTopics .sujetUrgence, .helpTopics .sujetUrgence svg { color:#B42346 }
+.helpTopics .sujetUrgence[aria-pressed=true] { background:#FCEBEF; border-color:#B42346 }
+.helpIntro .appelDebz, .helpAnswers .appelDebz { background:#fff; color:#58226E; border:1.5px solid #58226E }
