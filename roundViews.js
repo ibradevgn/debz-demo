@@ -151,7 +151,7 @@ function routeGroups(rows,list,progress,filter,api) {
   }).join("") || '<article class="emptyJob"><h2>'+(filter==="active"?"Aucune mission prévue":"Aucune mission dans cette liste")+'</h2></article>';
 }
 
-export function dashboard(list, filter, api, updated, period = "all", profile = {}) {
+export function dashboard(list, filter, api, updated, period = "all", profile = {}, disponible = true) {
   const progress = dayProgress(list);
   const {name,city} = driverIdentity(list,api,profile);
   const daily = dailyWork(list);
@@ -169,10 +169,10 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
     (a.proche?.jour || "9999").localeCompare(b.proche?.jour || "9999") ||
     heure(a) - heure(b) ||
     [a.proche?.quartier,a.proche?.secteur].join(" ").localeCompare([b.proche?.quartier,b.proche?.secteur].join(" "),"fr"));
-  const counter = (key,text,n)=>`<button data-action="count:${key}" class="${n ? (key==="fresh" ? "aFaire" : "") : "zero"}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}${key==="fresh" && n ? " ›" : ""}</button>`;
+  const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}${key==="fresh" && n ? " ›" : ""}</button>`;
   const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
   return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
-    ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
+    ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}${history || disponible ? "" : `<button class="pauseNote" data-action="availability"><i aria-hidden="true"></i>En pause<span>Reprendre ›</span></button>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
       ${history ? (() => {
         const achats = gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0));

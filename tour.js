@@ -289,7 +289,7 @@ function render() {
 }
 const views = {
   help: () => driverHelp(current()),
-  route: () => dashboard(missions, filter, api, updated, period, profile),
+  route: () => dashboard(missions, filter, api, updated, period, profile, prefs.disponible),
   mission: () => filter === "history" && closed(current()) ? historyDetail(current(), api) :
     mission(current(), missions.indexOf(current()), draft(current()), api, missions.filter(m => actionable(m)).length),
   ...Object.fromEntries(accountPages.map(id => [id, () =>

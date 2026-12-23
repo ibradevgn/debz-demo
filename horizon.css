@@ -1176,12 +1176,14 @@ main.entry.riderEntry[data-page=ready] button.wide { width:100%; background:#AAF
 .roundTop .gainJour .gainBarre i { display:block; height:100%; border-radius:inherit; background:#A8F0CF; transition:width .6s cubic-bezier(.2,.8,.2,1) }
 main[data-view="route"]:has(.balance) .balance { background:var(--night,#33223B); padding-top:4px }
 .rideCounts button { border-radius:14px; padding:6px 4px; color:#fff }
-.rideCounts button.zero { color:#ffffff73 }
-.rideCounts button.zero strong { color:#ffffff73 }
-.rideCounts button.aFaire { background:#A8F0CF; color:#33223B; font-weight:650 }
-.rideCounts button.aFaire strong { color:#33223B }
-.rideCounts button.aFaire + button { border-left-color:transparent }
+/* Compteurs : tous blancs ; la couleur apparaît seulement sur le compteur sélectionné. */
+.rideCounts button[aria-pressed=true] { background:#F5EDFA; color:#58226E; font-weight:650 }
+.rideCounts button[aria-pressed=true] strong { color:#58226E }
 .rideBudget { color:#D9CCE0 }
 .rideBudget > span { display:flex; align-items:center; gap:7px }
 .rideBudget > span svg { width:16px; height:16px; color:#D9CCE0 }
 main[data-page="driver"] .rideBudget strong { font:600 15px var(--display); color:#fff }
+/* Livreur · rappel « En pause » dans l'en-tête de tournée */
+.roundTop .pauseNote { display:inline-flex; align-items:center; gap:7px; margin-top:7px; padding:5px 11px; border-radius:99px; border:1px solid #F3C98B66; background:#F3C98B1f; color:#FFE2B5; font:600 13px var(--body, inherit) }
+.roundTop .pauseNote i { width:8px; height:8px; border-radius:50%; background:#F3C98B }
+.roundTop .pauseNote span { color:#fff; text-decoration:underline; text-underline-offset:2px }
