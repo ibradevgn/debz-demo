@@ -125,7 +125,6 @@ export const fiches = {
   "riz-chameau-50": brisures,
   "riz-ciao-25": etuve,
   "riz-ciao-50": etuve,
-  "riz-abarka-50": etuve,
   "riz-bulmex-50": etuve,
   "riz-dollar-50": etuve,
   "riz-subhada-50": etuve,

@@ -11,7 +11,6 @@ export const weights = {
   "riz-libidor-25": 25,
   "riz-ciao-25": 25,
   "riz-ciao-50": 50,
-  "riz-abarka-50": 50,
   "riz-fougoun-25": 25,
   "riz-rond-25": 25,
   "riz-rond-50": 50,
