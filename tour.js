@@ -193,7 +193,7 @@ function reset() {
   page = "login";
 }
 const capabilities = {sound: !!window.AudioContext, vibrate: typeof navigator.vibrate === "function"};
-const prefs = {notify:true,sound:false,vibrate:false};
+const prefs = {notify:true,sound:false,vibrate:false,disponible:true};
 const prefKey = "debz.driver.alerts";
 try {
   const saved = JSON.parse(localStorage.getItem(prefKey));
@@ -533,6 +533,7 @@ async function perform(action, data) {
     await navigate("route");
   } else if (cmd === "switch" || cmd === "logout") {
     if (cmd === "switch" && api) return;
+    if (cmd === "logout" && !confirm("Vous déconnecter de ce téléphone ? Votre tournée reste enregistrée chez DEBZ.")) return;
     if (token) await request("sortir", {});
     if (cmd === "switch") return location.replace(api ? "/?api" : "/");
     reset();
@@ -654,6 +655,14 @@ main.addEventListener("toggle", event => {
     panel.scrollIntoView({block:"nearest"});
 },true);
 main.onclick = (e) => {
+  // Disponibilité : le message WhatsApp part, et l'état affiché change sur ce téléphone.
+  const dispo = e.target.closest("[data-dispo]");
+  if (dispo) {
+    prefs.disponible = dispo.dataset.dispo === "1";
+    try { localStorage.setItem(prefKey,JSON.stringify(prefs)); } catch {}
+    setTimeout(render, 0);
+    return;
+  }
   const toggle = e.target.closest("[data-pref]");
   if (toggle) {
     if (toggle.getAttribute("aria-disabled")==="true") return;

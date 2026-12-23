@@ -56,11 +56,11 @@ function picture(m, j = 0) {
     : icon("orders")}</span>`;
 }
 // « DEBZ-MAM-2026-000001 » → « N° 001 » : plus facile à lire et à dire au téléphone.
-const court = (numero) => "N° " + (String(numero).match(/(\d+)$/)?.[1].replace(/^0+(?=\d{3})/, "") || numero);
+export const court = (numero) => "N° " + (String(numero).match(/(\d+)$/)?.[1].replace(/^0+(?=\d{3})/, "") || numero);
 const creneau = (m) => m.creneau ? `<span class="creneau">${icon("clock")}${esc(m.creneau)}</span>` : "";
 // Le livreur est payé par mission (décision du 23/12/2026). Le serveur enverra gain_gnf ; la démo montre 15 000 GNF.
 export const GAIN_DEMO_GNF = 15000;
-const gain = (m, api) => m.gain_gnf ?? (api ? null : GAIN_DEMO_GNF);
+export const gain = (m, api) => m.gain_gnf ?? (api ? null : GAIN_DEMO_GNF);
 const heureRemise = (m) => {
   if (!m.livree_a || !Number.isFinite(Date.parse(m.livree_a))) return "";
   const [h, mn] = new Date(m.livree_a).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", timeZone:"Africa/Conakry"}).split(":");

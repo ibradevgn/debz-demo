@@ -1113,3 +1113,19 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .helpTopics .sujetUrgence, .helpTopics .sujetUrgence svg { color:#B42346 }
 .helpTopics .sujetUrgence[aria-pressed=true] { background:#FCEBEF; border-color:#B42346 }
 .helpIntro .appelDebz, .helpAnswers .appelDebz { background:#fff; color:#58226E; border:1.5px solid #58226E }
+
+/* Compte livreur : disponibilité sur la carte, gains d'abord */
+.driverProfile .identityCard .dispoChip { display:inline-flex; align-items:center; gap:8px; margin-top:12px; min-height:40px; padding:0 14px; border-radius:999px; background:#ffffff1f; color:#fff; border:0; font:600 14px var(--display) }
+.driverProfile .identityCard .dispoChip i { width:10px; height:10px; border-radius:50%; background:#5BD69B }
+.driverProfile .identityCard .dispoChip.pause i { background:#F2B84B }
+.driverProfile .identityCard .dispoChip small { color:#D9CCE0; font-weight:500; text-decoration:underline; text-underline-offset:3px }
+.gainsStats strong { font-size:16px; color:#2E7D5B; white-space:nowrap }
+.gainPeriode { display:grid; gap:2px; margin:12px 0; padding:16px; border-radius:18px; background:#E7F6EE; color:#1F5C42 }
+.gainPeriode small { font-size:13.5px }
+.gainPeriode strong { font:650 26px/1.15 var(--display); color:#2E7D5B }
+.gainPeriode span { font-size:13.5px }
+.dispoActuelle { margin:6px 0 4px; font-size:15px }
+.driverProfile .rideStats.gainsStats div { min-width:0 }
+.driverProfile .rideStats.gainsStats strong { display:block; font:650 15px/1.3 var(--display); color:#2E7D5B; white-space:nowrap }
+main .gainPeriode { display:flex; flex-direction:column; align-items:flex-start }
+main .gainPeriode > * { display:block }
