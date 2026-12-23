@@ -44,6 +44,9 @@ const icons = {
   orders: "M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
   account: "M4 21a8 8 0 0 1 16 0 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   route: "M2 5h13v12H2z M15 10h4l3 4v3h-7 M6 19h1 M17 19h1",
+  card: "M2 6h20v12H2z M2 10h20 M6 15h4",
+  moto: "M2 17a3 3 0 1 1 6 0 3 3 0 1 1-6 0 M16 17a3 3 0 1 1 6 0 3 3 0 1 1-6 0 M8 17h8l-3-7H9 M13 10l2-4h3 M15 6l4 11",
+  play: "M7 4l13 8-13 8z",
 };
 const icon = (name) =>
   `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="${icons[name]}"/></svg>`;

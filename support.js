@@ -1,5 +1,6 @@
 import { esc, icon, normalize } from "./ui.js";
 const avatar = '<span class="debzAvatar" aria-hidden="true"></span>';
+const waLogo = '<svg class="waLogo" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2a10.5 10.5 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4Z"/></svg>';
 const replyBubble = (text) =>
   `<div class="autoReply">${avatar}<p>${esc(text)}</p></div>`;
 const chat =
@@ -103,7 +104,8 @@ export function createSupport({ t, getZones, navigate }) {
     dialog = document.createElement("dialog");
   bubble.className = "chatBubble";
   bubble.hidden = true;
-  bubble.innerHTML = avatar;
+  bubble.innerHTML = waLogo;
+  bubble.classList.add("waBubble");
   dialog.className = "chatSheet";
   dialog.setAttribute("aria-labelledby", "supportTitle");
   document.body.append(bubble, dialog);
@@ -178,7 +180,7 @@ export function createSupport({ t, getZones, navigate }) {
     bubble.hidden = !["shop", "products", "orders", "order"].includes(page);
     bubble.setAttribute(
       "aria-label",
-      t("Ouvrir l’assistant DEBZ", "Open DEBZ assistant"),
+      t("Contacter DEBZ sur WhatsApp", "Contact DEBZ on WhatsApp"),
     );
     bubble.setAttribute("aria-haspopup", "dialog");
     main.classList.toggle("chatDock", !bubble.hidden && !detached);
@@ -228,8 +230,29 @@ export function createSupport({ t, getZones, navigate }) {
     if (moved) position();
   };
   bubble.onclick = (ev) => {
-    if (!moved || !ev.detail) open();
+    if (!moved || !ev.detail) contact();
   };
+  // Menu WhatsApp : appel gratuit ou message, depuis n'importe quel pays.
+  function contact() {
+    const base = "https://wa.me/19295419405";
+    const text = number
+      ? t("Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ", "Hello DEBZ, I need help with my order ") + number + "."
+      : t("Bonjour DEBZ, j’ai une question.", "Hello DEBZ, I have a question.");
+    dialog.innerHTML = `<header><img alt="" src="icon.svg"><div><h2 id="supportTitle">${t("Parler à DEBZ", "Talk to DEBZ")}</h2><small>${t("Une vraie personne vous répond sur WhatsApp", "A real person answers on WhatsApp")}</small></div><button aria-label="${t("Fermer", "Close")}" data-close>×</button></header>
+ <div class="waChoix">
+  <a class="waAction" href="${esc(base)}" target="_blank" rel="noopener noreferrer">${icon("phone")}<span><b>${t("Appeler", "Call")}</b><small>${t("Appel WhatsApp gratuit, depuis n’importe quel pays. Touchez 📞 dans la conversation.", "Free WhatsApp call from any country. Tap 📞 in the chat.")}</small></span></a>
+  <a class="waAction" href="${esc(base + "?text=" + encodeURIComponent(text))}" target="_blank" rel="noopener noreferrer">${chat}<span><b>${t("Écrire", "Message")}</b><small>${t("Message WhatsApp, votre question est déjà préparée.", "WhatsApp message, your question is already written.")}</small></span></a>
+  <button class="link" data-faq>${t("Questions fréquentes", "Common questions")} ›</button>
+ </div>`;
+    dialog.onclick = (ev) => {
+      const el = ev.target.closest("button,a");
+      if (!el) return;
+      if (el.hasAttribute("data-close")) dialog.close();
+      else if (el.hasAttribute("data-faq")) { dialog.close(); setTimeout(open, 60); }
+      else if (el.tagName === "A") dialog.close();
+    };
+    dialog.showModal();
+  }
   dialog.onclose = () => {
     dialog.replaceChildren();
   };

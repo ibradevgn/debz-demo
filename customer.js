@@ -10,11 +10,19 @@ export const fresh = () => ({
   iso: "USD",
   lang: "fr",
 });
-export function demoProducts(iso) {
-  return catalog.map((p) => ({
-    ...p,
-    amount_cents: p[iso.toLowerCase()] * 100,
-  }));
+export function demoProducts(iso, today = new Date().toISOString().slice(0, 10)) {
+  const k = iso.toLowerCase();
+  return catalog.map((p) => {
+    const promo = p.promo && today <= p.promo.fin && p.promo[k] < p[k];
+    const avant = promo ? p[k] : p.separe?.[k] > p[k] ? p.separe[k] : 0;
+    return {
+      ...p,
+      amount_cents: (promo ? p.promo[k] : p[k]) * 100,
+      avant_cents: avant * 100,
+      avant_type: promo ? "promo" : avant ? "pack" : "",
+      promo_fin: promo ? p.promo.fin : "",
+    };
+  });
 }
 export function restore(items, products) {
   const cart = {};
@@ -43,8 +51,12 @@ export function advance(order) {
   const i = steps.indexOf(order.status);
   if (i < 0 || i >= steps.length - 1) throw Error("Invalid step");
   order.status = steps[i + 1];
-  if (i === 0) order.paiement = "paid";
-  if (order.status === "delivered") order.remise = new Date().toISOString();
+  if (i === 0 && order.paiement !== "a_la_livraison") order.paiement = "paid";
+  if (order.status === "delivered") {
+    order.remise = new Date().toISOString();
+    // Paiement Orange Money à la remise : encaissé avant que le livreur laisse les sacs.
+    if (order.paiement === "a_la_livraison") order.paiement = "paid";
+  }
 }
 export function cancel(order) {
   if (!steps.slice(0, 2).includes(order.status)) throw Error("Invalid step");

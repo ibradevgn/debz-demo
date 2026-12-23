@@ -21,6 +21,12 @@ export function recipientFields({ t, field, e, select, zones }, a) {
           placeholder="620 00 00 00" pattern="6[0-9]{8}" value="${e(localPhone(a.tel))}">
       </span></label>` +
     select(
+      "langue",
+      t("Langue de votre proche (messages vocaux)", "Your relative’s language (voice messages)"),
+      [["pular", "Pular"], ["soussou", "Soussou"], ["malinke", "Malinké"], ["francais", "Français"]],
+      a.langue || "pular",
+    ) +
+    select(
       "quartier",
       t("Quartier", "District"),
       zones.map((z) => [z.district, e(z.district) + " · " + z.price]),

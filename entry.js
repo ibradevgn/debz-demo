@@ -47,7 +47,7 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     `<form data-action="create">${field("prenom",t("Prénom","First name"),'autocomplete="given-name" maxlength="45" pattern=".*\\S.*"'+(provider?' value="Aminata"':""))}
     ${field("nom",t("Nom","Last name"),'autocomplete="family-name" maxlength="45" pattern=".*\\S.*"'+(provider?' value="Diallo"':""))}
     <div><label>${t("Pays de résidence (facultatif)","Country of residence (optional)")}<input id="findCountry" placeholder="${t("Rechercher un pays","Search countries")}" autocomplete="off" aria-controls="regions" maxlength="70"></label><input type="hidden" name="country"><div id="regions" class="countryResults" hidden></div></div>
-    <label>${t("Devise préférée","Preferred currency")}<select name="iso"><option value="USD">USD · ${t("Dollar américain","US dollar")}</option>${api?"":'<option value="EUR" '+(iso==="EUR"?"selected":"")+'>EUR · Euro</option>'}</select></label>
+    <label>${t("Devise préférée","Preferred currency")}<select name="iso"><option value="USD">USD</option>${api?"":'<option value="EUR" '+(iso==="EUR"?"selected":"")+'>EUR</option><option value="GNF" '+(iso==="GNF"?"selected":"")+'>GNF</option>'}</select></label>
     <details><summary>${t("Conditions et confidentialité","Terms and privacy")}</summary><p>${terms()}</p></details>
     ${consent(t("J’accepte les conditions du test.","I accept the test terms."))}${submit(t("Créer mon compte","Create account"))}</form>`);
   return `<div class="entrySuccess">${icon("check")}${title(t("Bienvenue, ","Welcome, ")+esc(name.split(" ")[0])+" !",t("Votre compte est prêt.","Your account is ready."))}

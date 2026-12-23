@@ -4,7 +4,10 @@ import {entryView,entryPages,demoEmail,cleanCode} from "./entry.js";
 import {groupOffers, optionsFor, chooseOffer} from "./formats.js";
 const chosenFormats = new Set();
 import { quartiers } from "./mamou.js";
-import { catalog, english, cases } from "./catalog.js";
+import { catalog, english, cases, taux } from "./catalog.js";
+import { fiches, avertissement } from "./fiches.js";
+import { parrainage, prime } from "./famille.js";
+import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
 import {
   fresh,
   demoProducts,
@@ -33,6 +36,11 @@ if (!api)
   try {
     s = JSON.parse(sessionStorage.getItem(key)) || s;
   } catch {}
+// Premier lancement : pays deviné d'après le téléphone, la devise suit.
+if (!s.pays) {
+  s.pays = s.currencyChosen ? paysPourDevise(s.iso) : devinerPays();
+  if (!s.currencyChosen) s.iso = devisePays(s.pays, api);
+}
 const registration=accessDraft("debz.registration."+(api?"pilot":"demo"));
 const resume=registration.read();
 let codeAddress="",temporaryName=null;
@@ -84,11 +92,34 @@ const support = createSupport({
   navigate: (id) => run(() => action(id)),
 });
 const label = (v) => e(t(v, english[v] || v));
+// Espace insécable normale : certaines polices n’affichent pas l’espace fine (« 1015000 GNF »).
 const money = (n, iso = s.iso) =>
   (n / 100).toLocaleString(t("fr-FR", "en-US"), {
     style: "currency",
     currency: iso,
-  });
+  }).replace(/\u202f/g, "\u00a0");
+// Prix en francs guinéens, pour repère seulement : le paiement reste en dollars ou en euros.
+const gnf = (cents, iso = s.iso) => iso === "GNF" ? "" :
+  taux[iso] ? (Math.round((cents / 100) * taux[iso] / 1000) * 1000).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " GNF" : "";
+// Prix barré : promotion datée, ou pack moins cher que ses articles achetés un par un.
+const economie = (p) => (p.avant_cents > p.amount_cents ? p.avant_cents - p.amount_cents : 0);
+const prixCarte = (p) =>
+  economie(p) ? `<span class="prixBarre"><s>${money(p.avant_cents)}</s><strong>${money(p.amount_cents)}</strong></span>` : `<strong>${money(p.amount_cents)}</strong>`;
+const badgePromo = (p, court = false) =>
+  !economie(p) ? "" : `<span class="badgePromo">${p.avant_type === "promo" ? "−" + Math.round((economie(p) / p.avant_cents) * 100) + " %"
+    : court ? "−" + Math.round(economie(p) / 100) + (s.iso === "EUR" ? " €" : s.iso === "GNF" ? " GNF" : " $") : t("Économie ", "Save ") + money(economie(p))}</span>`;
+function prixDetail(p) {
+  const eco = economie(p);
+  const note = !eco ? "" : p.avant_type === "promo"
+    ? t(`Promotion jusqu’au ${date(p.promo_fin)} : vous économisez ${money(eco)}.`, `On offer until ${date(p.promo_fin)}: you save ${money(eco)}.`)
+    : t(`Au lieu de ${money(p.avant_cents)} en achetant les articles un par un : vous économisez ${money(eco)}, une seule livraison.`, `Instead of ${money(p.avant_cents)} buying each item separately: you save ${money(eco)}, one delivery.`);
+  const repere = s.iso === "GNF"
+    ? t("+ livraison à la porte : ", "+ door delivery: ") + money(zones[0]?.fee_cents || 0) + t(" par commande · paiement Orange Money", " per order · Orange Money payment")
+    : t("Soit environ ", "About ") + gnf(p.amount_cents) + " · " + t("livré à la porte à Mamou", "delivered to the door in Mamou");
+  return `<div class="prixDetail">${eco ? `<s>${money(p.avant_cents)}</s>` : ""}<h2>${money(p.amount_cents)}</h2>${badgePromo(p)}</div>
+    <p class="gnf">${repere}</p>
+    ${note ? `<p class="economieNote">${note}</p>` : ""}`;
+}
 const date = (d) =>
   new Date(d.length === 10 ? d + "T12:00Z" : d).toLocaleDateString(
     t("fr-FR", "en-US"),
@@ -111,6 +142,137 @@ const form = (id, body, text) =>
 const link = (id, text) => b(id, text, "wide soft");
 const heading = (title, target = "account") =>
   b(target, t("‹ Retour", "‹ Back"), "link") + `<h1>${title}</h1>`;
+
+// Lecture des messages vocaux (démo : fichiers ElevenLabs ; pilote : voix du téléphone).
+let speaking = "";
+const markSpeaking = () =>
+  document.querySelectorAll("[data-action]").forEach((el) => el.classList.toggle("playing", !!speaking && el.dataset.action === speaking));
+let lecteur = null;
+function stopSpeaking() {
+  speaking = "";
+  window.speechSynthesis?.cancel();
+  lecteur?.pause();
+  markSpeaking();
+}
+function speak(text, id) {
+  const synth = window.speechSynthesis;
+  if (!synth || !text) return notice(t("La lecture à voix haute n’est pas disponible sur ce téléphone.", "Read-aloud is not available on this phone."));
+  if (speaking === id) return stopSpeaking();
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = s.lang === "en" ? "en-US" : "fr-FR";
+  u.rate = 0.9;
+  u.onend = u.onerror = () => { if (speaking === id) { speaking = ""; markSpeaking(); } };
+  speaking = id;
+  synth.speak(u);
+  setTimeout(markSpeaking, 0);
+}
+// Démo : exemples enregistrés avec ElevenLabs (voix de Sandra Madie et de Moussa).
+function playAudio(src, id) {
+  if (speaking === id) return stopSpeaking();
+  stopSpeaking();
+  lecteur = new Audio(src);
+  lecteur.onended = lecteur.onerror = () => { if (speaking === id) { speaking = ""; markSpeaking(); } };
+  speaking = id;
+  lecteur.play().catch(() => { speaking = ""; markSpeaking(); });
+  setTimeout(markSpeaking, 0);
+}
+
+// Messages vocaux au proche : il n’a besoin ni de lire, ni d’un smartphone.
+const langues = { pular: "pular", soussou: "soussou", malinke: "malinké", francais: "français" };
+function texteVoix(kind, o, code = "") {
+  const who = nickname(o.person) || "";
+  if (kind === "merci")
+    return t("Merci beaucoup ! Nous avons bien reçu les courses. Qu’Allah te bénisse et te protège.", "Thank you so much! We received the groceries. May God bless and protect you.");
+  if (kind === "code") {
+    const digits = code.split("").join(", ");
+    return t(`Bonjour ${who}. Le livreur de DEBZ arrive bientôt. Votre code de remise est : ${digits}. Je répète : ${digits}. Donnez ce code au livreur seulement quand vous avez reçu toutes vos courses.`,
+      `Hello ${who}. The DEBZ driver is on the way. Your delivery code is: ${digits}. Again: ${digits}. Give this code to the driver only once you have received everything.`);
+  }
+  const when = o.due_on ? new Date(o.due_on + "T12:00:00").toLocaleDateString(s.lang, { weekday: "long", day: "numeric", month: "long" }) : "";
+  const sender = (typeof s.profile === "string" && s.profile.trim().split(/\s+/)[0]) || t("Votre famille", "Your family");
+  const items = Object.entries(o.items || {}).map(([id, q]) => {
+    const p = products.find((x) => x.id === id);
+    return p ? (q.quantity ?? q) + " " + t(p.nom, english[p.nom] || p.nom) : "";
+  }).filter(Boolean).join(", ");
+  const what = o.person?.surprise
+    ? t("Une surprise vous attend !", "A surprise is waiting for you!")
+    : t(`${sender} vous envoie des courses : ${items}.`, `${sender} is sending you groceries: ${items}.`);
+  return t(`Bonjour ${who}. C’est DEBZ, à Mamou. ${what} Le livreur viendra ${when}. Nous vous appellerons avant d’arriver.`,
+    `Hello ${who}. This is DEBZ, in Mamou. ${what} The driver will come on ${when}. We will call you before arriving.`);
+}
+function voix(o, done, stage) {
+  const who = nickname(o.person);
+  if (!who || o.status === "cancelled" || (stage < 1 && !done)) return "";
+  const langue = langues[o.person?.langue] || "pular";
+  const ligne = (id, titre, duree) =>
+    `<li><button type="button" class="voixPlay" data-action="${id}">${icon("play")}<span><span class="voixTitre">${titre}</span><small>${t("Envoyé en ", "Sent in ")}${langue} · ${duree}</small></span></button></li>`;
+  const lignes = [ligne("voix:annonce", t("Annonce de la livraison", "Delivery announcement"), "0:14")];
+  if (o.status === "in_delivery" || done)
+    lignes.push(ligne("voix:code", t("Code de remise, dit à voix haute", "Delivery code, read aloud"), "0:21"));
+  const onde = [4, 9, 14, 8, 18, 11, 6, 15, 20, 12, 7, 16, 10, 5, 13, 19, 9, 6, 14, 8, 11, 4].map((h) => `<i style="height:${h}px"></i>`).join("");
+  const merci = !done ? "" : `<section class="merci">
+      <div class="merciTete">${icon("heart")}<span><span class="voixTitre">${t("Le merci de ", "A thank-you from ")}${e(who)}</span><small>${t("Message vocal enregistré à la remise, avec son accord", "Voice message recorded at handover, with their consent")}</small></span></div>
+      <button type="button" class="merciPlay" data-action="voix:merci">${icon("play")}<span class="onde">${onde}</span><small>0:06</small></button>
+    </section>`;
+  // Photo de remise : prise par le livreur, montre les courses à la porte (pas de visage sans accord).
+  const imgs = Object.keys(o.items || {}).flatMap((id) => products.find((x) => x.id === id)?.images || []).slice(0, 3);
+  const heure = typeof o.remise === "string" && Number.isFinite(Date.parse(o.remise))
+    ? new Date(o.remise).toLocaleString(s.lang, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Conakry" }) : "";
+  const photoRemise = !done || !imgs.length ? "" : `<section class="photoRemise">
+      <div class="photoCadre">${imgs.map((f) => `<img src="${e(f)}.webp" alt="">`).join("")}<span class="photoLieu">${icon("pin")}${e(o.person?.quartier || city)} · ${city}</span></div>
+      <div class="photoLegende">${icon("camera")}<span><span class="voixTitre">${t("Photo de la livraison", "Delivery photo")}</span><small>${t("Prise par le livreur à la remise", "Taken by the driver at handover")}${heure ? " · " + e(heure) : ""}</small></span></div>
+      <small class="demoNote">${t("Démo : photo d’exemple. En vrai, la photo des courses devant la porte de votre proche.", "Demo: sample photo. For real, a photo of the groceries at your relative’s door.")}</small>
+    </section>`;
+  return `${photoRemise}${merci}<section class="vocaux">
+    <h3>${icon("sound")}${t("Messages vocaux envoyés à ", "Voice messages sent to ")}${e(who)}</h3>
+    <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : DEBZ l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: DEBZ calls them or sends a WhatsApp voice note in their language.")}</p>
+    <ul>${lignes.join("")}</ul>
+    <small class="demoNote">${t("Démo : exemple en français généré avec ElevenLabs, adressé à « Tonton Ibrahima ». Les vrais messages porteront le nom de votre proche et seront dits par une voix humaine, dans sa langue.", "Demo: French example made with ElevenLabs, addressed to “Tonton Ibrahima”. Real messages will use your relative’s name and a human voice in their language.")}</small>
+  </section>`;
+}
+
+// Une seule fois : « Vous êtes aux États-Unis · paiement en dollars. Changer ».
+function paysConfirm() {
+  if (s.paysVu || api) return "";
+  const p = paysDe(s.pays);
+  const monnaie = s.iso === "EUR" ? "euros" : s.iso === "GNF" ? t("francs guinéens, par Orange Money", "Guinean francs, by Orange Money") : "dollars";
+  return `<div class="paysConfirm">${drapeau(p[0])}
+    <p>${t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[3]} · paying in ${monnaie}.`)}</p>
+    <button type="button" class="paysChanger" data-action="settings">${t("Changer", "Change")}</button>
+    <button type="button" class="paysOk" data-action="paysOk" aria-label="${t("C’est bon", "That’s right")}">${icon("check")}</button></div>`;
+}
+// « Comme d’habitude » : les dernières courses, recommandées en un appui.
+function habitude() {
+  const i = s.orders.findIndex((o) => o.status !== "cancelled" && Object.keys(o.items || {}).length);
+  if (i < 0) return "";
+  const o = s.orders[i];
+  const lignes = Object.entries(o.items).map(([id, q]) => {
+    const p = products.find((x) => x.id === id);
+    return p ? (q.quantity ?? q) + " × " + label(p.nom) : "";
+  }).filter(Boolean);
+  if (!lignes.length) return "";
+  const pour = nickname(o.person);
+  return `<button type="button" class="habitude" data-action="repeat:${i}">
+    <span class="habitudeIcone">${icon("refresh")}</span>
+    <span class="habitudeTexte"><span class="habitudeTitre">${t("Comme d’habitude", "Same as usual")}</span>
+      <small>${pour ? t("Pour ", "For ") + e(pour) + " · " : ""}${e(lignes.slice(0, 2).join(" · "))}${lignes.length > 2 ? " · +" + (lignes.length - 2) : ""}</small></span>
+    <span class="habitudeAction">${t("Recommander", "Reorder")}</span>
+  </button>`;
+}
+// Pack Ramadan : mis en avant sur l’accueil jusqu’à la fin du mois de jeûne.
+const ramadanVisible = () => new Date().toISOString().slice(0, 10) < "2027-03-12" && products.some((p) => p.id === "pack-ramadan");
+function ramadan() {
+  if (!ramadanVisible()) return "";
+  const i = products.findIndex((p) => p.id === "pack-ramadan"), p = products[i];
+  return `<button type="button" class="ramadan" data-action="detail:${i}">
+    <span class="ramadanTexte"><small>${t("Ramadan · vers le 8 février 2027", "Ramadan · around 8 February 2027")}</small>
+      <span class="ramadanTitre">${t("Le mois de vos parents, livré avant le jeûne", "Your parents’ month, delivered before the fast")}</span>
+      <span>${t("Riz 50 kg, sucre 50 kg, huile 10 L · une seule livraison", "50 kg rice, 50 kg sugar, 10 L oil · one delivery")}</span>
+      ${prixCarte(p)}</span>
+    ${photo(p)}
+  </button>`;
+}
 const check = (id, text, val = false) =>
   `<label class="check"><input type="checkbox" name="${id}" ${val ? "checked" : ""}>${text}</label>`;
 const select = (name, text, values, value) =>
@@ -287,7 +449,7 @@ function cards() {
         ({ p, i, options }) =>
           `<article class="pick${options.length > 1 ? " adjustable" : ""}">
             <button class="product" data-action="detail:${i}">${photo(p)}
-            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}<strong>${money(p.amount_cents)}</strong></span></button>
+            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}${prixCarte(p)}</span>${badgePromo(p, true)}</button>
             <div class="pickActions">${heart(p,i)}${quantity(p,i)}</div>
             ${formatPicker(p,options)}
           </article>`,
@@ -316,9 +478,14 @@ function recipientLine(action = "choose") {
   const label = name
     ? t("Modifier", "Edit")
     : t("Qui reçoit ?", "Who receives it?");
+  // Diaspora, sur l'accueil : une seule ligne « Espagne → Maman · Mamou ».
+  const voyage = !api && s.pays !== "GN" && page === "shop";
+  const lieu = voyage
+    ? `<span class="targetCity trajet">${drapeau(s.pays)}<span>${e(nomPays(s.pays))}</span><i aria-hidden="true">→</i>${drapeau("GN")}${name ? `<strong>${e(name)}</strong><span>·</span>` : ""}<span>${city}</span></span>`
+    : `${icon("pin")}<span class="targetCity">${t("Livraison à", "Delivery to")}
+    ${name ? `<strong>${e(name)}</strong><span>·</span>` : ""}<span>${city}</span></span>`;
   return `<button class="recipientLine" data-action="${action}">
-    ${icon("pin")}<span class="targetCity">${t("Livraison à", "Delivery to")}
-    ${name ? `<strong>${e(name)}</strong><span>·</span>` : ""}<span>${city}</span></span>
+    ${lieu}
     <span class="targetAction">${label}</span></button>`;
 }
 function chooseRecipient() {
@@ -341,6 +508,9 @@ function welcome() {
       ${recipientLine()}
       ${nextSlot(api ? catalogueDays : demoDays(),!api)}
     </section>
+    ${paysConfirm()}
+    ${habitude()}
+    ${ramadan()}
     ${departments()}</div>`;
 }
 function shop() {
@@ -366,6 +536,20 @@ function shop() {
          )}</div>`
  }
  <div id="results">${cards()}</div>`;
+}
+// Fiche courte : à quoi sert le produit, et à qui il faut faire attention.
+function fiche(p) {
+  const f = fiches[p.id];
+  if (!f) return "";
+  const x = (pair) => e(t(pair[0], pair[1]));
+  const feuille = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14Zm0 0 7-7"/></svg>';
+  const coeur = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
+  return `<section class="fiche" aria-label="${t("Bon à savoir", "Good to know")}">
+  <h3>${t("Bon à savoir", "Good to know")}</h3>
+  <div class="ligne"><span class="pastille">${feuille}</span><p><b>${t("Utilité", "Use")}</b>${x(f.usage)}</p></div>
+  <div class="ligne sante"><span class="pastille">${coeur}</span><p><b>${t("Santé", "Health")}</b>${x(f.sante)}</p></div>
+  <small>${x(avertissement)}</small>
+</section>`;
 }
 function related(p) {
   const variants = optionsFor(p.id, products.map((p,i) => ({p,i})));
@@ -400,7 +584,7 @@ function detail() {
   const p = products[index];
   return (
     heading(label(p.nom), "backList") +
-    `<article class="detail">${heart(p, index)}${photo(p)}<p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${(p.compris || []).map((k) => "<p>✓ " + label(k) + "</p>").join("")}<h2>${money(p.amount_cents)}</h2>${quantity(p, index)}</article>` +
+    `<article class="detail">${heart(p, index)}${photo(p)}<p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${(p.compris || []).map((k) => "<p>✓ " + label(k) + "</p>").join("")}${prixDetail(p)}${quantity(p, index)}${fiche(p)}</article>` +
     link("cart", t("Voir le panier", "View cart")) +
     related(p)
   );
@@ -501,9 +685,7 @@ function people() {
 }
 function addressPage() {
   return (
-    "<h1>" +
-    t("Votre proche", "Your recipient") +
-    "</h1>" +
+    `<h1>${t("Votre proche", "Your recipient")}</h1>` +
     local() +
     s.people
       .map((p, i) => link("pick:" + i, e(nickname(p)) + " · " + e(p.quartier)))
@@ -638,16 +820,17 @@ function orders() {
 function trackingSteps(o, stage, done, paid) {
   if (stage < 0 && !done) return "";
   const labels = [
-    paid ? t("Paiement confirmé","Payment confirmed") : stage === 0 ? status(steps[0]) : t("Paiement","Payment"),
+    paid ? t("Paiement confirmé","Payment confirmed") : o.paiement === "a_la_livraison" ? t("Paiement à la livraison · Orange Money","Pay on delivery · Orange Money") : stage === 0 ? status(steps[0]) : t("Paiement","Payment"),
     t("Commande confirmée","Order confirmed"),
     stage > 2 || done ? t("Achats effectués","Shopping complete") : t("Achats","Shopping"),
     t("Préparation","Packing"), t("En livraison","Out for delivery"), t("Livrée","Delivered")
   ];
-  return `<ol class="orderSteps">${labels.map((text,i) => {
+  const pictos = ["card", "document", "cart", "orders", "moto", "shop"];
+  return `<ol class="orderSteps pictos">${labels.map((text,i) => {
     const complete = i === 0 ? paid : done || i < stage;
     const current = !done && i === stage && !complete;
     return `<li class="${complete ? "passed" : ""}" ${current ? 'aria-current="step"' : ""}>
-      <span>${complete ? icon("check") : ""}</span>${text}
+      <span>${icon(pictos[i])}${complete ? `<em>${icon("check")}</em>` : ""}</span>${text}
       ${current ? `<small>${t("En cours","Current")}</small>` : ""}</li>`;
   }).join("")}</ol>`;
 }
@@ -684,6 +867,7 @@ function order() {
       ? `<strong>${e(proof)}</strong>${link("hide", t("Masquer le code","Hide code"))}`
       : b("proof",t("Voir le code de remise","View delivery code"))}
       <small>${t("Partagez ce code avec votre proche uniquement à la remise.","Share this code with your recipient only at handover.")}</small>
+      ${o.paiement === "a_la_livraison" ? `<small class="omRappel">${t(`À l’arrivée, ${amount(o)} sont payés par Orange Money au numéro marchand DEBZ. Le livreur remet les courses dès que DEBZ confirme le paiement : il ne touche jamais d’argent liquide.`, `On arrival, ${amount(o)} is paid by Orange Money to the DEBZ merchant number. The driver hands over once DEBZ confirms payment; no cash is handled.`)}</small>` : ""}
     </div>`;
   if (
     o.retard &&
@@ -766,6 +950,7 @@ function order() {
     `<article class="orderCard orderDetail">${orderOverview(o,true)}
       ${o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans DEBZ à l’ouverture de l’application.","Show in-app updates when you open DEBZ.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : ""}
       ${handover}
+      ${voix(o, done, stage)}
       ${done && o.items && Object.keys(o.items).length ? `<p class="deliveryCount">${t("Articles commandés","Items ordered")} · ${Object.values(o.items).reduce((sum,v)=>sum+Number(v.quantity??v),0)}</p>` : ""}
       ${done ? again : ""}
       ${trackingSteps(o,stage,done,paid)}
@@ -827,13 +1012,14 @@ function account() {
     ${group(t("Mon espace","My space"),
       row(connected ? "profile" : "login","account",t("Mes informations","My profile")) +
       row("people","people",t("Mes proches","Recipients"),count(s.people.length,t("destinataire","recipient"),t("destinataires","recipients"))) +
-      row("favorites","heart",t("Mes favoris","Favorites"),count(s.fav.length,t("produit","product"),t("produits","products"))))}
+      row("favorites","heart",t("Mes favoris","Favorites"),count(s.fav.length,t("produit","product"),t("produits","products"))) +
+      row("parrainage","people",t("Inviter un proche","Invite a relative"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
     ${group(t("Préférences","Preferences"),
       (api && !token ? row("login","alerts","Notifications",t("Se connecter","Sign in")) :
         `<button type="button" class="accountRow notifySwitch" role="switch" aria-checked="${s.notify}" data-action="toggle">
           ${icon("alerts")}<span>Notifications</span><i aria-hidden="true"></i></button>` +
         row("alerts","history",t("Historique des alertes","Alert history"))) +
-      row("settings","globe",t("Langue et devise","Language and currency"),t("Français","English")+" · "+s.iso))}
+      row("settings","globe",t("Pays, langue et devise","Country, language and currency"),drapeau(s.pays)+" "+e(nomPays(s.pays))+" · "+s.iso))}
     ${group(t("Assistance et confidentialité","Support and privacy"),
       row("help","help",t("Centre d’aide","Help center")) + whatsapp(t, null, true) +
       row("terms","document",t("Conditions d’utilisation","Terms of use")) +
@@ -847,7 +1033,9 @@ const terms = () =>
     "Pilote fictif à Mamou. Les prix et dates servent aux essais. Aucun débit, achat ou remboursement réel. Utilisez des coordonnées fictives. La démo utilise le stockage de cet onglet. Le pilote transmet les données saisies pour les commandes et le compte au serveur local. Effacer les données locales ne supprime pas les enregistrements du pilote.",
     "Fictional Mamou pilot. Prices and dates are for testing only. No real charge, purchase or refund. Use fictional details. The demo uses tab storage. The pilot sends order and account details to the local server. Clearing local data does not delete pilot records.",
   );
+const famille = () => ({ t, e, money, heading, b, link, date });
 const views = {
+  parrainage: () => parrainage(famille(), s),
   shop,
   products: shop,
   detail,
@@ -974,7 +1162,7 @@ const views = {
       )
       .join("") +
     link("orders", t("Mes commandes", "My orders")),
-  pay: () =>
+  pay: () => s.orders[index].currency === "GNF" ? orangeMoney(s.orders[index]) :
     heading(t("Paiement simulé", "Simulated payment"), "order") +
     `<article><strong>${e(nickname(s.orders[index].person) || city)} · ${e(s.orders[index].number)}</strong>
     <p>${orderDate(s.orders[index])}</p>
@@ -997,18 +1185,55 @@ const views = {
     ) +
     "</article>",
 };
+// Paiement Orange Money (démo) : DEBZ ne voit jamais le code secret, il se tape sur le téléphone du client.
+const omLogo = `<span class="omLogo" aria-hidden="true">OM</span>`;
+let omNumero = "";
+function orangeMoney(o) {
+  if (omNumero)
+    return heading(t("Validez sur votre téléphone", "Confirm on your phone"), "order") +
+      `<article class="omCarte">${omLogo}
+        <p>${t(`Une demande de paiement de <strong>${amount(o)}</strong> a été envoyée au <strong>+224 ${e(omNumero.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"))}</strong>.`, `A payment request for <strong>${amount(o)}</strong> was sent to <strong>+224 ${e(omNumero.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"))}</strong>.`)}</p>
+        <ol class="omEtapes"><li>${t("Regardez votre téléphone", "Check your phone")}</li><li>${t("Tapez votre code secret Orange Money", "Enter your Orange Money PIN")}</li><li>${t("La commande passe à « Payée » toute seule", "The order switches to “Paid” by itself")}</li></ol>
+        <small>${t("DEBZ ne voit jamais votre code secret.", "DEBZ never sees your PIN.")}</small>
+        ${b("omValide", t("Démo · Simuler la validation", "Demo · Simulate confirmation"), "wide")}
+        ${link("omAnnule", t("Changer de numéro", "Change number"))}
+      </article>`;
+  return heading(t("Payer avec Orange Money", "Pay with Orange Money"), "order") +
+    `<article class="omCarte">${omLogo}
+      <small>${t("Total à payer, livraison incluse", "Total due, delivery included")}</small>
+      <h2>${amount(o)}</h2>
+      ${form("omPay", `<label>${t("Numéro Orange Money", "Orange Money number")}<span class="guineaPhone"><span>+224</span><input required name="om" type="tel" inputmode="numeric" placeholder="620 00 00 00" pattern="6[0-9]{8}" autocomplete="tel-national"></span></label>`, t("Payer maintenant", "Pay now"))}
+      <div class="omOu"><span>${t("ou", "or")}</span></div>
+      ${b("omLater", t("Payer à la livraison par Orange Money", "Pay on delivery with Orange Money"), "wide soft")}
+      <small>${t("À la livraison, votre proche paie par Orange Money au numéro marchand DEBZ. Le livreur ne transporte jamais d’argent liquide. Démo : aucun paiement réel.", "On delivery, your relative pays by Orange Money to the DEBZ merchant number. The driver never carries cash. Demo: no real payment.")}</small>
+    </article>`;
+}
+const nomPays = (code) => { const p = paysDe(code); return t(p[1], p[3]); };
+const paiementPays = (iso) => iso === "GNF" ? "Orange Money" : t("carte", "card");
 function preferencesMenu() {
-  const options = (name, title, values) =>
-    `<fieldset><legend>${title}</legend>${values.map(([value, text]) =>
-      `<label><input type="radio" name="${name}" value="${value}" ${s[name] === value ? "checked" : ""}><span>${text}</span></label>`
-    ).join("")}</fieldset>`;
-  const currencies = [["USD", t("Dollar US", "US dollar") + " · USD"], ["EUR", "Euro · EUR"]];
   const fixed = api || page === "quote";
-  return `<form id="preferences" popover="auto" data-action="preferences">
-    ${options("lang", t("Langue", "Language"), [["fr","Français"],["en","English"]])}
-    ${options("iso", t("Devise", "Currency"), fixed ? currencies.filter(([code]) => code === s.iso) : currencies)}
-    ${fixed ? `<p>${api ? t("Pilote disponible en USD uniquement.", "USD only in this pilot.") : t("Devise du devis en cours.", "Currency of this quote.")}</p>` : ""}
-    ${submit(t("Appliquer","Apply"))}
+  const ligne = (p) => {
+    const iso = devisePays(p[0], api);
+    return `<label class="paysLigne"><input type="radio" name="pays" value="${p[0]}" ${s.pays === p[0] ? "checked" : ""}>
+      <span class="paysCarte">${drapeau(p[0])}<span class="paysTexte"><strong>${t(p[1], p[3])}</strong><small>${iso} · ${paiementPays(iso)}</small></span></span></label>`;
+  };
+  const diaspora = PAYS.filter((p) => p[0] !== "GN").sort((a, b) => (b[0] === s.pays) - (a[0] === s.pays));
+  const guinee = PAYS.filter((p) => p[0] === "GN");
+  const listes = fixed
+    ? `<div class="paysListe">${PAYS.filter((p) => p[0] === s.pays).map(ligne).join("")}</div>
+       <p>${api ? t("Pilote disponible en USD uniquement.", "USD only in this pilot.") : t("Pays et devise du devis en cours.", "Country and currency of this quote.")}</p>`
+    : `<div class="paysListe deuxColonnes" role="radiogroup" aria-label="${t("Pays", "Country")}">${diaspora.map(ligne).join("")}</div>
+       <h3 class="paysTitre">${t("Vous vivez en Guinée ?", "Living in Guinea?")}</h3>
+       <div class="paysListe">${guinee.map(ligne).join("")}</div>`;
+  return `<form id="preferences" class="sheet" popover="auto" data-action="preferences">
+    <span class="sheetPoignee" aria-hidden="true"></span>
+    <fieldset class="langue"><legend>${t("Langue", "Language")}</legend>
+      ${[["fr", "Français"], ["en", "English"]].map(([v, txt]) => `<label><input type="radio" name="lang" value="${v}" ${s.lang === v ? "checked" : ""}><span>${txt}</span></label>`).join("")}
+    </fieldset>
+    <h2>${t("Où êtes-vous ?", "Where are you?")}</h2>
+    <p class="sheetAide">${t("Les prix et le paiement s’adaptent à votre pays.", "Prices and payment adapt to your country.")}</p>
+    ${listes}
+    ${submit(t("Valider", "Confirm"))}
   </form>`;
 }
 
@@ -1017,9 +1242,6 @@ function openPreferences(trigger) {
   const menu = main.querySelector("#preferences");
   if (menu.matches(":popover-open")) return menu.hidePopover();
   menu.reset();
-  const rect = trigger.getBoundingClientRect();
-  menu.style.right = Math.max(12, Math.min(innerWidth - 306, innerWidth - rect.right)) + "px";
-  menu.style.top = Math.max(8, Math.min(rect.bottom + 5, innerHeight - 340)) + "px";
   menu.showPopover();
   menu.querySelector("input:checked").focus({preventScroll:true});
 }
@@ -1029,10 +1251,15 @@ function applyPreferences(d) {
     [el.name, el.type === "checkbox" ? el.checked : el.value]);
   const y = ["cart","account","people"].includes(page) ? main.scrollTop : scrollY;
   s.lang = d.lang === "en" ? "en" : "fr";
-  if (!api && page !== "quote" && d.iso !== s.iso) {
-    s.currencyChosen=true;
-    s.iso = d.iso === "EUR" ? "EUR" : "USD";
-    products = demoProducts(s.iso);
+  if (page !== "quote" && d.pays && PAYS.some((p) => p[0] === d.pays)) {
+    s.pays = d.pays;
+    s.paysVu = true;
+    const iso = devisePays(d.pays, api);
+    if (iso !== s.iso) {
+      s.currencyChosen = true;
+      s.iso = iso;
+      products = demoProducts(s.iso);
+    }
   }
   main.querySelector("#preferences").hidePopover();
   render(y);
@@ -1118,8 +1345,8 @@ function render(y = 0) {
   main.className = quickCart ? "has-cart" : "";
   main.dataset.page = page;
   const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil DEBZ", "DEBZ home")}"><img src="debz-entete.svg" alt="DEBZ"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
-  <button type="button" popovertarget="preferences" class="currency" aria-label="${t("Langue et devise","Language and currency")} · ${t("Français","English")} · ${s.iso}" data-action="settings">
-    ${icon("globe")}${t("FR","EN")} · ${s.iso} ${icon("chevron")}
+  <button type="button" popovertarget="preferences" class="currency pastille" aria-label="${t("Pays, langue et devise","Country, language and currency")} · ${e(nomPays(s.pays))} · ${t("Français","English")} · ${s.iso}" data-action="settings">
+    ${drapeau(s.pays)}${s.iso} ${icon("chevron")}
   </button></header>` : "";
   main.innerHTML = `${homeHeader}${["shop","account"].includes(page) ? preferencesMenu() : ""}
  ${progress < 0 || (page === "cart" && !total()) ? "" : `<div class="progress">${[tabs.cart, t("Destinataire", "Recipient"), t("Vérification", "Review")].map((v, i) => `<span class="${i <= progress ? "done" : ""}">${i + 1}. ${v}</span>`).join("")}</div>`}
@@ -1152,6 +1379,7 @@ const confirmReplace = () =>
   !total() ||
   confirm(t("Remplacer votre panier actuel ?", "Replace your current cart?"));
 async function go(target) {
+  stopSpeaking();
   if ((api ? !token : !s.profile) && (["login","address"].includes(target) || (api && ["orders","alerts"].includes(target)))) {
     entryOrigin=page;
     destination=target==="login"?"account":target;
@@ -1178,6 +1406,7 @@ async function action(id, d = {}) {
     p = products[i],
     o = s.orders[index];
   if (cmd !== "proof") proof = "";
+  if (speaking && cmd !== "voix") stopSpeaking();
   let y = 0;
   switch (cmd) {
     case "entryLang":
@@ -1451,7 +1680,10 @@ async function action(id, d = {}) {
       else {
         s.email=contact;
         s.demoIdentity={email:contact,name:nom};
-        s.iso=d.iso==="EUR"?"EUR":"USD";
+        s.iso=["EUR","GNF"].includes(d.iso)?d.iso:"USD";
+        if(PAYS.some(p=>p[0]===d.country)) s.pays=d.country;
+        else s.pays=paysPourDevise(s.iso);
+        s.paysVu=true;
         products=demoProducts(s.iso);
       }
       s.country=countries(s.lang).find(item=>item.code===d.country)?.name || "";
@@ -1473,7 +1705,7 @@ async function action(id, d = {}) {
       s.selectedPerson = s.people.findIndex(x => x.nom === a.nom && x.tel === a.tel && x.quartier === a.quartier && x.repere === a.repere);
       if (s.selectedPerson >= 0) s.people[s.selectedPerson] = { ...a };
       if (api) {
-        const { surnom, ...deliveryAddress } = address;
+        const { surnom, langue, ...deliveryAddress } = address;
         const { buyer, cart } = await request("cart", {});
         quote = {
           ...(await request("quote", {
@@ -1527,6 +1759,44 @@ async function action(id, d = {}) {
       page = "order";
       break;
     }
+    case "paysOk":
+      s.paysVu = true;
+      break;
+    case "omPay":
+      omNumero = String(d.om || "").replace(/\D/g, "").slice(0, 9);
+      page = "pay";
+      break;
+    case "omAnnule":
+      omNumero = "";
+      page = "pay";
+      break;
+    case "omValide":
+      omNumero = "";
+      advance(o);
+      o.moyen = "orange_money";
+      record(o);
+      notice(t("Paiement Orange Money confirmé.", "Orange Money payment confirmed."));
+      page = "order";
+      break;
+    case "omLater":
+      o.paiement = "a_la_livraison";
+      o.moyen = "orange_money";
+      advance(o);
+      record(o);
+      notice(t("Commande confirmée. Paiement à la livraison par Orange Money.", "Order confirmed. Pay on delivery with Orange Money."));
+      page = "order";
+      break;
+      break;
+    case "voix": {
+      if (!api) { playAudio(`voix-${arg}.mp3`, "voix:" + arg); break; }
+      const code = arg === "code" ? (await request("preuve", { numero: o.number })).code || "" : "";
+      speak(texteVoix(arg, o, code), "voix:" + arg);
+      break;
+    }
+    case "copyCode":
+      await navigator.clipboard?.writeText(s.parrain?.code || "").catch(() => {});
+      alert.textContent = t("Code copié.", "Code copied.");
+      break;
     case "orderFilter":
       orderFilter = arg;
       break;
