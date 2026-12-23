@@ -4,7 +4,9 @@ const families = [
   [["riz-ciao-25", "25 kg"], ["riz-ciao-50", "50 kg"]],
   [["riz-fougoun-25", "25 kg"], ["riz-fougoun-50", "50 kg"]],
   [["riz-rond-25", "25 kg"], ["riz-rond-50", "50 kg"]],
+  [["riz-du-pays-25", "25 kg"], ["riz-du-pays-50", "50 kg"]],
   [["huile-5", "5 L"], ["huile-10", "10 L"], ["huile-20", "20 L"]],
+  [["huile-rouge-5", "5 L"], ["huile-rouge-10", "10 L"], ["huile-rouge-20", "20 L"]],
   [["oignons-10", "10 kg"], ["oignons-25", "25 kg"]],
   [["sucre-25", "25 kg"], ["sucre-50", "50 kg"]],
 ];

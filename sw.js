@@ -2,12 +2,12 @@
 // Images, icônes et polices : gardées sur le téléphone après la première visite.
 // Pages, scripts et styles : toujours demandés au serveur d'abord, la copie ne sert que hors connexion.
 // L'API (/v1/) n'est jamais gardée.
-const CACHE = "debz-v88";
+const CACHE = "debz-v93";
 const IMAGES = [
   "icon.svg", "192.png", "debz-blanc.svg", "debz-entete.svg", "courses.svg", "flux.svg", "ride.svg",
   "sac-chameau.webp", "sac-bulmex.webp", "sac-dollar.webp", "sac-subhada.webp", "sac-fougoun.webp",
   "sac-libidor.webp", "sac-ciao.webp", "sac-neutre.webp", "ciao-tournesol.webp", "sac-sucre.webp", "sucre-25.webp", "ciao-5.webp", "ciao-10.webp",
-  "ciao-20.webp", "oignons-rouges.webp", "oignons-ciao.webp", "farine-luxe.webp", "farine-agb.webp",
+  "ciao-20.webp", "oignons-rouges.webp", "oignons-ciao.webp", "farine-luxe.webp", "farine-agb.webp", "sel-md-25.webp", "riz-rond-supreme-25.webp", "riz-du-pays.webp", "huile-rouge.webp",
 ];
 
 self.addEventListener("install", (e) => {
