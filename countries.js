@@ -23,6 +23,11 @@ export function setupCountry(form,{lang,api,locked,draft,t}) {
     search.closest("label").querySelector(".fieldError")?.remove();
   };
   choose(list.find(item=>item.code===draft.country));
+  // Devise gardée (panier déjà rempli ou devise choisie à la main) : le texte ne promet pas un changement de prix.
+  if(locked && !api){
+    const aide=form.querySelector(".aideChamp"), noms={USD:t("dollars","US dollars"),EUR:t("euros","euros"),GNF:t("francs guinéens","Guinean francs")};
+    if(aide && noms[select.value]) aide.textContent=t(`Les prix restent en ${noms[select.value]}. Vous pourrez changer de devise depuis le haut de l’écran.`,`Prices stay in ${noms[select.value]}. You can change currency from the top of the screen.`);
+  }
   if(!api && draft.manual && ["USD","EUR"].includes(draft.iso))select.value=draft.iso;
   select.onchange=()=>{manual=true;save()};
   function show(){

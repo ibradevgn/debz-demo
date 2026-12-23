@@ -266,7 +266,7 @@ export function mission(m,i,d,api,remaining=0) {
     ${paused?"":`<div class="track">${stages.map((_,j)=>`<i class="${j<=n?"done":""}"></i>`).join("")}</div>`}</section>
     <article class="mission" data-status="${esc(state)}">
     ${paused?`<section class="caution"><h3>${esc(d.reason||"Incident signalé")}</h3><p>${d.time?"Signalé à "+esc(d.time)+" · ":""}Mission suspendue. Contactez DEBZ avant toute substitution.</p>${support}</section>`:""}
-    ${fresh?"<p>"+schedule(m)+"</p>"+creneau(m)+(gain(m,api)!=null?`<p class="gainMission">${icon("check")}Vous gagnez <strong>${gnf(gain(m,api))}</strong> pour cette mission</p>`:""):""}
+    ${fresh?"<p>"+schedule(m)+"</p>"+creneau(m)+(gain(m,api)!=null?`<p class="gainMission">${icon("check")}<span>Vous gagnez <strong>${gnf(gain(m,api))}</strong> pour cette mission</span></p>`:""):""}
     ${fresh||state==="preparing"?who:""}
     <form data-action="advance:${i}">
     ${route?handoff(api,d):paused?"":state==="preparing"?"<p>Appelez le destinataire avant de partir.</p>":goods}

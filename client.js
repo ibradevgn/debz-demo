@@ -443,7 +443,7 @@ const sections = () => ({
   cart: t("Au panier", "In cart"),
 });
 function photo(p) {
-  return `<span class="photos ${p.rayon === "packs" ? "bundle" : ""}">${p.images?.length ? p.images.map((f) => `<img src="${e(f)}.webp" alt="">`).join("") : '<img src="192.png" alt="">'}</span>`;
+  return `<span class="photos ${p.rayon === "packs" ? "bundle" : ""}">${p.images?.length ? p.images.map((f) => `<img src="${e(f)}.webp" alt="">`).join("") : '<img src="icon.svg" alt="">'}</span>`;
 }
 function quantity(p, i) {
   const n = s.cart[p.id] || 0;
