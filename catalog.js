@@ -3,7 +3,8 @@ export const taux = { USD: 8500, EUR: 9900 };
 
 // gnf : prix local en francs guinéens, provisoires ; la livraison (20 000 GNF) s'ajoute à part.
 // Promotion : promo = { usd, eur, fin: "AAAA-MM-JJ" } donne le prix promo ; le prix normal est barré.
-// Pack : separe = { usd, eur } donne le prix des articles achetés un par un ; il est barré aussi.
+// Pack : contenu = les produits du pack ; leur prix additionné (achetés un par un) est barré s'il est plus élevé.
+// pour = à qui il s'adresse et combien de temps il dure (repère provisoire : 100 kg de riz par personne et par an).
 export const catalog = [
   {
     id: "pack-ramadan",
@@ -12,7 +13,8 @@ export const catalog = [
     usd: 134,
     eur: 115,
     gnf: 995000,
-    separe: { usd: 141, eur: 120 },
+    contenu: ["riz-subhada-50", "sucre-50", "huile-10"],
+    pour: ["Pour 6 personnes · tout le mois", "For 6 people · the whole month"],
     rayon: "packs",
     images: ["sac-subhada", "sac-sucre", "ciao-10"],
     compris: [
@@ -25,9 +27,11 @@ export const catalog = [
     id: "pack-famille",
     nom: "Pack famille",
     detail: "Riz 50 kg et huile végétale Ciao 20 L",
-    usd: 103,
-    eur: 99,
+    usd: 96,
+    eur: 82,
     gnf: 710000,
+    contenu: ["riz-subhada-50", "huile-20"],
+    pour: ["Pour 6 personnes · environ 1 mois", "For 6 people · about 1 month"],
     rayon: "packs",
     images: ["sac-subhada", "ciao-20"],
     compris: ["Riz étuvé, sac de 50 kg", "Huile végétale Ciao, bidon de 20 L"],
@@ -37,8 +41,10 @@ export const catalog = [
     nom: "Pack grande famille",
     detail: "Riz 50 kg, huile végétale Ciao 20 L, sucre 50 kg",
     usd: 152,
-    eur: 146,
+    eur: 134,
     gnf: 1175000,
+    contenu: ["riz-subhada-50", "sucre-50", "huile-20"],
+    pour: ["Pour 6 personnes · environ 1 mois", "For 6 people · about 1 month"],
     rayon: "packs",
     images: ["sac-subhada", "sac-sucre", "ciao-20"],
     compris: [
@@ -54,6 +60,8 @@ export const catalog = [
     usd: 49,
     eur: 47,
     gnf: 235000,
+    contenu: ["oignons-10", "huile-5"],
+    pour: ["Pour les sauces de la semaine", "For the week’s sauces"],
     rayon: "packs",
     images: ["ciao-5", "oignons-rouges"],
     compris: [

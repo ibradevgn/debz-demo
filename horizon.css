@@ -880,3 +880,125 @@ h1, h2, h3, legend, .ramadanTitre, .habitudeTitre { text-wrap:balance }
 p, li, small, .intro, .sheetAide { text-wrap:pretty }
 main p { line-height:1.45 }
 main .pickInfo small, main .detail > p, main .cartSummary small, main .recapDestinataire small { font-size:max(13.5px, 1em) }
+
+/* Messages : un seul style prune, une pastille selon le ton (réussite, info, erreur) */
+body [role="alert"]:not(:empty), body [role="alert"].added:not(:empty) {
+  left:max(12px, calc((100% - var(--shell)) / 2 + 12px)); right:max(76px, calc((100% - var(--shell)) / 2 + 76px)); width:auto; translate:none;
+  bottom:calc(70px + var(--safe)); z-index:6;
+  display:flex; align-items:center; gap:10px; padding:11px 14px 11px 11px; border:0; border-radius:16px;
+  background:#33223B; color:#fff; text-align:left; font:500 14px/1.35 system-ui,sans-serif;
+  box-shadow:0 8px 24px #1b132033; animation:messageArrive .22s ease-out;
+}
+body [role="alert"]:not(:empty)::before {
+  content:"✓"; flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%;
+  background:#1E9E6A; color:#fff; font:800 13px/1 system-ui,sans-serif;
+}
+body [role="alert"][data-ton="info"]:not(:empty)::before { content:"i"; background:#9967CC; font-family:Georgia,serif; font-style:italic }
+body [role="alert"][data-ton="erreur"]:not(:empty)::before { content:"!"; background:#D64545 }
+body .has-cart + [role="alert"].added:not(:empty) { width:1px; height:1px; padding:0; overflow:hidden }
+@keyframes messageArrive { from { opacity:0; transform:translateY(8px) } }
+@media (prefers-reduced-motion: reduce) { body [role="alert"]:not(:empty) { animation:none } }
+
+/* Fenêtre « Parler à DEBZ » : fenêtre du bas, sobre et rassurante */
+.chatSheet.contact { height:auto; max-height:92dvh; overflow:auto; background:#fff; animation:monteFenetre .28s cubic-bezier(.2,.8,.2,1) }
+.chatSheet.contact::backdrop { background:#1b1320a6 }
+@keyframes monteFenetre { from { transform:translateY(40px); opacity:0 } }
+.chatSheet.contact .poignee { display:block; width:40px; height:5px; margin:8px auto 0; border-radius:3px; background:#DDD4E2 }
+.chatSheet.contact header { border:0; padding:10px 16px 4px; align-items:center }
+.chatSheet.contact h2 { font-size:19px; outline:none }
+.chatSheet.contact .statut { display:flex; align-items:center; gap:6px; font-size:13px; color:#615B64 }
+.chatSheet.contact .statut::before { content:""; width:8px; height:8px; border-radius:50%; background:#B9B2BD }
+.chatSheet.contact .statut.ouvert { color:#1E7A52; font-weight:600 }
+.chatSheet.contact .statut.ouvert::before { background:#1E9E6A; box-shadow:0 0 0 3px #1E9E6A2e }
+.chatSheet.contact header .fermer { width:36px; height:36px; min-width:36px; min-height:36px; display:grid; place-items:center; border:0; border-radius:50%; background:#F1EDF3; color:#4A4250; align-self:flex-start }
+.chatSheet.contact header .fermer svg { width:18px; height:18px; stroke-width:2.4 }
+.chatSheet.contact .waChoix { padding:8px 16px calc(18px + env(safe-area-inset-bottom)); gap:10px }
+.chatSheet.contact .waEquipe { margin:0 0 4px; font-size:14.5px; line-height:1.45; color:#33223B }
+.chatSheet.contact .waAction { padding:14px 12px 14px 14px; transition:transform .12s, background .12s }
+.chatSheet.contact .waAction:active { transform:scale(.98); background:#EADCF4 }
+.chatSheet.contact .waAction > span:not(.waFleche) { flex:1; min-width:0 }
+.chatSheet.contact .waAction b { color:#33223B }
+.chatSheet.contact .waFleche { flex:none; font-size:26px; line-height:1; color:#9967CC; font-weight:300 }
+.chatSheet.contact .waInfos { list-style:none; margin:4px 0 0; padding:0; display:grid; gap:8px }
+.chatSheet.contact .waInfos li { display:flex; align-items:center; gap:10px; font-size:13.5px; color:#615B64 }
+.chatSheet.contact .waInfos svg { flex:none; width:18px; height:18px; color:#9967CC; stroke:#9967CC }
+.chatSheet.contact .waFaq { margin-top:8px; padding-top:14px; border-top:1px solid #EEE9F1 }
+.chatSheet.contact .waFaq h3 { margin:0 0 4px; font-size:15px; color:#33223B }
+.chatSheet.contact .waFaq details { border-bottom:1px solid #F1EDF3 }
+.chatSheet.contact .waFaq summary { padding:12px 0; font-size:14.5px; font-weight:600; color:#33223B; cursor:pointer }
+.chatSheet.contact .waFaq details p { margin:0 0 12px; font-size:14px; line-height:1.45; color:#615B64 }
+.chatSheet.contact .waFaq .link { display:block; margin:12px auto 0 }
+@media (prefers-reduced-motion: reduce) { .chatSheet.contact { animation:none } }
+.chatSheet.contact .waFaq summary { list-style:none; display:flex; justify-content:space-between; align-items:center; gap:12px }
+.chatSheet.contact .waFaq summary::-webkit-details-marker { display:none }
+.chatSheet.contact .waFaq summary::after { content:"›"; flex:none; font-size:22px; font-weight:300; color:#9967CC; transition:transform .2s }
+.chatSheet.contact .waFaq details[open] summary::after { transform:rotate(90deg) }
+.chatSheet.contact .waChoix { padding-bottom:calc(10px + env(safe-area-inset-bottom)) }
+
+/* Fiche produit : prix par format, pastille de poids, date, barre collée */
+.formatPicker .formatPrix, .formatPicker .meilleurPrix { display:none }
+main .detail .formatPicker { gap:6px; padding:3px; margin-top:6px }
+main .detail .formatPicker button { min-height:58px; padding:8px 4px }
+main .detail .formatPicker button span { font-size:16px }
+main .detail .formatPicker .formatPrix { display:block; margin-top:2px; font:600 13px/1.2 var(--body); color:#615B64 }
+main .detail .formatPicker button[aria-pressed=true] .formatPrix { color:#58226E }
+main .detail .formatPicker .meilleurPrix { display:block; position:absolute; top:-9px; left:50%; translate:-50% 0; white-space:nowrap; padding:1px 8px; border-radius:999px; background:#1E9E6A; color:#fff; font:700 10.5px/1.6 var(--body); font-style:normal; letter-spacing:.01em }
+main .detail .formatPicker:has(.meilleurPrix) { margin-top:14px }
+main .detail .detailPhoto { position:relative }
+main .detail .detailPhoto .poidsPastille { position:absolute; left:14px; bottom:14px; padding:3px 10px; border-radius:999px; background:#fff; color:#33223B; font:700 13px/1.5 var(--display); box-shadow:0 1px 4px #2916252e }
+main .detail .livraisonPrevue { display:flex; align-items:center; gap:8px; margin:10px 0 2px; padding:9px 12px; border-radius:12px; background:#EAF7F1; color:#1E5E43; font-size:14px; line-height:1.35 }
+main .detail .livraisonPrevue svg { flex:none; width:18px; height:18px; color:#1E9E6A }
+main .detail .livraisonPrevue strong { font-weight:700 }
+.barreAjout { position:fixed; z-index:5; left:max(0px, calc((100% - var(--shell)) / 2)); right:max(0px, calc((100% - var(--shell)) / 2)); bottom:calc(64px + var(--safe)); display:flex; align-items:center; gap:12px; padding:10px 14px; background:#fffffff2; backdrop-filter:blur(8px); border-top:1px solid #EEE9F1; box-shadow:0 -6px 20px #2916251a; transform:translateY(120%); opacity:0; pointer-events:none; transition:transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s }
+.barreAjout.visible { transform:none; opacity:1; pointer-events:auto }
+.barreAjout > span { flex:1; min-width:0 }
+.barreAjout strong { display:block; font:700 15px/1.25 var(--display); color:#33223B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.barreAjout small { display:block; font-size:13px; color:#615B64 }
+.barreAjout .quantity { flex:none; width:auto; min-width:140px; margin:0 }
+@media (prefers-reduced-motion: reduce) { .barreAjout { transition:none } }
+
+/* Page Commandes : bandeau à payer, compteurs, avancement, cartes allégées */
+main .majCommandes { margin:-4px 0 10px; font-size:13px; color:#8A828E }
+main .majCommandes .link { min-height:0; padding:0; font-size:13px }
+main .bandeauPayer { display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:12px 12px 12px 14px; border-radius:18px; background:#FFF4EC; border:1px solid #F6DCC8 }
+main .bandeauPayer > svg { flex:none; width:24px; height:24px; color:#B4532A }
+main .bandeauPayer > div { flex:1; min-width:0 }
+main .bandeauPayer strong { display:block; font:700 14.5px/1.3 var(--display); color:#33223B }
+main .bandeauPayer small { display:block; font-size:12.5px; color:#8A5A3C }
+main .bandeauPayer .payerBandeau { flex:none; width:auto; min-height:40px; margin:0; padding:0 14px; border-radius:12px; font-size:14px; white-space:nowrap }
+main .orderFilters .compte { display:inline-block; min-width:20px; margin-left:4px; padding:0 6px; border-radius:10px; background:#00000012; font-size:12px; line-height:18px; font-weight:700 }
+main .orderFilters [aria-pressed=true] .compte { background:#ffffff33 }
+main .orderCard .commandeLe { display:block; margin-top:2px; font-size:12.5px; color:#8A828E }
+main .orderCard .orderActions { flex-wrap:wrap; align-items:center }
+main .orderCard.aPayer .orderActions .wide.soft { flex:1 1 100% }
+main .orderCard .abandon { flex:1 1 100%; min-height:36px; margin:2px 0 0; font-size:13.5px; font-weight:600; color:#8A828E }
+main .miniEtapes { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:12px 0 2px; padding:0 }
+main .miniEtapes li { font-size:11.5px; color:#8A828E; text-align:center }
+main .miniEtapes li span { display:block; height:5px; margin-bottom:5px; border-radius:3px; background:#EEE9F1 }
+main .miniEtapes li.fait span { background:#1E9E6A }
+main .miniEtapes li[aria-current] { color:#1E5E43; font-weight:700 }
+main .espaceBulle { height:72px }
+main .orderFilters button { white-space:nowrap; padding-inline:10px }
+main .orderFilters .compte { margin-left:3px; padding:0 5px; min-width:18px }
+main .orderCard .orderActions > .wide { flex:1 1 100% }
+
+/* Packs : pour qui, contenu régulier, économie en vert */
+main .pick .packPour { display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:#1E5E43 }
+main .pick .economieCarte { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:#EAF7F1; color:#1E7A52; font:700 12px/1.6 var(--body); vertical-align:2px }
+main .detail .badgePromo { background:#EAF7F1; color:#1E7A52 }
+main .pick .packContents { font-size:14px; line-height:1.35 }
+main .pick .packPour { font-size:12px; line-height:1.35 }
+/* Parler à DEBZ : plus compact, horaires sur deux lignes */
+.chatSheet.contact header { padding:6px 16px 2px }
+.chatSheet.contact .waChoix { gap:8px; padding-top:4px }
+.chatSheet.contact .waEquipe { margin:0 0 2px }
+.chatSheet.contact .waAction { padding:12px 12px 12px 14px }
+.chatSheet.contact .waInfos { gap:10px; margin-top:6px }
+.chatSheet.contact .waInfos li { align-items:flex-start }
+.chatSheet.contact .waInfos li svg { margin-top:1px }
+.chatSheet.contact .waInfos strong { display:block; font-weight:650; color:#33223B; font-size:14px }
+.chatSheet.contact .waInfos small { display:block; font-size:13px; color:#615B64 }
+.chatSheet.contact .waFaq { margin-top:4px; padding-top:10px }
+.chatSheet.contact .waFaq summary { padding:10px 0 }
+.chatSheet.contact[open] { display:block }
+.chatSheet.contact { height:fit-content }

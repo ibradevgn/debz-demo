@@ -121,7 +121,7 @@ function prixDetail(p) {
     : t(`Au lieu de ${money(p.avant_cents)} en achetant les articles un par un : vous économisez ${money(eco)}, une seule livraison.`, `Instead of ${money(p.avant_cents)} buying each item separately: you save ${money(eco)}, one delivery.`);
   const repere = s.iso === "GNF"
     ? t("+ livraison à la porte : ", "+ door delivery: ") + money(zones[0]?.fee_cents || 0) + t(" par commande · paiement Orange Money", " per order · Orange Money payment")
-    : t("Soit environ ", "About ") + gnf(p.amount_cents) + " · " + t("livré à la porte à Mamou", "delivered to the door in Mamou");
+    : t("Soit environ ", "About ") + gnf(p.amount_cents);
   return `<div class="prixDetail">${eco ? `<s>${money(p.avant_cents)}</s>` : ""}<h2>${money(p.amount_cents)}</h2>${prixUnite(p)}${badgePromo(p)}</div>
     <p class="gnf">${repere}</p>
     ${note ? `<p class="economieNote">${note}</p>` : ""}`;
@@ -162,7 +162,7 @@ function stopSpeaking() {
 }
 function speak(text, id) {
   const synth = window.speechSynthesis;
-  if (!synth || !text) return notice(t("La lecture à voix haute n’est pas disponible sur ce téléphone.", "Read-aloud is not available on this phone."));
+  if (!synth || !text) return notice(t("La lecture à voix haute n’est pas disponible sur ce téléphone.", "Read-aloud is not available on this phone."), "info");
   if (speaking === id) return stopSpeaking();
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -297,7 +297,10 @@ const check = (id, text, val = false) =>
 const select = (name, text, values, value) =>
   `<label>${text}<select name="${name}" required>${values.map(([id, title]) => `<option value="${e(id)}" ${id === value ? "selected" : ""}>${title}</option>`).join("")}</select></label>`;
 const total = () => sum(products, s.cart);
-const notice = (text, added = false) => {
+// ton : "ok" (réussite, coche verte), "info" (pastille mauve), "erreur" (pastille rouge).
+const notice = (text, ton = "ok") => {
+  const added = ton === true;
+  alert.dataset.ton = added ? "ok" : ton;
   alert.classList.toggle("added", added);
   clearTimeout(timer);
   alert.textContent = text;
@@ -324,7 +327,7 @@ const remember = () => {
     try {
       sessionStorage.setItem(key, JSON.stringify(s));
     } catch {
-      notice(t("Sauvegarde locale indisponible", "Local storage unavailable"));
+      notice(t("Vos choix ne peuvent pas être gardés sur ce téléphone.", "Your choices can’t be saved on this phone."), "info");
     }
 };
 function clear() {
@@ -379,8 +382,8 @@ async function request(path, data, retry = true) {
       401: t("Code incorrect ou expiré.", "Invalid or expired code."),
       403: t("Accès refusé pour ce compte.", "Access denied for this account."),
       409: t(
-        "Action refusée ou données modifiées. Actualisez.",
-        "Action declined or data changed. Refresh first.",
+        "Cette information a changé entre-temps. Rechargez la page, puis réessayez.",
+        "This changed in the meantime. Reload the page, then try again.",
       ),
       404: t(
         "Fonction indisponible sur ce serveur de test.",
@@ -421,10 +424,15 @@ const heart = (p, i) =>
   `<button class="love" aria-label="${t("Favoris", "Favorites")} · ${label(p.nom)}" aria-pressed="${s.fav.includes(p.id)}" data-action="fav:${i}">${icon("heart")}</button>`;
 function formatPicker(product, options) {
   if (options.length < 2) return "";
+  // Le format le moins cher au kilo (ou au litre) reçoit une petite étiquette.
+  const unite = ({p}) => { const c = contenance(p); return c ? p.amount_cents / c.n : Infinity; };
+  const prixUnites = options.map(unite), meilleur = Math.min(...prixUnites);
+  const marque = isFinite(meilleur) && new Set(prixUnites).size > 1 ? prixUnites.indexOf(meilleur) : -1;
   return `<div class="formatPicker" role="group" aria-label="${t("Format", "Size")} · ${label(product.nom)}">
-    ${options.map(({p,i,size,kind}) => `<button type="button" data-action="format:${i}"
-      aria-pressed="${p.id === product.id}" aria-label="${label(p.nom)} · ${size}${s.cart[p.id] ? " · " + s.cart[p.id] + t(" au panier"," in cart") : ""}">
-      <span>${size}</span>${kind ? `<small>${kind}</small>` : ""}
+    ${options.map(({p,i,size,kind}, k) => `<button type="button" data-action="format:${i}"
+      aria-pressed="${p.id === product.id}" aria-label="${label(p.nom)} · ${size} · ${money(p.amount_cents)}${k === marque ? " · " + t("meilleur prix au kilo", "best price per kilo") : ""}${s.cart[p.id] ? " · " + s.cart[p.id] + t(" au panier"," in cart") : ""}">
+      ${k === marque ? `<em class="meilleurPrix" aria-hidden="true">${t("Meilleur prix au kg", "Best price per kg")}</em>` : ""}
+      <span>${size}</span>${kind ? `<small>${kind}</small>` : ""}<small class="formatPrix">${money(p.amount_cents)}</small>
       ${s.cart[p.id] ? `<i class="formatPastille" aria-hidden="true">${s.cart[p.id]}</i>` : ""}
     </button>`).join("")}
   </div>`;
@@ -435,17 +443,24 @@ function contenance(p) {
   const m = [...String(p.detail).matchAll(/(\d+(?:[.,]\d+)?)\s?(kg|L)\b/gi)].pop();
   return m ? { n: Number(m[1].replace(",", ".")), u: m[2].toLowerCase() === "l" ? "L" : "kg" } : null;
 }
-const poidsPastille = (p) => { const c = contenance(p); return c ? `<span class="poidsPastille">${c.n} ${c.u}</span>` : ""; };
+const poidsPastille = (p) => {
+  if (p.rayon === "packs" && (p.contenu || []).length) return `<span class="poidsPastille">${p.contenu.length} ${t("produits", "items")}</span>`;
+  const c = contenance(p); return c ? `<span class="poidsPastille">${c.n} ${c.u}</span>` : "";
+};
+// Économie écrite en vert à côté du prix (promotion ou pack moins cher que ses produits).
+const economieCarte = (p) => !economie(p) ? "" : `<small class="economieCarte">${p.avant_type === "promo" ? "−" + Math.round((economie(p) / p.avant_cents) * 100) + " %" : t("Économie ", "Save ") + money(economie(p))}</small>`;
 // Prix au kilo ou au litre : le client compare les formats d'un coup d'œil.
 const prixUnite = (p) => { const c = contenance(p); return c ? `<small class="prixUnite">${money(Math.round(p.amount_cents / c.n))}/${c.u}</small>` : ""; };
 function cardDetail(p) {
   if (p.rayon !== "packs") return `<small>${label(p.detail)}</small>`;
-  const contents = {
-    "pack-essentiel": t("10 kg d’oignons + 5 L d’huile", "10 kg onions + 5 L oil"),
-    "pack-famille": t("50 kg de riz + 20 L d’huile", "50 kg rice + 20 L oil"),
-    "pack-grande-famille": t("50 kg de riz + 20 L d’huile + 50 kg de sucre", "50 kg rice + 20 L oil + 50 kg sugar"),
-  };
-  return `<small class="packContents">${contents[p.id] || label(p.detail)}</small>`;
+  // Contenu écrit toujours pareil : « Riz 50 kg · Sucre 50 kg · Huile 10 L ».
+  const court = { Riz: "Rice", Sucre: "Sugar", Huile: "Oil", Oignons: "Onions" };
+  const parts = (p.contenu || []).map((id) => products.find((x) => x.id === id)).filter(Boolean).map((v) => {
+    const mot = String(v.nom).split(" ")[0], c = contenance(v);
+    return `${t(mot, court[mot] || mot)}${c ? " " + c.n + " " + c.u : ""}`;
+  });
+  const pour = p.pour ? `<small class="packPour">${e(t(p.pour[0], p.pour[1]))}</small>` : "";
+  return `<small class="packContents">${parts.length ? parts.join(" · ") : label(p.detail)}</small>${pour}`;
 }
 function cards() {
   const rows = products
@@ -490,7 +505,7 @@ function cards() {
         ({ p, i, options }) =>
           `<article class="pick${options.length > 1 ? " adjustable" : ""}${s.cart[p.id] || options.some((o) => s.cart[o.p.id]) ? " dansPanier" : ""}">
             <button class="product" data-action="detail:${i}">${photo(p)}${poidsPastille(p)}
-            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}${prixCarte(p)}${prixUnite(p)}</span>${badgePromo(p, true)}</button>
+            <span class="pickInfo"><span>${label(p.nom)}</span>${cardDetail(p)}${prixCarte(p)}${prixUnite(p)}${economieCarte(p)}</span></button>
             <div class="pickActions">${heart(p,i)}${quantity(p,i)}</div>
             ${formatPicker(p,options)}
           </article>`,
@@ -581,6 +596,15 @@ function shop() {
  <div id="results">${cards()}</div>
  ${home && !query ? b("products", t(`Voir les ${products.length} produits`, `See all ${products.length} products`), "wide soft voirTout") : ""}`;
 }
+// Repère provisoire : environ 100 kg de riz par personne et par an en Guinée, soit 1,65 kg par jour pour 6 personnes.
+function dureeSac(p) {
+  const c = contenance(p);
+  if (p.rayon !== "riz" || !c || c.u !== "kg") return "";
+  const semaines = Math.max(1, Math.round(c.n / 1.65 / 7));
+  const duree = semaines >= 4 ? t(`environ ${Math.round(semaines / 4)} mois`, `about ${Math.round(semaines / 4)} month${semaines >= 8 ? "s" : ""}`) : t(`environ ${semaines} semaine${semaines > 1 ? "s" : ""}`, `about ${semaines} week${semaines > 1 ? "s" : ""}`);
+  const sablier = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>';
+  return `<div class="ligne"><span class="pastille">${sablier}</span><p><b>${t("Combien de temps il dure", "How long it lasts")}</b>${t(`Un sac de ${c.n} kg nourrit une famille de 6 personnes ${duree}.`, `A ${c.n} kg bag feeds a family of 6 for ${duree}.`)}</p></div>`;
+}
 // Fiche courte : à quoi sert le produit, et à qui il faut faire attention.
 function fiche(p) {
   const f = fiches[p.id];
@@ -590,7 +614,8 @@ function fiche(p) {
   const coeur = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
   return `<section class="fiche" aria-label="${t("Bon à savoir", "Good to know")}">
   <h3>${t("Bon à savoir", "Good to know")}</h3>
-  <div class="ligne"><span class="pastille">${feuille}</span><p><b>${t("Utilité", "Use")}</b>${x(f.usage)}</p></div>
+  <div class="ligne"><span class="pastille">${feuille}</span><p><b>${t("À quoi il sert", "What it’s for")}</b>${x(f.usage)}</p></div>
+  ${dureeSac(p)}
   <div class="ligne sante"><span class="pastille">${coeur}</span><p><b>${t("Santé", "Health")}</b>${x(f.sante)}</p></div>
   <small>${x(avertissement)}</small>
 </section>`;
@@ -628,7 +653,7 @@ function related(p) {
 const reperes = () => `<ul class="reperes">
   <li>${icon("pin")}${t("Livré à la porte à Mamou", "Delivered to the door in Mamou")}</li>
   <li>${icon("camera")}${t("Photo à la livraison", "Photo on delivery")}</li>
-  <li>${icon("lock")}${t("Code de remise", "Handover code")}</li></ul>`;
+  <li>${icon("lock")}${t("Code secret à la livraison", "Secret code at delivery")}</li></ul>`;
 // « Souvent pris avec » : ce qui complète naturellement le produit regardé.
 const COMPLEMENTS = {
   riz: ["huile-5", "oignons-10", "sucre-25"],
@@ -647,11 +672,33 @@ function detail() {
   const p = products[index];
   return (
     heading(label(p.nom), "backList") +
-    `<article class="detail">${heart(p, index)}${photo(p)}<p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${prixDetail(p)}${quantity(p, index)}${reperes()}${(p.compris || []).length ? `<div class="compris">${p.compris.map((k) => "<p>✓ " + label(k) + "</p>").join("")}</div>` : ""}${fiche(p)}</article>` +
+    `<article class="detail">${heart(p, index)}<div class="detailPhoto">${photo(p)}${poidsPastille(p)}</div><p>${label(p.detail)}</p>${formatPicker(p, optionsFor(p.id, products.map((p,i) => ({p,i}))))}${prixDetail(p)}${livraisonPrevue()}${quantity(p, index)}${reperes()}${(p.compris || []).length ? `<div class="compris">${p.compris.map((k) => "<p>✓ " + label(k) + "</p>").join("")}</div>` : ""}${fiche(p)}</article>` +
     avec(p) +
     (total() ? link("cart", t("Voir le panier", "View cart")) : "") +
-    related(p)
+    related(p) +
+    `<div class="barreAjout" aria-hidden="true"><span><strong>${label(p.nom)}</strong><small>${contenance(p) ? contenance(p).n + " " + contenance(p).u + " · " : ""}${money(p.amount_cents)}</small></span>${quantity(p, index)}</div>`
   );
+}
+// « Livré le … si vous commandez aujourd'hui » : la première date de livraison ouverte.
+function livraisonPrevue() {
+  const [first] = availableDays(api ? catalogueDays : demoDays());
+  if (!first) return "";
+  const jour = new Date(first + "T12:00Z").toLocaleDateString(t("fr-FR", "en-US"), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return `<p class="livraisonPrevue">${icon("pin")}<span>${t("Livré dès le ", "Delivered from ")}<strong>${jour}</strong>${t(" si vous commandez aujourd’hui", " if you order today")}</span></p>`;
+}
+// Barre « Ajouter » collée en bas, seulement quand le bouton principal est sorti de l'écran.
+let suiviAjout;
+function observerAjout() {
+  suiviAjout?.disconnect();
+  const barre = main.querySelector(".barreAjout"), bouton = main.querySelector(".detail > .quantity");
+  if (!barre || !bouton) return;
+  suiviAjout = new IntersectionObserver(([entree]) => {
+    const visible = !entree.isIntersecting && entree.boundingClientRect.top < 0;
+    barre.classList.toggle("visible", visible);
+    barre.setAttribute("aria-hidden", String(!visible));
+    barre.inert = !visible;
+  });
+  suiviAjout.observe(bouton);
 }
 let removedItem, editingFormat;
 function cartItem(p, i) {
@@ -876,12 +923,32 @@ function orderDate(o) {
   const day = new Date(o.due_on.slice(0,10) + "T12:00Z");
   return prefix + day.toLocaleDateString(t("fr-FR","en-US"), {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 }
+// Une commande à payer reste réservée 24 h ; ensuite elle expire (en démo ici, côté serveur en pilote).
+const aPayer = (o) => o.status === "awaiting_payment" && o.paiement !== "a_la_livraison";
+const echeance = (o) => (o.cree_le ? Date.parse(o.cree_le) + 86400000 : NaN);
+const expiree = (o) => aPayer(o) && echeance(o) < Date.now();
+function expirerImpayees() {
+  if (api) return;
+  for (const o of s.orders) if (expiree(o)) { o.status = "cancelled"; o.expiree = true; }
+}
+function avantLe(o) {
+  const fin = echeance(o);
+  if (!Number.isFinite(fin)) return "";
+  const d = new Date(fin), auj = new Date();
+  const demain = new Date(auj.getTime() + 86400000);
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const heure = s.lang === "fr" ? `${d.getHours()}\u00a0h${mm === "00" ? "" : "\u00a0" + mm}` : d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const jour = d.toDateString() === auj.toDateString() ? t("aujourd’hui", "today")
+    : d.toDateString() === demain.toDateString() ? t("demain", "tomorrow")
+    : d.toLocaleDateString(t("fr-FR", "en-US"), { day: "numeric", month: "short" });
+  return `${jour}\u00a0${heure}`;
+}
 // Ce que le client veut savoir d'abord : le fait du moment, en clair.
 function titreCommande(o) {
   const jour = (d) => new Date(String(d).slice(0, 10) + "T12:00Z").toLocaleDateString(t("fr-FR", "en-US"), { day: "numeric", month: "short", timeZone: "UTC" });
-  if (o.status === "cancelled") return t("Commande annulée", "Order cancelled");
+  if (o.status === "cancelled") return o.expiree ? t("Non payée, annulée", "Not paid, cancelled") : t("Commande annulée", "Order cancelled");
   if (delivered(o)) return o.remise ? t("Livrée le ", "Delivered on ") + jour(o.remise) : t("Livrée", "Delivered");
-  if (o.status === "awaiting_payment") return o.paiement === "a_la_livraison" ? t("Paiement à la livraison", "Pay on delivery") : t("À payer pour confirmer", "Pay to confirm");
+  if (o.status === "awaiting_payment") return o.paiement === "a_la_livraison" ? t("Paiement à la livraison", "Pay on delivery") : avantLe(o) ? t("À payer avant ", "Pay before ") + avantLe(o) : t("À payer pour confirmer", "Pay to confirm");
   if (o.status === "in_delivery") return t("En route vers Mamou", "On its way in Mamou");
   return o.due_on ? t("Arrivée prévue le ", "Arriving on ") + jour(o.due_on) : t("En préparation", "Being prepared");
 }
@@ -898,8 +965,15 @@ function orderOverview(o, detail = false) {
       ${detail && o.person?.quartier ? `<small>${e(o.person.nom)} · ${e(o.person.quartier)}</small>` : ""}
       ${!detail && who ? `<small>${t("Pour ", "For ")}${e(who)} · ${city}</small>` : ""}
       ${!detail && preview ? `<small>${preview}</small>` : ""}
-      <strong>${amount(o)}</strong></div>
-    </div>`;
+      <strong>${amount(o)}</strong>${!detail && o.cree_le ? `<small class="commandeLe">${t("Commandé le ", "Ordered on ")}${date(o.cree_le)}</small>` : ""}</div>
+    </div>${detail ? "" : miniEtapes(o)}`;
+}
+// Avancement en 4 temps, lisible sans ouvrir la commande.
+function miniEtapes(o) {
+  const rang = { confirmed: 1, purchasing: 2, preparing: 2, in_delivery: 3 }[o.status];
+  if (!rang) return "";
+  const noms = [t("Confirmée", "Confirmed"), t("Achats", "Shopping"), t("En route", "On the way"), t("Livrée", "Delivered")];
+  return `<ol class="miniEtapes" aria-label="${t("Avancement", "Progress")}">${noms.map((n, k) => `<li class="${k < rang ? "fait" : ""}" ${k === rang - 1 ? 'aria-current="step"' : ""}><span></span>${n}</li>`).join("")}</ol>`;
 }
 // Une première commande à deux gestes : le Pack Ramadan en saison, sinon le Riz Chameau 50 kg.
 function suggestionDepart() {
@@ -912,7 +986,9 @@ function suggestionDepart() {
     <em>${id === "pack-ramadan" ? t("Une seule livraison pour tout le mois", "One delivery for the whole month") : label(p.detail)}</em></span>
     <b class="sugPrix">${money(p.amount_cents)}</b></button>`;
 }
+let majCommandes = new Date();
 function orders() {
+  expirerImpayees();
   const title = `<h1>${t("Commandes","Orders")}</h1>`;
   if (!s.orders.length) return title + `<div class="emptyCart emptyOrders">
     <svg width="128" height="112" viewBox="0 0 128 112" aria-hidden="true">
@@ -930,16 +1006,22 @@ function orders() {
     <p>${t("Ici, vous suivrez chaque étape, jusqu’à la photo de la livraison.","Here you will follow every step, up to the delivery photo.")}</p>
     ${b("products",t("Choisir mes courses","Choose my groceries"))}</div>
     ${suggestionDepart()}`;
-  const filters = [["all", t("Toutes","All")],["active",t("En cours","In progress")],["closed",t("Terminées","Past orders")]];
+  const nb = (k) => s.orders.filter((o) => k === "all" || closedOrder(o) === (k === "closed")).length;
+  const filters = [["all", t("Toutes","All")],["active",t("En cours","In progress")],["closed",t("Terminées","Past orders")]].map(([k, txt]) => [k, `${txt} <span class="compte">${nb(k)}</span>`]);
+  const impayees = s.orders.map((o, i) => ({ o, i })).filter(({ o }) => aPayer(o));
+  const bandeau = !impayees.length ? "" : `<section class="bandeauPayer">${icon("card")}<div><strong>${impayees.length > 1 ? impayees.length + t(" commandes attendent votre paiement", " orders are waiting for payment") : t("1 commande attend votre paiement", "1 order is waiting for payment")}</strong>${avantLe(impayees[0].o) ? `<small>${t("Réservée jusqu’à ", "Held until ")}${avantLe(impayees[0].o)}</small>` : ""}</div>${b("payer:" + impayees[0].i, t("Payer ", "Pay ") + amount(impayees[0].o), "payerBandeau")}</section>`;
+  const maj = `<p class="majCommandes">${t("Mis à jour à ", "Updated at ")}${majCommandes.toLocaleTimeString(t("fr-FR", "en-US"), { hour: "2-digit", minute: "2-digit" })}${api ? ` · <button class="link" data-action="orders">${t("Actualiser", "Refresh")}</button>` : ""}</p>`;
   const rows = s.orders.map((o,i)=>({o,i}))
     .filter(({o}) => orderFilter === "all" || closedOrder(o) === (orderFilter === "closed"))
     .sort((a,b) => Number(closedOrder(a.o)) - Number(closedOrder(b.o)));
-  return `<div class="row">${title}<button data-action="orders" class="orderRefresh" aria-label="${t("Actualiser les commandes","Refresh orders")}">${icon("refresh")}</button></div>
+  return `${title}${maj}${bandeau}
     <div class="filters orderFilters">${filters.map(([key,text]) => `<button data-action="orderFilter:${key}" aria-pressed="${orderFilter===key}">${text}</button>`).join("")}</div>
-    ${rows.map(({o,i}) => `<article class="orderCard">${orderOverview(o)}
-      <div class="orderActions">${b("order:"+i, closedOrder(o) ? t("Détails","Details") : o.status === "awaiting_payment" ? t("Reprendre le paiement","Continue to payment") : t("Suivre ma commande","Track my order"))}
+    ${rows.map(({o,i}) => `<article class="orderCard ${aPayer(o) ? "aPayer" : ""}">${orderOverview(o)}
+      <div class="orderActions">${aPayer(o) ? b("payer:" + i, t("Payer ", "Pay ") + amount(o), "wide soft") + (!api ? b("abandon:" + i, t("Annuler cette commande", "Cancel this order"), "link abandon") : "")
+        : b("order:"+i, closedOrder(o) ? t("Détails","Details") : t("Suivre ma commande","Track my order"), closedOrder(o) ? "wide soft" : "")}
       ${delivered(o) && Object.keys(o.items || {}).length ? link("repeat:"+i,t("Commander à nouveau","Order again")) : ""}</div>
-    </article>`).join("") || `<p>${orderFilter==="active" ? t("Aucune commande en cours.","No active orders.") : t("Aucune commande terminée.","No past orders.")}</p>`}`;
+    </article>`).join("") || `<p>${orderFilter==="active" ? t("Aucune commande en cours.","No active orders.") : t("Aucune commande terminée.","No past orders.")}</p>`}
+    <div class="espaceBulle" aria-hidden="true"></div>`;
 }
 function trackingSteps(o, stage, done, paid) {
   if (stage < 0 && !done) return "";
@@ -1493,6 +1575,7 @@ function render(y = 0) {
   } else window.scrollTo(0, y);
   connectionStatus();
   support.update(page, page === "order" ? s.orders[index]?.number : null);
+  if (page === "detail") observerAjout(); else suiviAjout?.disconnect();
   typographie(main);
 }
 function record(o) {
@@ -1512,6 +1595,7 @@ async function go(target) {
     return;
   }
   if (api && ["orders", "alerts"].includes(target)) await sync();
+  if (target === "orders") majCommandes = new Date();
   if (api && ["shop","products","cart"].includes(target)) await loadCatalogue();
   if (target === "shop" || target === "products") {
     query = "";
@@ -1814,7 +1898,7 @@ async function action(id, d = {}) {
         try { await sync(); }
         catch(error) {
           if(!token) throw error;
-          notice(t("Connecté. Actualisez vos commandes après reconnexion.","Signed in. Refresh orders when online."));
+          notice(t("Connecté. Vos commandes s’afficheront au retour de la connexion.","Signed in. Your orders will show once you’re back online."), "info");
         }
       }
       markEntered();
@@ -1841,7 +1925,7 @@ async function action(id, d = {}) {
       if (reprendreDevis) bienvenue = t(`Compte créé · Bienvenue ${nom.split(" ")[0]} !`, `Account created · Welcome ${nom.split(" ")[0]}!`);
       if(api) {
         try { await sync(false); }
-        catch { notice(t("Compte créé. Actualisez vos commandes après reconnexion.","Account created. Refresh orders when online.")); }
+        catch { notice(t("Compte créé. Vos commandes s’afficheront au retour de la connexion.","Account created. Your orders will show once you’re back online."), "info"); }
       }
       break;
     }
@@ -1892,6 +1976,20 @@ async function action(id, d = {}) {
     }
     case "reserve": {
       const { buyer, version, quote: approved } = quote;
+      const memePanier = (o) => JSON.stringify(Object.entries(o.items || {}).sort()) === JSON.stringify(Object.entries(s.cart).sort());
+      const memeProche = (o) => o.person?.nom === address.nom && o.person?.tel === address.tel;
+      const deja = s.orders.findIndex((o) => aPayer(o) && !expiree(o) && o.currency === s.iso && memePanier(o) && memeProche(o) && (!api || o.due_on?.slice(0, 10) === d.jour));
+      if (deja >= 0) {
+        if (!api) s.orders[deja].due_on = d.jour;
+        s.cart = {};
+        savedCart = null;
+        quote = null;
+        index = deja;
+        attempt = crypto.randomUUID();
+        page = "pay";
+        notice(t("Cette commande vous attendait déjà : nous l’avons reprise, sans doublon.", "This order was already waiting: we picked it up, no duplicate."), "info");
+        break;
+      }
       const order = api
         ? await request("reserve", {
             buyer,
@@ -1909,6 +2007,7 @@ async function action(id, d = {}) {
           };
       order.items = { ...s.cart };
       order.person = address;
+      order.cree_le ??= new Date().toISOString();
       s.orders.unshift(order);
       if (!api) record(order);
       s.cart = {};
@@ -1984,8 +2083,20 @@ async function action(id, d = {}) {
     case "orderFilter":
       orderFilter = arg;
       break;
-    case "order":
+    case "payer":
       index = i;
+      attempt = crypto.randomUUID();
+      page = "pay";
+      break;
+    case "abandon": {
+      const cible = s.orders[i];
+      if (!cible || !aPayer(cible) || !confirm(t("Annuler cette commande non payée ?", "Cancel this unpaid order?"))) return;
+      cancel(cible);
+      notice(t("Commande annulée. Rien n’a été payé.", "Order cancelled. Nothing was charged."));
+      break;
+    }
+    case "order":
+      if (Number.isInteger(i)) index = i;
       attempt = crypto.randomUUID();
       page = "order";
       break;
@@ -2010,7 +2121,7 @@ async function action(id, d = {}) {
       proof = api
         ? (await request("preuve", { numero: o.number })).code
         : "123456";
-      if (!proof) notice(t("Code indisponible.", "Code unavailable."));
+      if (!proof) notice(t("Code pas encore disponible. Réessayez dans un instant.", "Code not available yet. Try again shortly."), "info");
       break;
     case "hide":
       break;
@@ -2090,10 +2201,11 @@ async function run(fn) {
     } else notice(
       err instanceof TypeError || err instanceof DOMException
         ? t(
-            "Action non confirmée. Actualisez avant de réessayer.",
-            "Not confirmed. Refresh before retrying.",
+            "Un souci de connexion. Réessayez dans un instant.",
+            "A connection problem. Please try again in a moment.",
           )
         : err.message,
+      "erreur",
     );
   } finally {
     stopPending();
@@ -2285,7 +2397,7 @@ async function loadCatalogue() {
     const missing = Object.keys(s.cart).filter(id=>!products.some(p=>p.id===id));
     if (missing.length) {
       for (const id of missing) delete s.cart[id];
-      notice(t("Articles indisponibles retirés du panier.","Unavailable items removed from your cart."));
+      notice(t("Quelques articles ne sont plus disponibles : nous les avons retirés du panier.","Some items are no longer available, so we removed them from your cart."), "info");
     }
     catalogueFailed = false;
 }

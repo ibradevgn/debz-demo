@@ -12,9 +12,11 @@ export const fresh = () => ({
 });
 export function demoProducts(iso, today = new Date().toISOString().slice(0, 10)) {
   const k = iso.toLowerCase();
+  // Prix des produits du pack achetés un par un.
+  const separe = (p) => (p.contenu || []).reduce((n, id) => n + (catalog.find((x) => x.id === id)?.[k] || 0), 0);
   return catalog.map((p) => {
     const promo = p.promo && today <= p.promo.fin && p.promo[k] < p[k];
-    const avant = promo ? p[k] : p.separe?.[k] > p[k] ? p.separe[k] : 0;
+    const avant = promo ? p[k] : separe(p) > p[k] ? separe(p) : 0;
     return {
       ...p,
       amount_cents: (promo ? p.promo[k] : p[k]) * 100,

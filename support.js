@@ -240,11 +240,29 @@ export function createSupport({ t, getZones, navigate }) {
     const text = number
       ? t("Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ", "Hello DEBZ, I need help with my order ") + number + "."
       : t("Bonjour DEBZ, j’ai une question.", "Hello DEBZ, I have a question.");
-    dialog.innerHTML = `<header><img alt="" src="icon.svg"><div><h2 id="supportTitle">${t("Parler à DEBZ", "Talk to DEBZ")}</h2><small>${t("Une vraie personne vous répond sur WhatsApp", "A real person answers on WhatsApp")}</small></div><button aria-label="${t("Fermer", "Close")}" data-close>×</button></header>
+    // Heures d'ouverture provisoires, heure de Mamou (GMT, sans changement d'heure).
+    const heure = new Date().getUTCHours(), ouvert = heure >= 8 && heure < 22;
+    const fleche = '<span class="waFleche" aria-hidden="true">›</span>';
+    // Les horaires de Mamou (GMT) traduits dans l'heure du téléphone du client.
+    const h = (utc) => { const d = new Date(); d.setUTCHours(utc, 0, 0, 0); const x = d.getHours(), m = d.getMinutes(); return t(`${x}\u00a0h${m ? "\u00a0" + String(m).padStart(2, "0") : ""}`, d.toLocaleTimeString("en-US", { hour: "numeric", minute: m ? "2-digit" : undefined })); };
+    const chezVous = new Date().getTimezoneOffset() !== 0 ? `<small>${t(`Soit ${h(8)} – ${h(22)} chez vous`, `That’s ${h(8)} – ${h(22)} your time`)}</small>` : "";
+    const faq = [
+      [t("Combien coûte la livraison ?", "How much is delivery?"), t("Rien : la livraison à la porte est offerte à Mamou.", "Nothing: door delivery is free in Mamou.")],
+      [t("Quand ma commande arrive-t-elle ?", "When will my order arrive?"), t("Vous choisissez le jour avant de payer. Chaque étape s’affiche dans Commandes, avec une photo à la livraison.", "You pick the day before paying. Each step shows in Orders, with a photo at delivery.")],
+      [t("Comment payer ?", "How do I pay?"), t("Par carte en dollars ou en euros depuis l’étranger, ou par Orange Money en francs guinéens depuis la Guinée.", "By card in dollars or euros from abroad, or with Orange Money in Guinean francs from Guinea.")],
+    ];
+    dialog.classList.add("contact");
+    dialog.innerHTML = `<span class="poignee" aria-hidden="true"></span><header><img alt="" src="icon.svg"><div><h2 id="supportTitle" tabindex="-1" autofocus>${t("Parler à DEBZ", "Talk to DEBZ")}</h2><small class="statut ${ouvert ? "ouvert" : ""}">${ouvert ? t("En ligne maintenant", "Online now") : t("Hors ligne · répond dès 8 h, heure de Mamou", "Offline · replies from 8 am, Mamou time")}</small></div><button class="fermer" aria-label="${t("Fermer", "Close")}" data-close>${icon("close")}</button></header>
  <div class="waChoix">
-  <a class="waAction" href="${esc(base)}" target="_blank" rel="noopener noreferrer">${icon("phone")}<span><b>${t("Appeler", "Call")}</b><small>${t("Appel WhatsApp gratuit, depuis n’importe quel pays. Touchez 📞 dans la conversation.", "Free WhatsApp call from any country. Tap 📞 in the chat.")}</small></span></a>
-  <a class="waAction" href="${esc(base + "?text=" + encodeURIComponent(text))}" target="_blank" rel="noopener noreferrer">${chat}<span><b>${t("Écrire", "Message")}</b><small>${t("Message WhatsApp, votre question est déjà préparée.", "WhatsApp message, your question is already written.")}</small></span></a>
-  <button class="link" data-faq>${t("Questions fréquentes", "Common questions")} ›</button>
+  <p class="waEquipe">${t("Une vraie personne vous répond, depuis Mamou.", "A real person answers you, from Mamou.")}</p>
+  <a class="waAction" href="${esc(base)}" target="_blank" rel="noopener noreferrer">${icon("phone")}<span><b>${t("Appeler", "Call")}</b><small>${t("Gratuit, depuis n’importe quel pays. WhatsApp s’ouvre : touchez ensuite l’icône téléphone en haut.", "Free, from any country. WhatsApp opens: then tap the phone icon at the top.")}</small></span>${fleche}</a>
+  <a class="waAction" href="${esc(base + "?text=" + encodeURIComponent(text))}" target="_blank" rel="noopener noreferrer">${chat}<span><b>${t("Écrire", "Message")}</b><small>${t("Votre message est déjà préparé, il suffit de l’envoyer.", "Your message is ready, just send it.")}</small></span>${fleche}</a>
+  <ul class="waInfos">
+   <li>${icon("clock")}<span><strong>${t("Répond en moins de 15 min", "Replies within 15 min")}</strong><small>${t("Tous les jours · 8\u00a0h – 22\u00a0h à Mamou", "Every day · 8 am – 10 pm in Mamou")}</small>${chezVous}</span></li>
+   <li>${icon("globe")}<span>${t("Pular · Malinké · Soussou · Français", "Pular · Malinke · Susu · French")}</span></li>
+  </ul>
+  <div class="waFaq"><h3>${t("Questions fréquentes", "Common questions")}</h3>${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}
+  <button class="link" data-faq>${t("Toutes les questions", "All questions")} ›</button></div>
  </div>`;
     dialog.onclick = (ev) => {
       const el = ev.target.closest("button,a");
@@ -259,6 +277,7 @@ export function createSupport({ t, getZones, navigate }) {
     dialog.replaceChildren();
   };
   function open() {
+    dialog.classList.remove("contact");
     const zones = getZones(),
       list = topics(t, zones);
     const prompt = t("Posez une question", "Ask a question");
