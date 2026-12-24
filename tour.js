@@ -90,7 +90,7 @@ const recipient = {
 };
 let page = invitation ? "invitation" : activation ? "intro" : returning ? "route" : savedStep.pending ? "login" : "intro",
   token = "",
-  contact = demoDriver,
+  contact = api ? "" : demoDriver,
   busy = false,
   timer;
 function newTour() {

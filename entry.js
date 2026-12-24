@@ -59,7 +59,7 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     <ul class="garanties">
       <li>${icon("check")}${t("Livré à la porte","Door delivery")}</li>
       <li>${icon("check")}${t("Photo à la livraison","Delivery photo")}</li>
-      <li>${icon("check")}${t("Paiement en $, € ou Orange Money","Pay in $, € or Orange Money")}</li>
+      <li>${icon("check")}${api?t("Paiement par carte en $ ou €","Card payment in $ or €"):t("Paiement en $, € ou Orange Money","Pay in $, € or Orange Money")}</li>
     </ul>
     <div class="entryChoices">${btn("guest",t("Découvrir les produits","Explore products")+icon("arrow"))}
     ${btn("returning",t("Déjà client ? <strong>Se connecter</strong>","Already a customer? <strong>Sign in</strong>"),"entryLink")}</div>`;

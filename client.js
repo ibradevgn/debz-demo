@@ -877,15 +877,7 @@ function addressPage() {
             "Save this recipient for next time",
           ),
           true,
-        ) +
-        (api
-          ? consent(
-              t(
-                "Remplacer mon panier de test enregistré.",
-                "Replace my saved test cart.",
-              ),
-            )
-          : ""),
+        ),
       t("Voir le récapitulatif", "See summary"),
     ) +
     `<p class="rassure">${icon("phone")}${t("Nous l’appellerons avant d’arriver.", "We will call them before arriving.")}</p>`
@@ -2060,6 +2052,9 @@ async function action(id, d = {}) {
             currency: s.iso,
             status: "awaiting_payment",
           };
+      // Si le serveur ne renvoie pas le montant, on garde celui du devis accepté (sinon le paiement afficherait « NaN »).
+      if (!Number.isFinite(order.total_cents)) order.total_cents = approved.total_cents;
+      order.currency ??= approved.currency || approved.iso || s.iso;
       order.items = { ...s.cart };
       order.person = address;
       order.cree_le ??= new Date().toISOString();
