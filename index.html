@@ -21,9 +21,9 @@
   />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <!-- Réseau lent (24/12/2026) : les styles sont annoncés tout de suite sans bloquer l'affichage,
-       et app.js les applique avant d'ouvrir l'application. L'écran logo, lui, a ses styles ici :
+       et app.js les applique avant d'ouvrir l'application. Les polices (fonts.css) sont demandées par app.js
+       après l'ouverture, pour ne pas ralentir l'application en 2G. L'écran logo, lui, a ses styles ici :
        il s'affiche dès la première seconde. -->
-  <link rel="preload" as="style" href="fonts.css" />
   <link rel="preload" as="style" href="palette.css" />
   <link rel="preload" as="style" href="style.css" />
   <link rel="preload" as="style" href="delivery.css" />
@@ -31,13 +31,15 @@
   <link rel="preload" as="style" href="boutique.css" />
   <link rel="preload" as="style" href="entry.css" />
   <link rel="modulepreload" href="natif.js" />
-  <style>.entrySplash{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#33223B}</style>
+  <style>.entrySplash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;z-index:100;background:#33223B}
+    .entrySplash p{margin:0;font:15px/1.4 system-ui,sans-serif;color:#E9DBF3;text-align:center;opacity:0;animation:lent 0s 8s forwards}
+    @keyframes lent{to{opacity:1}}</style>
   <body>
     <div class="entrySplash" id="splash"><svg xmlns="http://www.w3.org/2000/svg" width="160" height="58" viewBox="0 0 278 100" role="img" aria-label="DEBZ"><g fill="#FFFFFF"><path d="M9 14H51C105 14 105 86 51 86H9L27 68H50C78 68 78 32 50 32H27Z"/>
   <path fill="#C8A3FF" d="M9 23L57 50H9Z"/>
   <path fill="#98F5D4" d="M9 77V50H57Q57 54 52 56Z"/><path d="M99 14H151L146 31H119V42H146V58H119V69H151V86H99Z"/>
   <path fill-rule="evenodd" d="M158 14H191C216 14 220 39 206 48C224 54 221 86 193 86H158ZM178 30V42H189C198 42 198 30 189 30ZM178 57V70H191C201 70 201 57 191 57Z"/>
-  <path d="M221 14H274V28L244 69H274V86H220V72L250 31H221Z"/></g></svg></div>
+  <path d="M221 14H274V28L244 69H274V86H220V72L250 31H221Z"/></g></svg><p aria-hidden="true">Réseau lent, DEBZ arrive…<br><small>Slow network, almost there…</small></p></div>
     <main></main>
     <div role="alert"></div>
     <script type="module" src="app.js"></script>
