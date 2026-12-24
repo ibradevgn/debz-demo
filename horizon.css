@@ -1222,3 +1222,15 @@ html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick {
 .reglesAccord svg{width:18px;height:18px;flex:none}
 .mesDonnees ul{margin:0;padding:0 0 0 18px;display:grid;gap:10px;color:var(--ink);line-height:1.5}
 .mesDonnees .lienLegal{margin:14px 0 0}
+
+/* Suivi : barre en 6 morceaux dans l'état, étapes en tête de la carte (24/12/2026) */
+main .etatHero { flex-wrap:wrap }
+main .etatHero > div:not(.barreSuivi) { flex:1; min-width:0 }
+main .etatHero small.pourQui { color:#33223B }
+main .barreSuivi { flex:0 0 100%; margin-top:2px }
+main .barreSuivi ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6,1fr); gap:4px }
+main .barreSuivi li { height:6px; border-radius:3px; background:#E2D5EA }
+main .barreSuivi li.fait { background:#58226E }
+main .barreSuivi li.enCours { background:linear-gradient(90deg,#58226E 50%,#E2D5EA 50%) }
+main .barreSuivi p { margin:8px 0 0; font-size:13.5px; font-weight:600; color:#33223B }
+main .orderDetail > .orderSteps:first-child { border-top:0; margin-top:0; padding-top:0 }
