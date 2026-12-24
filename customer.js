@@ -49,6 +49,12 @@ export const steps = [
   "in_delivery",
   "delivered",
 ];
+// Barre du suivi : rang de l'étape (sur 6) et l'étape suivante. Rien avant le paiement ni après la livraison.
+export function avancement(status) {
+  const i = steps.indexOf(status);
+  if (i < 1 || i >= steps.length - 1) return null;
+  return { rang: i + 1, total: steps.length, suivante: steps[i + 1] };
+}
 export function advance(order) {
   const i = steps.indexOf(order.status);
   if (i < 0 || i >= steps.length - 1) throw Error("Invalid step");
