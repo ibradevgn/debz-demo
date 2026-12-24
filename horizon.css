@@ -418,7 +418,7 @@ main[data-page=driver] > .work { padding-top:16px }
 
 /* « Bon à savoir » : après le bouton Ajouter, style éditorial */
 .detail .fiche { margin:22px 0 4px; padding:18px 0 0; border-top:1px solid #E6E0E9 }
-.detail .fiche h3 { margin:0 0 14px; font-family:var(--display); font-size:13px; font-weight:650; letter-spacing:.14em; text-transform:uppercase; color:#8E8692 }
+.detail .fiche h3 { margin:0 0 14px; font-family:var(--display); font-size:13px; font-weight:650; letter-spacing:.14em; text-transform:uppercase; color:#6E6774 }
 .detail .fiche .ligne { display:flex; gap:14px; align-items:flex-start; padding:0 0 16px }
 .detail .fiche .pastille { flex:0 0 38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#F5EDFA }
 .detail .fiche .pastille svg { width:19px; height:19px; fill:none; stroke:#58226E; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
@@ -426,7 +426,7 @@ main[data-page=driver] > .work { padding-top:16px }
 .detail .fiche .sante .pastille svg { stroke:#AE294E }
 .detail .fiche p { margin:0; font-size:15px; line-height:1.5; color:#33223B }
 .detail .fiche p b { display:block; margin:1px 0 3px; background:none; padding:0; border:0; border-radius:0; width:auto; font-family:var(--display); font-size:16px; font-weight:650; letter-spacing:-.01em; color:#33223B }
-.detail .fiche small { display:block; padding-left:52px; font-size:12px; line-height:1.4; color:#8E8692 }
+.detail .fiche small { display:block; padding-left:52px; font-size:12px; line-height:1.4; color:#6E6774 }
 
 /* Bulle WhatsApp et menu Appeler / Écrire */
 .chatBubble.waBubble { background:#33223B !important; box-shadow:0 10px 24px #33223B55, 0 2px 6px #0003 }
@@ -724,7 +724,7 @@ main details.etapesFinies summary span { margin-left:auto; font-size:13.5px; fon
 main .noter { margin:14px 0 6px; padding:14px; border-radius:18px; background:#FFF8E8; text-align:center }
 main .noter h3 { margin:0 0 8px; font-size:15px; color:#33223B }
 main .etoiles { display:flex; justify-content:center; gap:6px }
-main .etoiles .etoile { width:44px; min-height:44px; padding:0; border-radius:50%; background:transparent; color:#D9CFC0; font-size:32px; line-height:1; display:grid; place-items:center }
+main .etoiles .etoile { width:44px; min-height:44px; padding:0; border-radius:50%; background:transparent; color:#9A8C75; font-size:32px; line-height:1; display:grid; place-items:center }
 main .etoiles .etoile.pleine { color:#F2B01E }
 main .etoiles button.etoile:hover, main .etoiles button.etoile:focus-visible { color:#F2B01E }
 main .aideCommande { margin:16px 0 0 }
@@ -958,7 +958,7 @@ main .detail .livraisonPrevue strong { font-weight:700 }
 @media (prefers-reduced-motion: reduce) { .barreAjout { transition:none } }
 
 /* Page Commandes : bandeau à payer, compteurs, avancement, cartes allégées */
-main .majCommandes { margin:-4px 0 10px; font-size:13px; color:#8A828E }
+main .majCommandes { margin:-4px 0 10px; font-size:13px; color:#6E6774 }
 main .majCommandes .link { min-height:0; padding:0; font-size:13px }
 main .bandeauPayer { display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:12px 12px 12px 14px; border-radius:18px; background:#FFF4EC; border:1px solid #F6DCC8 }
 main .bandeauPayer > svg { flex:none; width:24px; height:24px; color:#B4532A }
@@ -968,12 +968,12 @@ main .bandeauPayer small { display:block; font-size:12.5px; color:#8A5A3C }
 main .bandeauPayer .payerBandeau { flex:none; width:auto; min-height:40px; margin:0; padding:0 14px; border-radius:12px; font-size:14px; white-space:nowrap }
 main .orderFilters .compte { display:inline-block; min-width:20px; margin-left:4px; padding:0 6px; border-radius:10px; background:#00000012; font-size:12px; line-height:18px; font-weight:700 }
 main .orderFilters [aria-pressed=true] .compte { background:#ffffff33 }
-main .orderCard .commandeLe { display:block; margin-top:2px; font-size:12.5px; color:#8A828E }
+main .orderCard .commandeLe { display:block; margin-top:2px; font-size:12.5px; color:#6E6774 }
 main .orderCard .orderActions { flex-wrap:wrap; align-items:center }
 main .orderCard.aPayer .orderActions .wide.soft { flex:1 1 100% }
-main .orderCard .abandon { flex:1 1 100%; min-height:36px; margin:2px 0 0; font-size:13.5px; font-weight:600; color:#8A828E }
+main .orderCard .abandon { flex:1 1 100%; min-height:36px; margin:2px 0 0; font-size:13.5px; font-weight:600; color:#6E6774 }
 main .miniEtapes { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:12px 0 2px; padding:0 }
-main .miniEtapes li { font-size:11.5px; color:#8A828E; text-align:center }
+main .miniEtapes li { font-size:11.5px; color:#6E6774; text-align:center }
 main .miniEtapes li span { display:block; height:5px; margin-bottom:5px; border-radius:3px; background:#EEE9F1 }
 main .miniEtapes li.fait span { background:#1E9E6A }
 main .miniEtapes li[aria-current] { color:#1E5E43; font-weight:700 }
@@ -1241,3 +1241,12 @@ main .pick .photos.photos { --ph:clamp(80px,26.7vw,100px); flex-basis:var(--ph);
 main .pick .photos.photos img { width:100%; height:100%; object-fit:contain; scale:1.08 }
 main .pick .photos.bundle.photos img { width:auto; height:92%; scale:1; flex:0 1 auto; min-width:0; transform:none }
 main .pick .photos.bundle.photos img + img { height:76%; margin-left:-24%; align-self:flex-end; transform:translateY(-4%) }
+
+/* Accessibilité (24/12/2026) : zones à toucher d'au moins 44 points là où elles étaient trop petites. */
+main button.paysChanger { min-height:44px }
+main button.paysOk { width:44px; min-height:44px }
+.ajoutToast button { min-height:44px }
+main .cartSuggestion button { width:44px; min-height:44px }
+main label:has(> input[type=checkbox]) { padding-block:10px }
+main details > summary { min-height:44px }
+.screen .legalBref .lienBref { min-height:44px; display:inline-flex; align-items:center }
