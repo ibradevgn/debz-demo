@@ -259,7 +259,7 @@ function paysConfirm() {
   const p = paysDe(s.pays);
   const monnaie = s.iso === "EUR" ? "euros" : s.iso === "GNF" ? t("francs guinéens, par Orange Money", "Guinean francs, by Orange Money") : "dollars";
   return `<div class="paysConfirm">${drapeau(p[0])}
-    <p>${p[0] === "ZZ" ? t(`Paiement en ${monnaie}, depuis votre pays.`, `Paying in ${monnaie}, from your country.`) : t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[3]} · paying in ${monnaie}.`)}</p>
+    <p>${p[0] === "ZZ" ? t(`Paiement en ${monnaie}, depuis votre pays.`, `Paying in ${monnaie}, from your country.`) : t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[0] === "US" ? "the " : ""}${p[3]} · paying in ${monnaie}.`)}</p>
     <button type="button" class="paysChanger" data-action="settings">${t("Changer", "Change")}</button>
     <button type="button" class="paysOk" data-action="paysOk" aria-label="${t("C’est bon", "That’s right")}">${icon("check")}</button></div>`;
 }
@@ -276,7 +276,7 @@ function habitude() {
   const pour = nickname(o.person);
   return `<button type="button" class="habitude" data-action="repeat:${i}">
     <span class="habitudeIcone">${icon("refresh")}</span>
-    <span class="habitudeTexte"><span class="habitudeTitre">${t("Comme d’habitude", "Same as usual")}</span>
+    <span class="habitudeTexte"><span class="habitudeTitre">${t("Comme d’habitude", "Your usual")}</span>
       <small>${pour ? t("Pour ", "For ") + e(pour) + " · " : ""}${e(lignes.slice(0, 2).join(" · "))}${lignes.length > 2 ? " · +" + (lignes.length - 2) : ""}</small></span>
     <span class="habitudeAction">${t("Recommander", "Reorder")}</span>
   </button>`;
@@ -587,7 +587,7 @@ let catalogueDays = [], catalogueFailed = false;
 function nextSlot(days, demo=false) {
   const [first] = availableDays(days);
   if (!first) return "";
-  return `<p class="nextSlot">${demo ? t("Démo · Livraison dès le ","Demo · Delivery from ") : t("Prochaine livraison disponible le ","Next delivery available on ")}${date(first)}</p>`;
+  return `<p class="nextSlot">${demo ? t("Démo · Livraison dès le ","Demo · Delivery as early as ") : t("Prochaine livraison disponible le ","Next delivery available on ")}${date(first)}</p>`;
 }
 function welcome() {
   return `<div class="welcome" ${query ? "hidden" : ""}>

@@ -3,7 +3,7 @@
 
 // [code, nom en français, préposition, nom en anglais, devise]
 export const PAYS = [
-  ["US", "États-Unis", "aux", "the United States", "USD"],
+  ["US", "États-Unis", "aux", "United States", "USD"],
   ["CA", "Canada", "au", "Canada", "USD"],
   ["FR", "France", "en", "France", "EUR"],
   ["BE", "Belgique", "en", "Belgium", "EUR"],
