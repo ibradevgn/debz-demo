@@ -1222,39 +1222,3 @@ html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick {
 .reglesAccord svg{width:18px;height:18px;flex:none}
 .mesDonnees ul{margin:0;padding:0 0 0 18px;display:grid;gap:10px;color:var(--ink);line-height:1.5}
 .mesDonnees .lienLegal{margin:14px 0 0}
-
-/* Suivi : barre en 6 morceaux dans l'état, étapes en tête de la carte (24/12/2026) */
-main .etatHero { flex-wrap:wrap }
-main .etatHero > div:not(.barreSuivi) { flex:1; min-width:0 }
-main .etatHero small.pourQui { color:#33223B }
-main .barreSuivi { flex:0 0 100%; margin-top:2px }
-main .barreSuivi ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6,1fr); gap:4px }
-main .barreSuivi li { height:6px; border-radius:3px; background:#E2D5EA }
-main .barreSuivi li.fait { background:#58226E }
-main .barreSuivi li.enCours { background:linear-gradient(90deg,#58226E 50%,#E2D5EA 50%) }
-main .barreSuivi p { margin:8px 0 0; font-size:13.5px; font-weight:600; color:#33223B }
-main .orderDetail > .orderSteps:first-child { border-top:0; margin-top:0; padding-top:0 }
-
-/* Cartes produits : grande photo sans fond coloré, sur le blanc de la carte (choix du fondateur, 24/12/2026 ; crème puis halo lavande essayés avant).
-   Le cœur passe en haut à droite et « Ajouter » en bas à droite, par-dessus la fiche,
-   pour laisser toute la largeur au nom du produit. */
-main .pick { --photo:clamp(96px,31vw,124px) }
-main .pick .photos, main .pick:nth-child(n) .photos { flex:0 0 var(--photo); width:var(--photo); height:calc(var(--photo) * 1.1); padding:6px; border-radius:18px; background:transparent; display:flex; align-items:center; justify-content:center }
-main .pick .photos img { width:100%; height:100%; object-fit:contain; scale:1; transform:none; margin:0; filter:drop-shadow(0 7px 6px rgba(51,34,59,.22)) }
-main .pick .photos.bundle img { width:auto; height:86%; flex:0 1 auto; min-width:0 }
-main .pick .photos.bundle img + img { height:72%; margin-left:-22%; align-self:flex-end; transform:translateY(-6%) }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; align-items:stretch }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) > .product { grid-area:1/1 }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) > .formatPicker { grid-area:2/1 }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) > .pickActions { grid-area:1/1; z-index:1; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; pointer-events:none; width:auto; gap:0 }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) > .pickActions > * { pointer-events:auto }
-main .adjustable.pick:has(.selected) .photos { flex-basis:var(--photo) }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo > span:first-child { display:block }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo > span:first-child, main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo .packContents, main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo .packPour { padding-right:46px }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo > small:not([class]) { display:none }
-main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo :is(.economieCarte, .prixBarre, .prixUnite) { max-width:calc(100% - 92px) }
-main .adjustable.pick:has(.selected) .pickInfo :is(.economieCarte, .prixBarre, .prixUnite, strong) { max-width:calc(100% - 112px) }
-@media(max-width:374px) {
-  main .pick { --photo:86px }
-  main :is(.pick:not(:has(.selected)), .adjustable.pick:has(.selected)) .pickInfo :is(.economieCarte, .prixBarre, .prixUnite) { max-width:calc(100% - 82px) }
-}

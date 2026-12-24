@@ -16,7 +16,7 @@ import {
   restore,
   advance,
   cancel,
-  steps, avancement,
+  steps,
   mergeOrders, availableDays,
 } from "./customer.js";
 import { sum, change } from "./model.js";
@@ -232,13 +232,13 @@ function voix(o, done, stage) {
       <div class="photoLegende">${icon("camera")}<span><span class="voixTitre">${t("Photo de la livraison", "Delivery photo")}</span><small>${t("Prise par le livreur à la remise", "Taken by the driver at handover")}${heure ? " · " + e(heure) : ""}</small></span></div>
       <small class="demoNote">${t("Démo : photo d’exemple. En vrai, la photo des courses devant la porte de votre proche.", "Demo: sample photo. For real, a photo of the groceries at your relative’s door.")}</small>
     </section>`;
-  const nb = lignes.length;
-  const titre = `<h3>${icon("sound")}${nb === 1 ? t("1 message vocal envoyé à ", "1 voice message sent to ") : nb + t(" messages vocaux envoyés à ", " voice messages sent to ")}${e(who)}</h3>`;
-  return `${photoRemise}${merci}<details class="vocaux"><summary>${titre}</summary>
+  const ouvre = done ? `<details class="vocaux"><summary>` : `<section class="vocaux">`;
+  const titre = `<h3>${icon("sound")}${t("Messages vocaux envoyés à ", "Voice messages sent to ")}${e(who)}</h3>`;
+  return `${photoRemise}${merci}${ouvre}${titre}${done ? "</summary>" : ""}
     <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : DEBZ l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: DEBZ calls them or sends a WhatsApp voice note in their language.")}</p>
     <ul>${lignes.join("")}</ul>
     <small class="demoNote">${t("Démo : exemple en français généré avec ElevenLabs, adressé à « Tonton Ibrahima ». Les vrais messages porteront le nom de votre proche et seront dits par une voix humaine, dans sa langue.", "Demo: French example made with ElevenLabs, addressed to “Tonton Ibrahima”. Real messages will use your relative’s name and a human voice in their language.")}</small>
-  </details>`;
+  ${done ? "</details>" : "</section>"}`;
 }
 
 // Pour un nouveau client : ce que fait DEBZ, en 3 images.
@@ -1078,15 +1078,7 @@ function etatHero(o, stage, done, message) {
   const titre = o.status === "cancelled" ? t("Commande annulée", "Order cancelled") : done ? t("Livrée", "Delivered")
     : o.status === "awaiting_payment" ? t("En attente de paiement", "Awaiting payment") : status(o.status);
   return `<section class="etatHero" data-state="${e(o.status)}"><span class="etatIcone">${icon(ic)}</span>
-    <div><strong>${titre}</strong>${orderDate(o) ? `<small>${orderDate(o)}</small>` : ""}${message ? `<small class="pourQui">${message}</small>` : ""}</div>${barreSuivi(o)}</section>`;
-}
-// Barre en 6 morceaux sous l'état : on voit d'un coup d'œil où en est la commande.
-function barreSuivi(o) {
-  const a = avancement(o.status);
-  if (!a) return "";
-  const noms = { purchasing: t("Achats", "Shopping"), preparing: t("Préparation", "Packing"), in_delivery: t("En livraison", "Out for delivery"), delivered: t("Livrée", "Delivered") };
-  return `<div class="barreSuivi"><ol aria-hidden="true">${steps.map((_, i) => `<li class="${i + 1 < a.rang ? "fait" : i + 1 === a.rang ? "enCours" : ""}"></li>`).join("")}</ol>
-    <p>${t("Étape ", "Step ")}${a.rang}${t(" sur ", " of ")}${a.total} · ${t("ensuite : ", "next: ")}${noms[a.suivante]}</p></div>`;
+    <div><strong>${titre}</strong>${orderDate(o) ? `<small>${orderDate(o)}</small>` : ""}${message ? `<small>${message}</small>` : ""}</div></section>`;
 }
 function order() {
   const o = s.orders[index],
@@ -1164,24 +1156,25 @@ function order() {
   const who = nickname(o.person);
   const message = done && typeof o.remise==="string" && Number.isFinite(Date.parse(o.remise)) && who
     ? e(who) + t(" a bien reçu ses courses à ", " received their groceries in ") + city + "."
-    : stage > 0 && stage < 5 && !done && who && !o.retard ? e(who) + t(" recevra sa commande à ", " will receive their order in ") + city + "." : "";
+    : o.status === "confirmed" && who && o.due_on && !o.retard
+      ? e(who) + t(" recevra sa commande à ", " will receive their order in ") + city + t(" d’ici le ", " by ") + date(o.due_on) + "." : "";
   const again = Object.keys(o.items || {}).length ? b("again",t("Commander à nouveau","Order again"),done ? "wide" : "wide soft") : "";
   const title = done ? t("Commande livrée","Order delivered") : o.status === "in_delivery"
     ? t("Votre commande est en route","Your order is on its way") : t("Suivi de commande","Order tracking");
-  // En cours : la progression d'abord (code de remise au-dessus pendant la livraison), les vocaux repliés plus bas.
-  const aPayerHaut = o.status === "awaiting_payment";
-  const apercu = orderOverview(o,true) + (aPayerHaut ? b("pay", o.currency === "GNF" ? t("Payer avec Orange Money", "Pay with Orange Money") : t("Paiement de test", "Test payment"), "wide payerHaut") : "");
-  const alertes = o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans DEBZ à l’ouverture de l’application.","Show in-app updates when you open DEBZ.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : "";
-  const contenu = o.items ? `<div class="orderContents">${summary(o.items)}</div>` : "";
   return (
     heading(title,"orders") +
     etatHero(o, stage, done, message) +
-    `<article class="orderCard orderDetail">${done ? `${apercu}${alertes}${handover}${voix(o, done, stage)}${noter}
-      ${o.items && Object.keys(o.items).length ? `<p class="deliveryCount">${t("Articles commandés","Items ordered")} · ${Object.values(o.items).reduce((sum,v)=>sum+Number(v.quantity??v),0)}</p>` : ""}
-      ${again}
-      <details class="etapesFinies"><summary>${icon("check")}${t("Étapes terminées", "Steps completed")}<span>${t("Voir", "View")}</span></summary>${trackingSteps(o,stage,done,paid)}</details>
-      ${contenu}${actions.join("")}`
-      : `${aPayerHaut ? apercu : ""}${handover}${trackingSteps(o,stage,done,paid)}${aPayerHaut ? "" : apercu}${alertes}${contenu}${voix(o, done, stage)}${actions.join("")}${again}`}
+    `<article class="orderCard orderDetail">${orderOverview(o,true)}
+      ${o.status === "awaiting_payment" ? b("pay", o.currency === "GNF" ? t("Payer avec Orange Money", "Pay with Orange Money") : t("Paiement de test", "Test payment"), "wide payerHaut") : ""}
+      ${o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans DEBZ à l’ouverture de l’application.","Show in-app updates when you open DEBZ.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : ""}
+      ${handover}
+      ${voix(o, done, stage)}
+      ${noter}
+      ${done && o.items && Object.keys(o.items).length ? `<p class="deliveryCount">${t("Articles commandés","Items ordered")} · ${Object.values(o.items).reduce((sum,v)=>sum+Number(v.quantity??v),0)}</p>` : ""}
+      ${done ? again : ""}
+      ${done ? `<details class="etapesFinies"><summary>${icon("check")}${t("Étapes terminées", "Steps completed")}<span>${t("Voir", "View")}</span></summary>${trackingSteps(o,stage,done,paid)}</details>` : trackingSteps(o,stage,done,paid)}
+      ${o.items ? `<div class="orderContents">${summary(o.items)}</div>` : ""}
+      ${actions.join("")}${done ? "" : again}
     </article>
     <section class="aideCommande"><h3>${t("Un souci avec cette commande ?", "A problem with this order?")}</h3>
       <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
