@@ -10,12 +10,30 @@ if (natif) addEventListener("click", (e) => {
   location.href = lien.getAttribute("href");
 });
 const driver = params.has("livreur");
+// Réseau lent (24/12/2026) : on applique les styles annoncés dans index.html, et on demande tout de suite
+// tous les fichiers de l'application choisie, en une seule vague au lieu de trois.
+// Ces listes doivent suivre les imports de client.js et tour.js (vérifié par model.test.js).
+const MODULES_CLIENT = ["client.js", "access.js", "catalog.js", "checkout.js", "countries.js", "customer.js", "entry.js", "famille.js", "fiches.js", "formats.js", "legal.js", "mamou.js", "model.js", "pays.js", "support.js", "ui.js"];
+const MODULES_LIVREUR = ["tour.js", "access.js", "catalog.js", "driver.js", "driverAccount.js", "driverEntry.js", "driverHelp.js", "entry.js", "legal.js", "mamou.js", "model.js", "pays.js", "roundViews.js", "rounds.js", "ui.js", "weights.js"];
+for (const href of driver ? MODULES_LIVREUR : MODULES_CLIENT)
+  document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
+const styles = [...document.querySelectorAll('link[rel="preload"][as="style"]')].map((lien) => new Promise((pret) => {
+  lien.onload = lien.onerror = pret;
+  lien.rel = "stylesheet";
+  setTimeout(pret, 15000);
+}));
+const SAC_DE_SECOURS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M30 22h40l6 8-4 56H28l-4-56z' fill='%23EFEAF2' stroke='%23C9C0CF' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M38 22c0-7 24-7 24 0' fill='none' stroke='%23C9C0CF' stroke-width='3'/%3E%3C/svg%3E";
 // Sur réseau mobile faible, une image peut échouer : on la redemande deux fois avant d'abandonner.
 addEventListener("error", (e) => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
   const tries = Number(img.dataset.retry || 0);
-  if (tries >= 2) { img.style.visibility = "hidden"; return; }
+  if (tries >= 2) {
+    // Photo de produit introuvable (réseau coupé) : un simple dessin de sac à la place d'un cadre vide.
+    if (img.closest(".photos") && !img.src.startsWith("data:")) { img.src = SAC_DE_SECOURS; img.style.objectFit = "contain"; }
+    else img.style.visibility = "hidden";
+    return;
+  }
   img.dataset.retry = tries + 1;
   setTimeout(() => { if (img.isConnected) img.src = img.src.split("#")[0] + "#r" + (tries + 1); }, 1200 * (tries + 1));
 }, true);
@@ -48,11 +66,8 @@ addEventListener("focusout", () => {
   finSaisie = setTimeout(() => { if (!saisie(document.activeElement)) document.documentElement.classList.remove("enSaisie"); }, 150);
 });
 window.visualViewport?.addEventListener("resize", () => setTimeout(garderVisible, 60));
-const splash = document.createElement("div");
-if (!driver || !params.has("invitation")) {
-  splash.className = "entrySplash";
-  splash.innerHTML = '<img src="debz-blanc.svg" alt="DEBZ">';
-  document.body.append(splash);
-}
-try { await import(driver ? "./tour.js" : "./client.js"); }
+// L'écran logo est déjà dans index.html ; on le retire dès que l'application est prête.
+const splash = document.getElementById("splash") || document.createElement("div");
+if (driver && params.has("invitation")) splash.remove();
+try { await Promise.all(styles); await import(driver ? "./tour.js" : "./client.js"); }
 finally { splash.remove(); }
