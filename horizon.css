@@ -1234,3 +1234,10 @@ main .barreSuivi li.fait { background:#58226E }
 main .barreSuivi li.enCours { background:linear-gradient(90deg,#58226E 50%,#E2D5EA 50%) }
 main .barreSuivi p { margin:8px 0 0; font-size:13.5px; font-weight:600; color:#33223B }
 main .orderDetail > .orderSteps:first-child { border-top:0; margin-top:0; padding-top:0 }
+
+/* Cartes produits : photo plus grande (niveau 2, choix du fondateur, 24/12/2026).
+   Seule la case photo change : fond gris, cœur, « Ajouter », textes et formats restent à leur place. */
+main .pick .photos.photos { --ph:clamp(80px,26.7vw,100px); flex-basis:var(--ph); width:var(--ph); height:calc(var(--ph) * 1.08); padding:3px 2px }
+main .pick .photos.photos img { width:100%; height:100%; object-fit:contain; scale:1.08 }
+main .pick .photos.bundle.photos img { width:auto; height:92%; scale:1; flex:0 1 auto; min-width:0; transform:none }
+main .pick .photos.bundle.photos img + img { height:76%; margin-left:-24%; align-self:flex-end; transform:translateY(-4%) }
