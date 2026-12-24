@@ -474,12 +474,12 @@ main .vocaux h3 { margin:0; display:flex; align-items:center; gap:8px; font-size
 main .vocaux h3 svg { color:#58226E }
 main .vocaux p { margin:0; font-size:13.5px; line-height:1.45; color:#615B64 }
 main .vocaux ul { list-style:none; margin:0; padding:0; display:grid; gap:8px }
-main .vocaux small.demoNote { font-size:12px; color:#8A8290 }
+main .vocaux small.demoNote { font-size:12px; color:#6E6774 }
 main button.voixPlay { width:100%; min-height:54px; padding:8px 12px; border-radius:14px; background:#fff; color:#33223B; display:flex; align-items:center; gap:12px; text-align:left; font-weight:500 }
 main button.voixPlay > svg, main button.merciPlay > svg { flex:none; width:34px; height:34px; padding:9px; border-radius:50%; background:#58226E; color:#fff; fill:#fff }
 main button.voixPlay > span { display:grid }
 main .voixTitre { font-weight:650; font-size:15px; color:#33223B }
-main button.voixPlay small, main .merciTete small { font-size:12px; color:#8A8290; font-weight:400 }
+main button.voixPlay small, main .merciTete small { font-size:12px; color:#6E6774; font-weight:400 }
 main button.voixPlay.playing, main button.merciPlay.playing { box-shadow:0 0 0 2px #58226E }
 main button.playing > svg { animation:pulse 1.2s ease-in-out infinite }
 @keyframes pulse { 50% { box-shadow:0 0 0 6px #58226E33 } }
@@ -510,7 +510,7 @@ main button.ramadan .photos img:last-child { height:62px; transform:none }
 
 /* Prix barré, économie et repère en francs guinéens */
 main .prixBarre { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap }
-main .prixBarre s, main .prixDetail s { color:#8A8290; font-size:.82em; font-weight:500 }
+main .prixBarre s, main .prixDetail s { color:#6E6774; font-size:.82em; font-weight:500 }
 main .ramadan .prixBarre s { color:#CDBBD6 }
 main .pick { position:relative }
 main .badgePromo { display:inline-block; padding:3px 8px; border-radius:999px; background:#C8102E; color:#fff; font-size:12px; font-weight:700; line-height:1.3 }
@@ -534,7 +534,7 @@ main .omCarte { display:grid; gap:12px }
 main .omCarte h2 { margin:0 }
 main .omLogo { width:48px; height:48px; border-radius:12px; background:#FF7900; color:#fff; display:grid; place-items:center; font-weight:800; font-size:17px; letter-spacing:-.02em }
 main .omCarte small { color:#615B64; font-size:13.5px; line-height:1.45 }
-main .omOu { display:flex; align-items:center; gap:10px; color:#8A8290; font-size:13.5px }
+main .omOu { display:flex; align-items:center; gap:10px; color:#6E6774; font-size:13.5px }
 main .omOu::before, main .omOu::after { content:""; flex:1; height:1px; background:#E6DDEB }
 main .omEtapes { margin:0; padding-left:20px; display:grid; gap:6px; font-size:15px; color:#33223B }
 main .handover .omRappel { display:block; margin-top:8px; padding:8px 10px; border-radius:10px; background:#FFF1E5; color:#8A3B00 }
@@ -549,8 +549,8 @@ main .photoLieu svg { width:13px; height:13px }
 main .photoLegende { display:flex; gap:10px; align-items:center }
 main .photoLegende > svg { flex:none; color:#58226E }
 main .photoLegende > span { display:grid }
-main .photoLegende small { font-size:12px; color:#8A8290 }
-main .photoRemise .demoNote { font-size:12px; color:#8A8290 }
+main .photoLegende small { font-size:12px; color:#6E6774 }
+main .photoRemise .demoNote { font-size:12px; color:#6E6774 }
 
 /* « Où êtes-vous ? » : volet du bas, pastille d'accueil, confirmation */
 #preferences.sheet { inset:auto 0 0 0 !important; top:auto !important; right:0 !important; width:100%; max-width:520px; margin:0 auto; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; max-height:86dvh; overflow:auto; box-shadow:0 -12px 40px #231b2740 }
@@ -638,7 +638,7 @@ main .recap .recapTotal { padding-top:8px; border-top:1px solid #E6DDEB; font-we
 main .recap .recapTotal strong { font-family:var(--display); font-size:20px; color:#58226E }
 main .paiementCarte .moyens { margin:0; display:flex; align-items:center; gap:8px; font-size:13.5px; color:#615B64 }
 main .paiementCarte .moyens svg { width:20px; height:20px; color:#58226E }
-main .paiementCarte .demoNote { font-size:12px; color:#8A8290 }
+main .paiementCarte .demoNote { font-size:12px; color:#6E6774 }
 main .ensuite { margin:16px 0 0; padding:14px; border-radius:18px; background:#F5EDFA }
 main .ensuite h3 { margin:0 0 10px; font-size:15px; color:#33223B }
 main .ensuite ol { list-style:none; margin:0; padding:0; display:grid; gap:10px }
@@ -658,8 +658,8 @@ main details.vocaux:not([open]) { gap:0 }
 
 /* Produits : poids visible, prix au kilo, repères DEBZ, contenu détaillé */
 main .pick .poidsPastille { position:absolute; top:12px; left:12px; z-index:1; padding:2px 8px; border-radius:999px; background:#fff; color:#33223B; font:700 12px/1.5 var(--display); box-shadow:0 1px 4px #2916252e }
-main .pickInfo .prixUnite { display:block; margin:1px 0 0; font:500 12px/1.3 var(--body); color:#8A8290 }
-main .detail .prixUnite { display:block; margin:-2px 0 4px; font-size:13.5px; color:#8A8290 }
+main .pickInfo .prixUnite { display:block; margin:1px 0 0; font:500 12px/1.3 var(--body); color:#6E6774 }
+main .detail .prixUnite { display:block; margin:-2px 0 4px; font-size:13.5px; color:#6E6774 }
 main .detail .reperes { list-style:none; margin:10px 0 2px; padding:0; display:flex; flex-wrap:wrap; gap:6px 12px }
 main .detail .reperes li { display:flex; align-items:center; gap:5px; font-size:12px; color:#615B64 }
 main .detail .reperes svg { width:15px; height:15px; color:#58226E }
@@ -677,7 +677,7 @@ main .cartSuggestion > div { display:flex; align-items:center; gap:10px }
 main .cartSuggestion .photos { flex:none; width:44px; height:44px; padding:2px; margin:0; border-radius:10px; background:#fff }
 main .cartSuggestion span { flex:1; min-width:0; display:grid }
 main .cartSuggestion strong { font-size:15px; color:#33223B }
-main .cartSuggestion span small { font-size:12px; color:#8A8290; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+main .cartSuggestion span small { font-size:12px; color:#6E6774; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 main .cartSuggestion .sugPrix { background:none; padding:0; color:#58226E; font:700 15px var(--display) }
 main .cartSuggestion button { flex:none; width:38px; min-height:38px; padding:0; border-radius:50%; background:var(--mint); color:var(--deep); border:1px solid var(--jade); font-size:22px }
 main .progress span { white-space:nowrap }
@@ -691,7 +691,7 @@ main .pastilleChoix input { position:absolute; opacity:0; inset:0; margin:0; wid
 main .pastilleChoix span { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid #E6DDEB; background:#fff; font-size:15px; font-weight:550; color:#33223B }
 main .pastilleChoix input:checked + span { border-color:#58226E; background:#F5EDFA; color:#58226E; font-weight:700 }
 main .pastilleChoix input:focus-visible + span { outline:2px solid #58226E; outline-offset:2px }
-main .choixLangue small, main .quartierNote { display:block; font-size:12px; color:#8A8290; margin-top:-4px }
+main .choixLangue small, main .quartierNote { display:block; font-size:12px; color:#6E6774; margin-top:-4px }
 main .quartierNote { margin:-6px 0 12px }
 main .rassure { display:flex; align-items:center; justify-content:center; gap:6px; margin:10px 0 0; font-size:13.5px; color:#615B64 }
 main .rassure svg { width:16px; height:16px; color:#58226E }
@@ -700,12 +700,12 @@ main button.procheCarte { width:100%; min-height:60px; padding:8px 12px; border-
 main .procheCarte .initiales { flex:none; width:40px; height:40px; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center; font:700 17px var(--display) }
 main .procheCarte span:nth-child(2) { flex:1; display:grid; min-width:0 }
 main .procheCarte strong { font-size:15px }
-main .procheCarte small { font-size:12px; color:#8A8290; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-main .procheCarte > svg { flex:none; color:#8A8290 }
+main .procheCarte small { font-size:12px; color:#6E6774; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+main .procheCarte > svg { flex:none; color:#6E6774 }
 main .ouNouveau { margin:10px 0 6px; font-size:13.5px; color:#615B64 }
 
 /* Commandes : état en titre, encadré d'état, étapes repliées, étoiles, aide */
-main .orderMeta .orderNumero { font-size:12px; color:#8A8290; font-weight:500 }
+main .orderMeta .orderNumero { font-size:12px; color:#6E6774; font-weight:500 }
 main .orderCard:not(.orderDetail) .orderOverview h2 { font-size:17px; color:#33223B }
 main .etatHero { margin:4px 0 12px; padding:14px; border-radius:18px; background:#F5EDFA; display:flex; align-items:center; gap:12px }
 main .etatHero .etatIcone { flex:none; width:48px; height:48px; border-radius:50%; background:#58226E; color:#fff; display:grid; place-items:center }
@@ -715,7 +715,7 @@ main .etatHero small { display:block; margin-top:2px; font-size:13.5px; color:#6
 main .etatHero[data-state="delivered"], main .etatHero[data-state="completed"] { background:#E8F6EF }
 main .etatHero[data-state="delivered"] .etatIcone, main .etatHero[data-state="completed"] .etatIcone { background:#1E9E6A }
 main .etatHero[data-state="cancelled"] { background:#F3F1F4 }
-main .etatHero[data-state="cancelled"] .etatIcone { background:#8A8290 }
+main .etatHero[data-state="cancelled"] .etatIcone { background:#6E6774 }
 main details.etapesFinies { margin:12px 0 4px; border-top:1px solid var(--line); padding-top:10px }
 main details.etapesFinies summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:#1E7A52 }
 main details.etapesFinies summary::-webkit-details-marker { display:none }
@@ -763,9 +763,9 @@ main .compteChiffres button { min-height:58px; padding:6px 4px; border-radius:14
 main .compteChiffres strong { font:700 18px var(--display); color:#58226E }
 main .compteChiffres small { font-size:12px; color:#615B64 }
 main .notifTexte { display:grid; text-align:left }
-main .notifTexte small { font-size:12px; color:#8A8290; font-weight:400 }
-main .aideChamp { display:block; margin-top:4px; font-size:12px; color:#8A8290; font-weight:400 }
-main button.modeLivreur { margin:18px auto 4px; display:block; font-size:13.5px; color:#8A8290 }
+main .notifTexte small { font-size:12px; color:#6E6774; font-weight:400 }
+main .aideChamp { display:block; margin-top:4px; font-size:12px; color:#6E6774; font-weight:400 }
+main button.modeLivreur { margin:18px auto 4px; display:block; font-size:13.5px; color:#6E6774 }
 main button.deconnexion { width:100%; margin:6px 0 8px; min-height:46px; background:#fff; color:#B42346; border:1px solid #F0D3DA; border-radius:14px; font:650 15px var(--display) }
 
 /* Mes proches : cartes, « Commander pour », favoris et partage */
@@ -811,7 +811,7 @@ main .donneesCarte h3 svg { width:18px; height:18px; color:#58226E }
 main .donneesCarte p { margin:0; font-size:13.5px; color:#615B64 }
 main .effacerTitre { margin:0 0 4px; font-size:15px; color:#B42346 }
 main form.effacerForm button.wide { background:#fff; color:#B42346; border:1.5px solid #B42346 }
-main form.effacerForm:has(input[type=checkbox]:not(:checked)) button.wide { opacity:.4; pointer-events:none; border-color:#D9CFD6; color:#8A8290 }
+main form.effacerForm:has(input[type=checkbox]:not(:checked)) button.wide { opacity:.4; pointer-events:none; border-color:#D9CFD6; color:#6E6774 }
 
 /* Commandes vides : aperçu du suivi et suggestion de départ */
 main .apercuSuivi { list-style:none; margin:14px auto 4px; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; max-width:340px; position:relative }
@@ -825,7 +825,7 @@ main .suggestionDepart .photos { flex:none; width:64px; height:64px; margin:0; p
 main .suggestionDepart > span { flex:1; display:grid; min-width:0 }
 main .suggestionDepart small { font-size:12px; font-weight:650; color:#58226E }
 main .suggestionDepart strong { font-size:15px }
-main .suggestionDepart em { font-style:normal; font-size:12px; color:#8A8290 }
+main .suggestionDepart em { font-style:normal; font-size:12px; color:#6E6774 }
 main .suggestionDepart .sugPrix { background:none; padding:0; color:#58226E; font:700 17px var(--display) }
 main .emptyOrders h2 { font-size:20px; white-space:nowrap }
 
@@ -1062,7 +1062,7 @@ main .sessionCompte .connecteAvec { display:flex; align-items:center; gap:8px; m
 main .sessionCompte .connecteAvec svg { flex:none; width:16px; height:16px; color:#2E7D5B }
 main .sessionCompte .connecteAvec strong { color:#2A1633 }
 main .sessionCompte button.deconnexion { margin:0 }
-main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; min-height:44px; font-size:13.5px; color:#8A8290; text-decoration:underline; text-underline-offset:3px }
+main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; min-height:44px; font-size:13.5px; color:#6E6774; text-decoration:underline; text-underline-offset:3px }
 
 /* Livreur : numéro court, créneau, ce qui manque, photo de remise, refus */
 .job .jobRefs { margin-top:6px; gap:10px; justify-content:space-between }
@@ -1076,7 +1076,7 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .mission .manque:empty { display:none }
 .mission button.incomplet { opacity:.55 }
 .mission .photoConsigne { display:block; margin:-4px 0 6px; font-size:13.5px; color:#5E5566 }
-.mission .refuserMission { display:block; margin:14px auto 0; min-height:44px; text-align:center; line-height:44px; font-size:14px; color:#8A8290; text-decoration:underline; text-underline-offset:3px }
+.mission .refuserMission { display:block; margin:14px auto 0; min-height:44px; text-align:center; line-height:44px; font-size:14px; color:#6E6774; text-decoration:underline; text-underline-offset:3px }
 .job .jobRefs .jobRef { font-size:13.5px; font-weight:600; color:#5E5566 }
 .mission a.refuserMission { background:none; border:0; padding:0; box-shadow:none; font-weight:500 }
 
@@ -1094,7 +1094,7 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .pastTotals small { display:block; font-size:13px; color:#D9CCE0 }
 .job .jobGain { padding-top:6px; font-size:14px; color:#5E5566 }
 .job .jobGain strong { color:#2E7D5B; font:650 16px var(--display) }
-.pastDetail .pastRef { font-size:13.5px; color:#8A8290 }
+.pastDetail .pastRef { font-size:13.5px; color:#6E6774 }
 .pastDetail .pastLieu { display:flex; align-items:center; gap:6px }
 .pastDetail .pastLieu svg { width:16px; height:16px; color:#58226E }
 .pastDetail .pastGain strong { color:#2E7D5B }

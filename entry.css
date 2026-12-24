@@ -92,7 +92,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .providers button.telephone { background:#fff; color:#58226E; border:1px solid #E6DDEB }
 .entryWa { margin:14px 0 6px; min-height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:8px; background:#F5EDFA; color:#58226E; border:1px solid #E6DDEB; font-weight:650; text-decoration:none }
 .entryWa svg { width:18px; height:18px }
-.aideChamp { display:block; margin:4px 0 10px; font-size:12px; color:#8A8290 }
+.aideChamp { display:block; margin:4px 0 10px; font-size:12px; color:#6E6774 }
 
 /* Page de lancement : vrais produits et trois garanties */
 .welcomeArt.produitsAccueil{display:flex;align-items:flex-end;justify-content:center;padding:18px 0 8px}
@@ -123,7 +123,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .notifLivraison>div{flex:1;min-width:0;display:grid}
 .notifLivraison strong{display:flex;align-items:center;gap:5px;font:700 13.5px var(--display);color:#33223B;white-space:nowrap}
 .notifLivraison strong svg{width:15px;height:15px;padding:1px;border-radius:50%;background:#1E9E6A;color:#fff;stroke-width:3.4}
-.notifLivraison small{font-size:12px;color:#8A8290;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notifLivraison small{font-size:12px;color:#6E6774;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .notifLivraison button.ecouterMerci{flex:none;width:auto;min-height:34px;margin:0;padding:0 11px;border-radius:999px;background:#58226E;color:#fff;font:650 13px var(--display);display:inline-flex;align-items:center;gap:5px;border:0}
 .notifLivraison button.ecouterMerci svg{width:13px;height:13px;fill:#fff;margin:0}
 .notifLivraison button.ecouterMerci.playing{box-shadow:0 0 0 3px #c8a3ff}
