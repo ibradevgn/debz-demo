@@ -1,4 +1,14 @@
+import { natif } from "./natif.js";
+// L'application installée (Capacitor) a déjà ses fichiers : pas de service worker.
+if ("serviceWorker" in navigator && !natif) navigator.serviceWorker.register("sw.js");
 const params = new URLSearchParams(location.search);
+// Application installée : les pages légales s'ouvrent dans l'application, pas dans un onglet externe.
+if (natif) addEventListener("click", (e) => {
+  const lien = e.target.closest?.('a[href^="legal.html"]');
+  if (!lien) return;
+  e.preventDefault();
+  location.href = lien.getAttribute("href");
+});
 const driver = params.has("livreur");
 // Sur réseau mobile faible, une image peut échouer : on la redemande deux fois avant d'abandonner.
 addEventListener("error", (e) => {

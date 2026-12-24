@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="fr">
   <meta charset="utf-8" />
+  <!-- Pas de réutilisation par les intelligences artificielles (consigne lue par les robots qui la respectent). -->
+  <meta name="robots" content="noai, noimageai" />
+  <!-- Sécurité : le navigateur ne charge que les fichiers de DEBZ (aucun script d'un autre site).
+       Application installée : ajouter l'adresse du serveur (natif.js, SERVEUR) à connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta
     name="viewport"
     content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
@@ -26,8 +31,5 @@
     <main></main>
     <div role="alert"></div>
     <script type="module" src="app.js"></script>
-    <script>
-      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-    </script>
   </body>
 </html>

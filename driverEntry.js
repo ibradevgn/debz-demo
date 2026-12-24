@@ -2,7 +2,7 @@ import {steps} from "./access.js";
 // Règles acceptées par le livreur avant sa première tournée (version 2 du 23/12/2026).
 export const VERSION_REGLES = 2;
 export const obligations=[
-  ["products","Vérifier les articles et les quantités avant de partir."],
+  ["liste","Vérifier les articles et les quantités avant de partir."],
   ["camera","Prendre la photo du reçu, puis la photo de remise."],
   ["card","Ne jamais demander d’argent à la famille : tout est déjà payé."],
   ["lock","Ne jamais partager le numéro ni l’adresse des familles."],

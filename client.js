@@ -7,6 +7,8 @@ import { quartiers } from "./mamou.js";
 import { catalog, english, cases, taux } from "./catalog.js";
 import { fiches, avertissement } from "./fiches.js";
 import { parrainage, prime, messageParrain } from "./famille.js";
+import { texteLegal, lienLegal } from "./legal.js";
+import { modeApi, urlApi } from "./natif.js";
 import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
 import {
   fresh,
@@ -29,7 +31,7 @@ import {
 } from "./ui.js";
 const main = document.querySelector("main"),
   alert = document.querySelector("[role=alert]");
-const api = new URLSearchParams(location.search).has("api");
+const api = modeApi();
 const key = "debz-demo-v3";
 let s = fresh();
 if (!api)
@@ -379,7 +381,7 @@ async function request(path, data, retry = true) {
   if (!navigator.onLine) throw Error(t("Hors ligne. Reconnectez-vous pour continuer.","Offline. Reconnect to continue."));
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
-  const r = await fetch("/v1/" + path, {
+  const r = await fetch(urlApi(path), {
     headers,
     method: data ? "POST" : "GET",
     body: JSON.stringify(data),
@@ -924,7 +926,7 @@ function review() {
       "reserve",
       `<fieldset class="choixDate"><legend>${t("Jour de livraison", "Delivery day")}</legend><div class="pastilles">${quote.dates.map((d, i) =>
         `<label class="pastilleChoix"><input type="radio" name="jour" value="${e(d)}" ${i === 0 ? "checked" : ""}><span>${jour(d)}</span></label>`).join("")}</div></fieldset>` +
-        consent(api ? t("Je confirme ma commande.", "I confirm my order.") : t("Je confirme ma commande (test, aucun débit).", "I confirm my order (test, no charge).")),
+        consent((api ? t("Je confirme ma commande et j’accepte les ", "I confirm my order and accept the ") : t("Je confirme ma commande (test, aucun débit) et j’accepte les ", "I confirm my order (test, no charge) and accept the ")) + lienDoc("conditions", t("conditions de vente", "terms of sale")) + "."),
       t("Confirmer et payer · ", "Confirm and pay · ") + money(quote.quote.total_cents),
     )
   );
@@ -1097,7 +1099,7 @@ function order() {
     `<div class="handover">${proof
       ? `<strong>${e(proof)}</strong>${link("hide", t("Masquer le code","Hide code"))}`
       : b("proof",t("Voir le code de remise","View delivery code"))}
-      <small>${t("Partagez ce code avec votre proche uniquement à la remise.","Share this code with your recipient only at handover.")}</small>
+      <small>${t("Partagez ce code avec votre proche uniquement à la remise. DEBZ ne vous le demandera jamais, ni par appel ni par message.","Share this code with your recipient only at handover. DEBZ will never ask you for it, by call or by message.")}</small>
       ${o.paiement === "a_la_livraison" ? `<small class="omRappel">${t(`À l’arrivée, ${amount(o)} sont payés par Orange Money au numéro marchand DEBZ. Le livreur remet les courses dès que DEBZ confirme le paiement : il ne touche jamais d’argent liquide.`, `On arrival, ${amount(o)} is paid by Orange Money to the DEBZ merchant number. The driver hands over once DEBZ confirms payment; no cash is handled.`)}</small>` : ""}
     </div>`;
   if (
@@ -1256,11 +1258,17 @@ function account() {
     </section>` : ""}
     ${!api ? b("switch",t("Démo · Mode livreur","Demo · Driver mode"),"link modeLivreur") : ""}`;
 }
+// Résumé montré à l'inscription, avec les liens vers les textes complets.
+const lienDoc = (doc, texte) => `<a href="${lienLegal(doc, s.lang)}" target="_blank" rel="noopener">${texte}</a>`;
 const terms = () =>
-  t(
-    "Pilote fictif à Mamou. Les prix et dates servent aux essais. Aucun débit, achat ou remboursement réel. Utilisez des coordonnées fictives. La démo utilise le stockage de cet onglet. Le pilote transmet les données saisies pour les commandes et le compte au serveur local. Effacer les données locales ne supprime pas les enregistrements du pilote.",
-    "Fictional Mamou pilot. Prices and dates are for testing only. No real charge, purchase or refund. Use fictional details. The demo uses tab storage. The pilot sends order and account details to the local server. Clearing local data does not delete pilot records.",
-  );
+  (api ? "" : t("Démo : aucun débit, achat ou remboursement réel. Utilisez des coordonnées fictives. ", "Demo: no real charge, purchase or refund. Use fictional details. ")) +
+  t("Prix final livraison comprise, annulation gratuite avant les achats, remboursement si la livraison n’a pas lieu. Nous ne vendons jamais vos données. Lire les ",
+    "Final price with delivery, free cancellation before shopping starts, refund if delivery does not happen. We never sell your data. Read the ") +
+  lienDoc("conditions", t("conditions de vente", "terms of sale")) + t(" et la ", " and the ") +
+  lienDoc("confidentialite", t("politique de confidentialité", "privacy policy")) + ".";
+const ongletsLegal = (actif) => `<div class="ongletsLegal">${[["privacy", t("Confidentialité", "Privacy")], ["terms", t("Conditions de vente", "Terms of sale")]]
+  .map(([id, texte]) => `<button type="button" data-action="${id}"${id === actif ? ' aria-current="page"' : ""}>${texte}</button>`).join("")}</div>`;
+const demoLegal = () => api ? "" : `<p class="legalDemo">${t("Démo : rien n’est débité ni livré. Ces textes s’appliqueront à l’ouverture.", "Demo: nothing is charged or delivered. These terms will apply at launch.")}</p>`;
 const famille = () => ({ t, e, money, heading, b, link, date });
 const views = {
   parrainage: () => parrainage(famille(), s),
@@ -1320,20 +1328,16 @@ const views = {
       .map((a) => `<article>${e(a.numero)} · ${status(a.etat)}</article>`)
       .join("") || `<div class="videAccueil"><span>${icon("alerts")}</span><h2>${t("Aucune alerte pour l’instant", "No alerts yet")}</h2><p>${t("Vous verrez ici chaque étape de vos livraisons.", "You will see every delivery step here.")}</p></div>`),
   terms: () =>
-    heading(t("Conditions et confidentialité", "Terms and privacy")) +
-    "<article>" +
-    terms() +
-    "</article>",
+    heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("terms") + demoLegal() +
+    texteLegal("conditions", s.lang) + link("privacy", t("Lire la confidentialité", "Read the privacy policy")),
+  // L'essentiel d'abord ; « Gérer mes données » reste visible sous la promesse, et revient en bas après la lecture.
   privacy: () =>
-    heading(t("Confidentialité et conditions","Privacy and terms")) +
-    "<article><h2>" + t("Vos données","Your information") + "</h2><p>" +
-    (api ? t("Le pilote transmet les informations du compte et des commandes au serveur local. Les destinataires enregistrés ici restent en mémoire pendant cette session.","The pilot sends account and order details to the local server. Saved recipients are kept in memory for this session.")
-      : t("Le profil de démo, les destinataires, les favoris et les commandes sont enregistrés dans cet onglet. Utilisez uniquement des données fictives.","Your demo profile, recipients, favorites and orders are saved in this tab. Only use fictional information.")) +
-    "</p><p>" + t("WhatsApp s’ouvre séparément. Vous choisissez d’envoyer le message.","WhatsApp opens separately. You decide whether to send a message.") + "</p></article>" +
-    link("terms",t("Conditions d’utilisation","Terms of use")) +
-    link("delete",t("Gérer mes données","Manage my data")),
+    heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("privacy") + demoLegal() +
+    texteLegal("confidentialite", s.lang, b("delete", t("Gérer mes données ›", "Manage my data ›"), "lienBref")) +
+    link("delete",t("Gérer mes données","Manage my data")) +
+    link("terms",t("Conditions de vente","Terms of sale")),
   delete: () =>
-    heading(t("Gérer mes données", "Manage my data")) +
+    heading(t("Gérer mes données", "Manage my data"), "privacy") +
     `<section class="donneesCarte"><h3>${icon("document")}${t("Télécharger mes données", "Download my data")}</h3>
       <p>${t("Votre profil, vos destinataires, vos favoris et vos commandes, dans un fichier.", "Your profile, recipients, favourites and orders, in one file.")}</p>
       ${b("exportData", t("Télécharger", "Download"), "wide soft")}</section>
@@ -1371,6 +1375,7 @@ const views = {
       [t("Mon destinataire doit-il payer ?", "Does my recipient pay?"), t("Non, tout est payé à la commande. Il donne seulement le code de remise au livreur. Seule exception : si vous avez choisi de payer à la livraison par Orange Money.", "No, everything is paid when you order. They only give the handover code to the driver. Only exception: if you chose to pay on delivery with Orange Money.")],
       [t("Comment vérifier la remise ?", "How is delivery verified?"), t("Votre destinataire reçoit un code par message vocal. Il le donne au livreur seulement quand il a tout reçu. Vous recevez ensuite la photo de la livraison.", "Your recipient gets a code by voice message and gives it to the driver only once everything is received. You then get the delivery photo.")],
       [t("Il manque un article ou un produit est abîmé ?", "An item is missing or damaged?"), t("Ouvrez la commande et touchez « Signaler ». Nous répondons sous 24 h : remboursement ou nouvelle livraison.", "Open the order and tap “Report”. We reply within 24 hours: refund or new delivery.")],
+      [t("Quelqu’un m’appelle ou m’écrit au nom de DEBZ ?", "Someone calls or writes to me on behalf of DEBZ?"), t("DEBZ ne vous demandera jamais le code de remise, votre code de connexion ni un paiement par message. Notre seul numéro WhatsApp est le +1 929 541 9405. En cas de doute, ne répondez pas et écrivez-nous depuis l’application.", "DEBZ will never ask you for the handover code, your sign-in code or a payment by message. Our only WhatsApp number is +1 929 541 9405. If in doubt, do not reply and message us from the app.")],
       [t("Mes données sont-elles protégées ?", "Is my data protected?"), t("Vos reçus et les photos de livraison sont privés : seuls vous et l’équipe DEBZ les voient. Vous pouvez télécharger ou supprimer vos données dans Compte, Confidentialité et conditions.", "Receipts and delivery photos are private: only you and the DEBZ team can see them. You can download or delete your data in Account, Privacy and terms.")],
     ].map(([q, r]) => `<details class="faq"><summary>${q}</summary><p>${r}</p></details>`).join(""),
   pay: () => s.orders[index].currency === "GNF" ? orangeMoney(s.orders[index]) : paiementCarte(s.orders[index]),

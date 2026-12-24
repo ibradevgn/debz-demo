@@ -19,6 +19,7 @@ const icons = {
   refresh:
     "M4 9a8 8 0 0 1 14-3l2 3m0-6v6h-6 M20 15a8 8 0 0 1-14 3l-2-3m0 6v-6h6",
   check: "M4 12l5 5L20 6",
+  liste: "M10 6h10 M10 12h10 M10 18h10 M3 6l1.5 1.5L7 5 M3 12l1.5 1.5L7 11 M3 18l1.5 1.5L7 17",
   close: "M6 6l12 12 M18 6 6 18",
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l3 2",
   calendar: "M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2M14 14h2M8 17h2",

@@ -2,6 +2,7 @@ import {pledgeList} from "./driverEntry.js";
 import { button, esc, icon } from "./ui.js";
 import { rounds, today, gnf, driverIdentity } from "./rounds.js";
 import { historyPeriod, gain, court } from "./roundViews.js";
+import { lienLegal } from "./legal.js";
 
 export const accountPages = ["account","driverInfo","activity","preferences","zone","security","rules","privacy","availability","earnings"];
 const row = (id, image, label, value="") => button(id,
@@ -27,7 +28,9 @@ const gainsBloc = (g) => `<div class="rideStats gainsStats">${g.map((n,i)=>
 const toggle = (id,image,title,prefs,available=true) => `<button type="button" class="accountRow notifySwitch"
   data-pref="${id}" role="switch" aria-checked="${Boolean(available && prefs[id])}" ${available?"":"aria-disabled=\"true\""}>
   ${icon(image)}<span>${title}</span><i aria-hidden="true"></i></button>`;
-export function driverAccount({page,missions,api,token,contact,prefs,period,capabilities,profile}) {
+// Date d'acceptation des règles, en heure de Mamou (« 23 décembre 2026 »).
+const dateAccord = (iso) => new Date(iso).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric", timeZone:"Africa/Conakry" });
+export function driverAccount({page,missions,api,token,contact,prefs,period,capabilities,profile,regles}) {
   const identity = driverIdentity(missions,api,profile);
   const dispo = prefs.disponible !== false;
   const g = gainsParPeriode(missions, api);
@@ -93,14 +96,21 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
     case "security": return heading("Sécurité du compte") +
       info("Protéger mon accès","Gardez votre code de connexion confidentiel. Sur un appareil partagé, déconnectez-vous après la tournée.")+
       info("Code de remise","Saisissez-le uniquement sur place pour la commande concernée. Ne l’envoyez jamais par messagerie.") + (api?auth:"");
+    // Deux blocs : les 6 règles acceptées (avec leur date), puis ce que DEBZ garde, sans répéter les règles.
     case "rules": return heading("Règles et confidentialité") +
-      group("Mes engagements", pledgeList()) +
-      info("Pendant la tournée","Respectez le budget et les consignes. Demandez l’accord de DEBZ avant tout changement. Signalez les incidents depuis la mission.")+
-      info("Données des destinataires","Utilisez les coordonnées uniquement pour la livraison. Photographiez les courses, jamais le destinataire. Les coordonnées sont masquées dans l’historique.")+
-      info("Protéger mon accès","Gardez votre code de connexion confidentiel. Sur un téléphone partagé, déconnectez-vous après la tournée. Le code de remise se saisit seulement sur place, jamais par message.")+
-      (api ? "" : info("Environnement de test","Utilisez des données fictives. Aucune livraison réelle ni rémunération n’est déclenchée par cette démonstration."));
+      (api ? "" : `<p class="legalDemo">Démo : données fictives, aucune livraison ni paiement réel.</p>`) +
+      group("Mes règles", pledgeList() +
+        (regles?.date ? `<p class="reglesAccord">${icon("check")}<span>Acceptées le ${dateAccord(regles.date)}${regles.version ? " · version " + esc(String(regles.version)) : ""}</span></p>` : "")) +
+      group("Mes données", `<div class="mesDonnees"><ul>
+        <li>DEBZ garde votre nom, votre numéro, votre zone, vos missions, vos reçus, vos gains et le numéro Orange Money qui sert à vous payer. Seule l’équipe DEBZ les voit. Rien n’est vendu.</li>
+        <li>Photographiez les courses, jamais la famille. Après la livraison, ses coordonnées sont masquées.</li>
+        <li>Gardez votre code de connexion pour vous. Sur un téléphone partagé, déconnectez-vous après la tournée.</li>
+        <li><strong>DEBZ ne vous demandera jamais votre code de connexion ni le code de remise.</strong> Un appel ou un message qui le demande est une arnaque : ne répondez pas et prévenez DEBZ.</li></ul>
+        <a class="lienLegal" href="${lienLegal("confidentialite")}" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a></div>`);
     case "privacy": return heading("Confidentialité") +
       info("Données des destinataires","Utilisez les coordonnées uniquement pour assurer la livraison. Ne photographiez pas le destinataire. Les coordonnées sont masquées dans l’historique.")+
-      info("Sur cet appareil","Les préférences d’alerte sont locales. Les brouillons de mission restent en mémoire pendant la session. Les messages WhatsApp sont envoyés uniquement après votre intervention.");
+      info("Vos données de livreur","DEBZ garde votre nom, votre numéro, votre zone, vos missions, vos reçus et vos gains, et le numéro Orange Money qui sert à vous payer. Seule l’équipe DEBZ les voit. Rien n’est vendu.")+
+      info("Sur cet appareil","Les préférences d’alerte sont locales. Les brouillons de mission restent en mémoire pendant la session. Les messages WhatsApp sont envoyés uniquement après votre intervention.")+
+      `<a class="lienLegal" href="${lienLegal("confidentialite")}" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a>`;
   }
 }

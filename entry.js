@@ -97,8 +97,8 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     ${field("nom",t("Nom","Last name"),'autocomplete="family-name" maxlength="45" pattern=".*\\S.*"'+(provider?' value="Diallo"':""))}
     <div><label>${t("Pays où vous vivez","Country you live in")}<input id="findCountry" placeholder="${t("Rechercher un pays","Search countries")}" autocomplete="off" aria-controls="regions" maxlength="70"></label><input type="hidden" name="country"><div id="regions" class="countryResults" hidden></div></div>
     <input type="hidden" name="iso" value="${esc(iso)}"><small class="aideChamp">${t("Les prix et le paiement suivent ce pays.","Prices and payment follow this country.")}</small>
-    <details><summary>${t("Conditions et confidentialité","Terms and privacy")}</summary><p>${terms()}</p></details>
-    ${consent(t("J’accepte les conditions du test.","I accept the test terms."))}${submit(t("Créer mon compte","Create account"))}</form>`);
+    <details class="resumeLegal"><summary>${t("Conditions et confidentialité","Terms and privacy")}</summary><p>${terms()}</p></details>
+    ${consent(api?t("J’accepte les conditions de vente et la politique de confidentialité.","I accept the terms of sale and the privacy policy."):t("J’accepte les conditions du test.","I accept the test terms."))}${submit(t("Créer mon compte","Create account"))}</form>`);
   return `<div class="entrySuccess">${icon("check")}${title(t("Bienvenue, ","Welcome, ")+esc(name.split(" ")[0])+" !",t("Votre compte est prêt.","Your account is ready."))}
     ${btn("entryFinish",destination==="shop"?t("Découvrir les produits","Explore products"):t("Continuer","Continue"))}</div>`;
 }

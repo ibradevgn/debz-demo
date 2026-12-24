@@ -1,11 +1,12 @@
 import {accessError,accessDraft,busyMessage,codeClock,clockState,checkCodeTime} from "./access.js";
-import {driverEntry,accessPages,demoDriver,needsActivation,invitationStates,numeroLivreur} from "./driverEntry.js";
+import {driverEntry,accessPages,demoDriver,needsActivation,invitationStates,numeroLivreur,VERSION_REGLES} from "./driverEntry.js";
 import {cleanCode} from "./entry.js";
+import { modeApi, urlApi } from "./natif.js";
 import { next, demoAdvance } from "./model.js";
 import { esc, button, icon } from "./ui.js";
 const main = document.querySelector("main"),
   alert = document.querySelector("[role=alert]"),
-  api = new URLSearchParams(location.search).has("api");
+  api = modeApi();
 import { dashboard, mission, support, historyDetail } from "./roundViews.js";
 import {
   phase, actionable,
@@ -132,7 +133,7 @@ function notice(t) {
 async function request(path, data, retry = true) {
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
-  const r = await fetch("/v1/" + path, {
+  const r = await fetch(urlApi(path), {
     headers,
     method: data ? "POST" : "GET",
     body: JSON.stringify(data),
@@ -195,6 +196,15 @@ function reset() {
 const capabilities = {sound: !!window.AudioContext, vibrate: typeof navigator.vibrate === "function"};
 const prefs = {notify:true,sound:false,vibrate:false,disponible:true};
 const prefKey = "debz.driver.alerts";
+// Accord aux règles : gardé sur le téléphone en attendant le serveur (regles_version, regles_acceptees_le).
+const reglesKey = "debz.driver.regles";
+function accordRegles() {
+  if (profile?.regles_acceptees_le) return { date: profile.regles_acceptees_le, version: profile.regles_version };
+  try {
+    const a = JSON.parse(localStorage.getItem(reglesKey));
+    return a && a.contact === contact ? a : null;
+  } catch { return null; }
+}
 try {
   const saved = JSON.parse(localStorage.getItem(prefKey));
   for (const k of Object.keys(prefs)) if (typeof saved?.[k] === "boolean") prefs[k] = saved[k];
@@ -293,7 +303,7 @@ const views = {
   mission: () => filter === "history" && closed(current()) ? historyDetail(current(), api) :
     mission(current(), missions.indexOf(current()), draft(current()), api, missions.filter(m => actionable(m)).length),
   ...Object.fromEntries(accountPages.map(id => [id, () =>
-    driverAccount({page:id,missions,api,token,contact,prefs,period,capabilities,profile})])),
+    driverAccount({page:id,missions,api,token,contact,prefs,period,capabilities,profile,regles:accordRegles()})])),
 };
 function network() {
   main.toggleAttribute("data-offline", !navigator.onLine);
@@ -599,6 +609,7 @@ async function perform(action, data) {
     if(page!=="commitments") throw Error("Acceptez les règles pour continuer.");
     acceptedHere=true;
     if(api)acceptedAccount=contact;
+    try { localStorage.setItem(reglesKey, JSON.stringify({ version: VERSION_REGLES, date: new Date().toISOString(), contact })); } catch {}
     progressDraft.clear();
     page="ready";
   } else if(cmd==="startRoute"){
