@@ -1235,11 +1235,11 @@ main .barreSuivi li.enCours { background:linear-gradient(90deg,#58226E 50%,#E2D5
 main .barreSuivi p { margin:8px 0 0; font-size:13.5px; font-weight:600; color:#33223B }
 main .orderDetail > .orderSteps:first-child { border-top:0; margin-top:0; padding-top:0 }
 
-/* Cartes produits : grande photo sur halo lavande (choix du fondateur, 24/12/2026 ; crème essayé avant).
+/* Cartes produits : grande photo sans fond coloré, sur le blanc de la carte (choix du fondateur, 24/12/2026 ; crème puis halo lavande essayés avant).
    Le cœur passe en haut à droite et « Ajouter » en bas à droite, par-dessus la fiche,
    pour laisser toute la largeur au nom du produit. */
 main .pick { --photo:clamp(96px,31vw,124px) }
-main .pick .photos, main .pick:nth-child(n) .photos { flex:0 0 var(--photo); width:var(--photo); height:calc(var(--photo) * 1.1); padding:6px; border-radius:18px; background:radial-gradient(circle at 50% 58%, #DCC7EC 0%, #E9DBF3 38%, #F4EDF9 62%, #FCFAFD 100%); display:flex; align-items:center; justify-content:center }
+main .pick .photos, main .pick:nth-child(n) .photos { flex:0 0 var(--photo); width:var(--photo); height:calc(var(--photo) * 1.1); padding:6px; border-radius:18px; background:transparent; display:flex; align-items:center; justify-content:center }
 main .pick .photos img { width:100%; height:100%; object-fit:contain; scale:1; transform:none; margin:0; filter:drop-shadow(0 7px 6px rgba(51,34,59,.22)) }
 main .pick .photos.bundle img { width:auto; height:86%; flex:0 1 auto; min-width:0 }
 main .pick .photos.bundle img + img { height:72%; margin-left:-22%; align-self:flex-end; transform:translateY(-6%) }
