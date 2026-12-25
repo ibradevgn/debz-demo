@@ -21,7 +21,7 @@ const APPLE='<svg class="logoFournisseur" viewBox="0 0 24 24" aria-hidden="true"
 const GOOGLE='<svg class="logoFournisseur" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.5 7.5l3.2 2.3C7.5 7.7 9.6 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 8.3 2.4 5.1 4.5 3.5 7.5z" opacity="0"/><path fill="#FBBC05" d="M2.4 12c0 1.6.4 3.1 1.1 4.5l3.3-2.6C6.6 13.3 6.5 12.7 6.5 12s.1-1.3.3-1.9L3.5 7.5C2.8 8.9 2.4 10.4 2.4 12z"/><path fill="#4285F4" d="M21.2 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.5-2.3 3.2l3.2 2.5c1.9-1.8 2.9-4.4 2.9-8z"/><path fill="#34A853" d="M12 21.6c2.6 0 4.8-.9 6.3-2.4l-3.2-2.5c-.8.6-1.9 1-3.1 1-2.4 0-4.4-1.6-5.2-3.8l-3.3 2.6c1.6 3.1 4.8 5.1 8.5 5.1z"/></svg>';
 export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destination,terms,pays}) {
   const back = action => btn(action,t("‹ Retour","‹ Back"),"entryLink");
-  const brand = '<img class="entryLogo" src="debz-blanc.svg" alt="DEBZ">';
+  const brand = '<img class="entryLogo" src="debz-blanc.svg" alt="Dokkal">';
   const test = api ? t("Pilote local","Local pilot") : t("Démo","Demo");
   const title = (heading,desc)=>`<h1>${heading}</h1><p>${desc}</p>`;
   const progress=mode==="returning" ? "" : provider
@@ -64,7 +64,7 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     <div class="entryChoices">${btn("guest",t("Découvrir les produits","Explore products")+icon("arrow"))}
     ${btn("returning",t("Déjà client ? <strong>Se connecter</strong>","Already a customer? <strong>Sign in</strong>"),"entryLink")}</div>`;
   if (page==="login") return panel("entryBack",
-    title(mode==="returning"?t("Bon retour !","Welcome back!"):t("Bienvenue chez DEBZ","Welcome to DEBZ"),
+    title(mode==="returning"?t("Bon retour !","Welcome back!"):t("Bienvenue chez Dokkal","Welcome to Dokkal"),
     destination==="address"?t("Votre panier est conservé. Identifiez-vous pour voir le récapitulatif.","Your cart is saved. Sign in to select the recipient."):t("Créez votre compte ou reconnectez-vous en un instant, sans mot de passe.","Sign up or sign back in instantly, no password."))+
     (!api?`<div class="providers">${btn("provider:Apple",APPLE+t("Continuer avec Apple","Continue with Apple")+"<small>"+t("Simulation","Preview")+"</small>","guest fournisseur apple")}${btn("provider:Google",GOOGLE+t("Continuer avec Google","Continue with Google")+"<small>"+t("Simulation","Preview")+"</small>","guest fournisseur google")}${btn("phone",icon("phone")+t("Continuer avec mon numéro","Continue with my phone number"),"guest fournisseur telephone")}</div><div class="entryOr">${t("ou par e-mail","or use email")}</div>`:"")+
     `<form data-action="send">${field("contact",t("Adresse e-mail","Email address"),`type="email" autocomplete="email" autocapitalize="none" maxlength="190" placeholder="nom@example.invalid" value="${esc(contact)}"`)}
@@ -72,14 +72,14 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     ${submit(api?t("Recevoir le code","Get code"):t("Continuer","Continue"))}</form>
     ${btn("accessHelp",t("Besoin d’aide pour vous connecter ?","Need help signing in?"),"entryLink")}`);
   if (page==="unknown") return panel("entryCancel",title(t("Aucun compte trouvé","No account found"),
-    t("Aucun compte DEBZ n’est associé à ","No DEBZ account is linked to ")+esc(maskedEmail(contact))+".")+
+    t("Aucun compte Dokkal n’est associé à ","No Dokkal account is linked to ")+esc(maskedEmail(contact))+".")+
     btn("newProfile",t("Créer mon compte","Create my account"))+btn("entryCancel",t("Utiliser une autre adresse","Use another email"),"entryLink"));
   if (page==="accessHelp") return panel("entryLogin",title(t("Retrouver mon compte","Recover my account"),
     t("Entrez l’adresse utilisée à l’inscription. Un nouveau code vous permet de vous reconnecter sans mot de passe.","Enter the address you used to sign up. A fresh code lets you sign back in without a password."))+
     `<form data-action="send">${field("contact",t("Adresse e-mail","Email address"),`type="email" autocomplete="email" autocapitalize="none" maxlength="190" placeholder="nom@example.invalid" value="${esc(contact)}"`)}
     ${api?"":`<small>${t("Pour essayer un compte existant : ","To try an existing account: ")}${demoEmail}</small>`}
     ${submit(t("Recevoir un nouveau code","Get a new code"))}</form>
-    <a class="aideWa entryWa" href="https://wa.me/19295419405?text=${encodeURIComponent(t("Bonjour DEBZ, je n’arrive pas à me connecter.","Hello DEBZ, I cannot sign in."))}" target="_blank" rel="noopener noreferrer">${icon("phone")}${t("Écrire à DEBZ sur WhatsApp","Message DEBZ on WhatsApp")}</a>`+
+    <a class="aideWa entryWa" href="https://wa.me/19295419405?text=${encodeURIComponent(t("Bonjour Dokkal, je n’arrive pas à me connecter.","Hello Dokkal, I cannot sign in."))}" target="_blank" rel="noopener noreferrer">${icon("phone")}${t("Écrire à Dokkal sur WhatsApp","Message Dokkal on WhatsApp")}</a>`+
     btn("entryLogin",t("Revenir à la connexion","Return to sign in"),"entryLink"));
   if (page==="phone") return panel("entryLogin",title(t("Votre numéro","Your phone number"),t("Nous vous envoyons un code par SMS ou WhatsApp. Aucun mot de passe.","We send you a code by SMS or WhatsApp. No password."))+
     `<form data-action="send"><label>${t("Numéro de téléphone","Phone number")}<input required name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" pattern="\\+?[0-9 ]{8,18}" placeholder="+1 929 000 0000 · +224 620 00 00 00"></label>

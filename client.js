@@ -194,8 +194,8 @@ function texteVoix(kind, o, code = "") {
     return t("Merci beaucoup ! Nous avons bien reçu les courses. Qu’Allah te bénisse et te protège.", "Thank you so much! We received the groceries. May God bless and protect you.");
   if (kind === "code") {
     const digits = code.split("").join(", ");
-    return t(`Bonjour ${who}. Le livreur de DEBZ arrive bientôt. Votre code de remise est : ${digits}. Je répète : ${digits}. Donnez ce code au livreur seulement quand vous avez reçu toutes vos courses.`,
-      `Hello ${who}. The DEBZ driver is on the way. Your delivery code is: ${digits}. Again: ${digits}. Give this code to the driver only once you have received everything.`);
+    return t(`Bonjour ${who}. Le livreur de Dokkal arrive bientôt. Votre code de remise est : ${digits}. Je répète : ${digits}. Donnez ce code au livreur seulement quand vous avez reçu toutes vos courses.`,
+      `Hello ${who}. The Dokkal driver is on the way. Your delivery code is: ${digits}. Again: ${digits}. Give this code to the driver only once you have received everything.`);
   }
   const when = o.due_on ? new Date(o.due_on + "T12:00:00").toLocaleDateString(s.lang, { weekday: "long", day: "numeric", month: "long" }) : "";
   const sender = (typeof s.profile === "string" && s.profile.trim().split(/\s+/)[0]) || t("Votre famille", "Your family");
@@ -206,8 +206,8 @@ function texteVoix(kind, o, code = "") {
   const what = o.person?.surprise
     ? t("Une surprise vous attend !", "A surprise is waiting for you!")
     : t(`${sender} vous envoie des courses : ${items}.`, `${sender} is sending you groceries: ${items}.`);
-  return t(`Bonjour ${who}. C’est DEBZ, à Mamou. ${what} Le livreur viendra ${when}. Nous vous appellerons avant d’arriver.`,
-    `Hello ${who}. This is DEBZ, in Mamou. ${what} The driver will come on ${when}. We will call you before arriving.`);
+  return t(`Bonjour ${who}. C’est Dokkal, à Mamou. ${what} Le livreur viendra ${when}. Nous vous appellerons avant d’arriver.`,
+    `Hello ${who}. This is Dokkal, in Mamou. ${what} The driver will come on ${when}. We will call you before arriving.`);
 }
 function voix(o, done, stage) {
   const who = nickname(o.person);
@@ -235,13 +235,13 @@ function voix(o, done, stage) {
   const nb = lignes.length;
   const titre = `<h3>${icon("sound")}${nb === 1 ? t("1 message vocal envoyé à ", "1 voice message sent to ") : nb + t(" messages vocaux envoyés à ", " voice messages sent to ")}${e(who)}</h3>`;
   return `${photoRemise}${merci}<details class="vocaux"><summary>${titre}</summary>
-    <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : DEBZ l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: DEBZ calls them or sends a WhatsApp voice note in their language.")}</p>
+    <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : Dokkal l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: Dokkal calls them or sends a WhatsApp voice note in their language.")}</p>
     <ul>${lignes.join("")}</ul>
     <small class="demoNote">${t("Démo : exemple en français généré avec ElevenLabs, adressé à « Tonton Ibrahima ». Les vrais messages porteront le nom de votre proche et seront dits par une voix humaine, dans sa langue.", "Demo: French example made with ElevenLabs, addressed to “Tonton Ibrahima”. Real messages will use your relative’s name and a human voice in their language.")}</small>
   </details>`;
 }
 
-// Pour un nouveau client : ce que fait DEBZ, en 3 images.
+// Pour un nouveau client : ce que fait Dokkal, en 3 images.
 function commentCaMarche() {
   if (s.orders.length) return "";
   const etapes = [
@@ -680,7 +680,7 @@ function related(p) {
       .join("")
   );
 }
-// Ce qu'on achète vraiment avec DEBZ, rappelé sous le bouton.
+// Ce qu'on achète vraiment avec Dokkal, rappelé sous le bouton.
 const reperes = () => `<ul class="reperes">
   <li>${icon("pin")}${t("Livré à la porte à Mamou", "Delivered to the door in Mamou")}</li>
   <li>${icon("camera")}${t("Photo à la livraison", "Photo on delivery")}</li>
@@ -1099,8 +1099,8 @@ function order() {
     `<div class="handover">${proof
       ? `<strong>${e(proof)}</strong>${link("hide", t("Masquer le code","Hide code"))}`
       : b("proof",t("Voir le code de remise","View delivery code"))}
-      <small>${t("Partagez ce code avec votre proche uniquement à la remise. DEBZ ne vous le demandera jamais, ni par appel ni par message.","Share this code with your recipient only at handover. DEBZ will never ask you for it, by call or by message.")}</small>
-      ${o.paiement === "a_la_livraison" ? `<small class="omRappel">${t(`À l’arrivée, ${amount(o)} sont payés par Orange Money au numéro marchand DEBZ. Le livreur remet les courses dès que DEBZ confirme le paiement : il ne touche jamais d’argent liquide.`, `On arrival, ${amount(o)} is paid by Orange Money to the DEBZ merchant number. The driver hands over once DEBZ confirms payment; no cash is handled.`)}</small>` : ""}
+      <small>${t("Partagez ce code avec votre proche uniquement à la remise. Dokkal ne vous le demandera jamais, ni par appel ni par message.","Share this code with your recipient only at handover. Dokkal will never ask you for it, by call or by message.")}</small>
+      ${o.paiement === "a_la_livraison" ? `<small class="omRappel">${t(`À l’arrivée, ${amount(o)} sont payés par Orange Money au numéro marchand Dokkal. Le livreur remet les courses dès que Dokkal confirme le paiement : il ne touche jamais d’argent liquide.`, `On arrival, ${amount(o)} is paid by Orange Money to the Dokkal merchant number. The driver hands over once Dokkal confirms payment; no cash is handled.`)}</small>` : ""}
     </div>`;
   if (
     o.retard &&
@@ -1152,7 +1152,7 @@ function order() {
     <label>${t("Détails (facultatif)", "Details (optional)")}<input name="detail" maxlength="300" placeholder="${t("Il manque le bidon d’huile", "The oil container is missing")}"></label>
     <label class="photoAjout">${icon("camera")}<span>${t("Ajouter une photo (facultatif)", "Add a photo (optional)")}</span><input type="file" name="photoSignalement" accept="image/*"></label>`,
     t("Envoyer", "Send")) + `<small class="promesse">${t("Nous vous répondons sous 24 h : remboursement ou nouvelle livraison.", "We reply within 24 h: refund or new delivery.")}</small>`;
-  const waUrl = "https://wa.me/19295419405?text=" + encodeURIComponent(t("Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ", "Hello DEBZ, I need help with my order ") + o.number + ".");
+  const waUrl = "https://wa.me/19295419405?text=" + encodeURIComponent(t("Bonjour Dokkal, j’ai besoin d’aide concernant ma commande ", "Hello Dokkal, I need help with my order ") + o.number + ".");
   const who = nickname(o.person);
   const message = done && typeof o.remise==="string" && Number.isFinite(Date.parse(o.remise)) && who
     ? e(who) + t(" a bien reçu ses courses à ", " received their groceries in ") + city + "."
@@ -1163,7 +1163,7 @@ function order() {
   // En cours : la progression d'abord (code de remise au-dessus pendant la livraison), les vocaux repliés plus bas.
   const aPayerHaut = o.status === "awaiting_payment";
   const apercu = orderOverview(o,true) + (aPayerHaut ? b("pay", o.currency === "GNF" ? t("Payer avec Orange Money", "Pay with Orange Money") : t("Paiement de test", "Test payment"), "wide payerHaut") : "");
-  const alertes = o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans DEBZ à l’ouverture de l’application.","Show in-app updates when you open DEBZ.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : "";
+  const alertes = o.status==="confirmed" && !s.alertChoice && !s.notify ? `<div class="entryHint"><strong>${t("Suivre ma commande","Track my order")}</strong><p>${t("Afficher les alertes dans Dokkal à l’ouverture de l’application.","Show in-app updates when you open Dokkal.")}</p>${b("alertChoice:yes",t("Activer les alertes","Enable alerts"))}${link("alertChoice:later",t("Plus tard","Later"))}</div>` : "";
   const contenu = o.items ? `<div class="orderContents">${summary(o.items)}</div>` : "";
   return (
     heading(title,"orders") +
@@ -1225,7 +1225,7 @@ function account() {
     <div class="identityCard">
       <div class="identityName">
         <span class="monogram">${connected && s.profile ? initials(name) : icon("account")}</span>
-        <div><h2>${connected ? e(name) : t("Bienvenue chez DEBZ","Welcome to DEBZ")}</h2>
+        <div><h2>${connected ? e(name) : t("Bienvenue chez Dokkal","Welcome to Dokkal")}</h2>
         ${connected ? (contact ? `<small>${e(contact)}</small>` : "")
           : `<small>${t("Retrouvez vos destinataires, vos favoris et vos commandes.","Find your recipients, favorites and orders.")}</small>`}
         </div>
@@ -1374,8 +1374,8 @@ const views = {
       [t("Mon destinataire doit-il payer ?", "Does my recipient pay?"), t("Non, tout est payé à la commande. Il donne seulement le code de remise au livreur. Seule exception : si vous avez choisi de payer à la livraison par Orange Money.", "No, everything is paid when you order. They only give the handover code to the driver. Only exception: if you chose to pay on delivery with Orange Money.")],
       [t("Comment vérifier la remise ?", "How is delivery verified?"), t("Votre destinataire reçoit un code par message vocal. Il le donne au livreur seulement quand il a tout reçu. Vous recevez ensuite la photo de la livraison.", "Your recipient gets a code by voice message and gives it to the driver only once everything is received. You then get the delivery photo.")],
       [t("Il manque un article ou un produit est abîmé ?", "An item is missing or damaged?"), t("Ouvrez la commande et touchez « Signaler ». Nous répondons sous 24 h : remboursement ou nouvelle livraison.", "Open the order and tap “Report”. We reply within 24 hours: refund or new delivery.")],
-      [t("Quelqu’un m’appelle ou m’écrit au nom de DEBZ ?", "Someone calls or writes to me on behalf of DEBZ?"), t("DEBZ ne vous demandera jamais le code de remise, votre code de connexion ni un paiement par message. Notre seul numéro WhatsApp est le +1 929 541 9405. En cas de doute, ne répondez pas et écrivez-nous depuis l’application.", "DEBZ will never ask you for the handover code, your sign-in code or a payment by message. Our only WhatsApp number is +1 929 541 9405. If in doubt, do not reply and message us from the app.")],
-      [t("Mes données sont-elles protégées ?", "Is my data protected?"), t("Vos reçus et les photos de livraison sont privés : seuls vous et l’équipe DEBZ les voient. Vous pouvez télécharger ou supprimer vos données dans Compte, Confidentialité et conditions.", "Receipts and delivery photos are private: only you and the DEBZ team can see them. You can download or delete your data in Account, Privacy and terms.")],
+      [t("Quelqu’un m’appelle ou m’écrit au nom de Dokkal ?", "Someone calls or writes to me on behalf of Dokkal?"), t("Dokkal ne vous demandera jamais le code de remise, votre code de connexion ni un paiement par message. Notre seul numéro WhatsApp est le +1 929 541 9405. En cas de doute, ne répondez pas et écrivez-nous depuis l’application.", "Dokkal will never ask you for the handover code, your sign-in code or a payment by message. Our only WhatsApp number is +1 929 541 9405. If in doubt, do not reply and message us from the app.")],
+      [t("Mes données sont-elles protégées ?", "Is my data protected?"), t("Vos reçus et les photos de livraison sont privés : seuls vous et l’équipe Dokkal les voient. Vous pouvez télécharger ou supprimer vos données dans Compte, Confidentialité et conditions.", "Receipts and delivery photos are private: only you and the Dokkal team can see them. You can download or delete your data in Account, Privacy and terms.")],
     ].map(([q, r]) => `<details class="faq"><summary>${q}</summary><p>${r}</p></details>`).join(""),
   pay: () => s.orders[index].currency === "GNF" ? orangeMoney(s.orders[index]) : paiementCarte(s.orders[index]),
 };
@@ -1401,7 +1401,7 @@ function paiementCarte(o) {
       <li><span>${icon("camera")}</span>${t("Vous recevez la photo, le code et le merci.", "You get the photo, the code and the thank-you.")}</li>
     </ol></section>`;
 }
-// Paiement Orange Money (démo) : DEBZ ne voit jamais le code secret, il se tape sur le téléphone du client.
+// Paiement Orange Money (démo) : Dokkal ne voit jamais le code secret, il se tape sur le téléphone du client.
 const omLogo = `<span class="omLogo" aria-hidden="true">OM</span>`;
 let omNumero = "";
 function orangeMoney(o) {
@@ -1410,7 +1410,7 @@ function orangeMoney(o) {
       `<article class="omCarte">${omLogo}
         <p>${t(`Une demande de paiement de <strong>${amount(o)}</strong> a été envoyée au <strong>+224 ${e(omNumero.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"))}</strong>.`, `A payment request for <strong>${amount(o)}</strong> was sent to <strong>+224 ${e(omNumero.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"))}</strong>.`)}</p>
         <ol class="omEtapes"><li>${t("Regardez votre téléphone", "Check your phone")}</li><li>${t("Tapez votre code secret Orange Money", "Enter your Orange Money PIN")}</li><li>${t("La commande passe à « Payée » toute seule", "The order switches to “Paid” by itself")}</li></ol>
-        <small>${t("DEBZ ne voit jamais votre code secret.", "DEBZ never sees your PIN.")}</small>
+        <small>${t("Dokkal ne voit jamais votre code secret.", "Dokkal never sees your PIN.")}</small>
         ${b("omValide", t("Démo · Simuler la validation", "Demo · Simulate confirmation"), "wide")}
         ${link("omRenvoyer", t("Je n’ai rien reçu · Renvoyer la demande", "Nothing received · Send again"))}
         ${b("omAnnule", t("Changer de numéro", "Change number"), "link")}
@@ -1422,7 +1422,7 @@ function orangeMoney(o) {
       ${form("omPay", `<label>${t("Numéro Orange Money", "Orange Money number")}<span class="guineaPhone"><span>+224</span><input required name="om" type="tel" inputmode="numeric" placeholder="620 00 00 00" pattern="6[0-9]{8}" autocomplete="tel-national"></span></label>`, t("Payer maintenant", "Pay now"))}
       <div class="omOu"><span>${t("ou", "or")}</span></div>
       ${b("omLater", t("Payer à la livraison par Orange Money", "Pay on delivery with Orange Money"), "wide soft")}
-      <small>${t("À la livraison, votre proche paie par Orange Money au numéro marchand DEBZ. Le livreur ne transporte jamais d’argent liquide. Démo : aucun paiement réel.", "On delivery, your relative pays by Orange Money to the DEBZ merchant number. The driver never carries cash. Demo: no real payment.")}</small>
+      <small>${t("À la livraison, votre proche paie par Orange Money au numéro marchand Dokkal. Le livreur ne transporte jamais d’argent liquide. Démo : aucun paiement réel.", "On delivery, your relative pays by Orange Money to the Dokkal merchant number. The driver never carries cash. Demo: no real payment.")}</small>
     </article>`;
 }
 const nomPays = (code) => { const p = paysDe(code); return t(p[1], p[3]); };
@@ -1584,7 +1584,7 @@ function render(y = 0) {
   main.className = "";
   if (page === "cart") toast.classList.remove("visible");
   main.dataset.page = page;
-  const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil DEBZ", "DEBZ home")}"><img src="debz-entete.svg" alt="DEBZ"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
+  const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil Dokkal", "Dokkal home")}"><img src="debz-entete.svg" alt="Dokkal"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
   <button type="button" popovertarget="preferences" class="currency pastille" aria-label="${t("Pays, langue et devise","Country, language and currency")} · ${e(nomPays(s.pays))} · ${t("Français","English")} · ${s.iso}" data-action="settings">
     ${drapeau(s.pays)}${s.iso} ${icon("chevron")}
   </button></header>` : "";
@@ -1883,7 +1883,7 @@ async function action(id, d = {}) {
       return;
     // Exigé par Apple et Google : supprimer son compte depuis l'application, avec double confirmation.
     case "supprimerCompte":
-      if (!confirm(t("Supprimer votre compte DEBZ ? Vos destinataires, favoris et informations seront effacés. Les factures de vos commandes sont gardées, comme la loi l’exige.", "Delete your DEBZ account? Your recipients, favorites and details will be erased. Order invoices are kept, as the law requires."))) return;
+      if (!confirm(t("Supprimer votre compte Dokkal ? Vos destinataires, favoris et informations seront effacés. Les factures de vos commandes sont gardées, comme la loi l’exige.", "Delete your Dokkal account? Your recipients, favorites and details will be erased. Order invoices are kept, as the law requires."))) return;
       if (!confirm(t("Dernière vérification : la suppression est définitive. Continuer ?", "Last check: deletion is permanent. Continue?"))) return;
       if (api) return notice(t("La suppression en ligne arrive bientôt. En attendant, écrivez-nous sur WhatsApp : nous la faisons pour vous.", "Online deletion is coming soon. Meanwhile, message us on WhatsApp and we will do it for you."), "info");
       clear();

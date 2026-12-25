@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="DEBZ"><g fill="#58226E"><path d="M9 14H51C105 14 105 86 51 86H9L27 68H50C78 68 78 32 50 32H27Z"/>
-  <path fill="#C8A3FF" d="M9 23L57 50H9Z"/>
-  <path fill="#006B57" d="M9 77V50H57Q57 54 52 56Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Dokkal"><rect width="100" height="100" rx="22.5" fill="#58226E"/><svg x="10" y="9" width="80" height="80" viewBox="0 0 100 100">
+  <path d="M14 70C14 49 30 38 50 38C70 38 86 49 86 70Z" fill="#FFFFFF"/>
+  <path d="M8.5 63.2Q50 83 91.5 63.2Q94.6 62 94 65C93 84 76 96 50 96C24 96 7 84 6 65Q5.4 62 8.5 63.2Z" fill="#FFFFFF" stroke="#58226E" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"/>
+  <g transform="translate(50 27) scale(1.05)" stroke="#58226E" stroke-width="3" paint-order="stroke" stroke-linejoin="round" fill="#FFC94D">
+  <path d="M-3.5 5L-13 19L-6 19.5L0 10Z M3.5 5L13 19L6 19.5L0 10Z"/>
+  <path fill-rule="evenodd" d="M0 3C-9 -11 -30 -15 -31 -3C-32 9 -13 9 0 3Z M-18 -6C-23 -7 -25 -3 -23.5 -0.5C-21.5 2.5 -13 2 -9.5 1C-11.5 -2.5 -14.5 -5.5 -18 -6Z"/>
+  <path fill-rule="evenodd" d="M0 3C9 -11 30 -15 31 -3C32 9 13 9 0 3Z M18 -6C23 -7 25 -3 23.5 -0.5C21.5 2.5 13 2 9.5 1C11.5 -2.5 14.5 -5.5 18 -6Z"/>
+  <rect x="-7.5" y="-4.5" width="15" height="13" rx="5"/></g></svg></svg>

@@ -2,7 +2,7 @@
 // Dans le navigateur, rien ne change : l'application parle au serveur qui la sert.
 export const natif = !!globalThis.Capacitor?.isNativePlatform?.();
 
-// Adresse du serveur DEBZ (https://…, sans « / » final) pour l'application installée.
+// Adresse du serveur Dokkal (https://…, sans « / » final) pour l'application installée.
 // Vide tant que le serveur n'est pas en ligne : l'application installée reste alors en démo.
 export const SERVEUR = "";
 // Quand SERVEUR est rempli, ajouter la même adresse à « connect-src » dans index.html (règle de sécurité du contenu).

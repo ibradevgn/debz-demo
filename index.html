@@ -3,7 +3,7 @@
   <meta charset="utf-8" />
   <!-- Pas de réutilisation par les intelligences artificielles (consigne lue par les robots qui la respectent). -->
   <meta name="robots" content="noai, noimageai" />
-  <!-- Sécurité : le navigateur ne charge que les fichiers de DEBZ (aucun script d'un autre site).
+  <!-- Sécurité : le navigateur ne charge que les fichiers de Dokkal (aucun script d'un autre site).
        Application installée : ajouter l'adresse du serveur (natif.js, SERVEUR) à connect-src. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta
@@ -13,8 +13,8 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="DEBZ" />
-  <title>DEBZ · Mamou</title>
+  <meta name="apple-mobile-web-app-title" content="Dokkal" />
+  <title>Dokkal · Mamou</title>
   <link rel="manifest" href="app.webmanifest" /><link
     rel="apple-touch-icon"
     href="192.png"
@@ -33,13 +33,10 @@
   <link rel="modulepreload" href="natif.js" />
   <style>.entrySplash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;z-index:100;background:#33223B}
     .entrySplash p{margin:0;font:15px/1.4 system-ui,sans-serif;color:#E9DBF3;text-align:center;opacity:0;animation:lent 0s 8s forwards}
+    .entrySplash .devise{margin-top:-6px;font:15px/1.4 system-ui,sans-serif;color:#E9DDF2}
     @keyframes lent{to{opacity:1}}</style>
   <body>
-    <div class="entrySplash" id="splash"><svg xmlns="http://www.w3.org/2000/svg" width="160" height="58" viewBox="0 0 278 100" role="img" aria-label="DEBZ"><g fill="#FFFFFF"><path d="M9 14H51C105 14 105 86 51 86H9L27 68H50C78 68 78 32 50 32H27Z"/>
-  <path fill="#C8A3FF" d="M9 23L57 50H9Z"/>
-  <path fill="#98F5D4" d="M9 77V50H57Q57 54 52 56Z"/><path d="M99 14H151L146 31H119V42H146V58H119V69H151V86H99Z"/>
-  <path fill-rule="evenodd" d="M158 14H191C216 14 220 39 206 48C224 54 221 86 193 86H158ZM178 30V42H189C198 42 198 30 189 30ZM178 57V70H191C201 70 201 57 191 57Z"/>
-  <path d="M221 14H274V28L244 69H274V86H220V72L250 31H221Z"/></g></svg><p aria-hidden="true">Réseau lent, DEBZ arrive…<br><small>Slow network, almost there…</small></p></div>
+    <div class="entrySplash" id="splash"><svg xmlns="http://www.w3.org/2000/svg" width="187" height="216" viewBox="-8 0 156 180" role="img" aria-label="Dokkal"><svg x="5" y="0" width="130" height="130" viewBox="0 0 100 100"> <path d="M14 70C14 49 30 38 50 38C70 38 86 49 86 70Z" fill="#FFFFFF"/> <path d="M8.5 63.2Q50 83 91.5 63.2Q94.6 62 94 65C93 84 76 96 50 96C24 96 7 84 6 65Q5.4 62 8.5 63.2Z" fill="#FFFFFF" stroke="#33223B" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"/> <g transform="translate(50 27) scale(1.05)" stroke="#33223B" stroke-width="3" paint-order="stroke" stroke-linejoin="round" fill="#FFC94D"> <path d="M-3.5 5L-13 19L-6 19.5L0 10Z M3.5 5L13 19L6 19.5L0 10Z"/> <path fill-rule="evenodd" d="M0 3C-9 -11 -30 -15 -31 -3C-32 9 -13 9 0 3Z M-18 -6C-23 -7 -25 -3 -23.5 -0.5C-21.5 2.5 -13 2 -9.5 1C-11.5 -2.5 -14.5 -5.5 -18 -6Z"/> <path fill-rule="evenodd" d="M0 3C9 -11 30 -15 31 -3C32 9 13 9 0 3Z M18 -6C23 -7 25 -3 23.5 -0.5C21.5 2.5 13 2 9.5 1C11.5 -2.5 14.5 -5.5 18 -6Z"/> <rect x="-7.5" y="-4.5" width="15" height="13" rx="5"/></g></svg><g transform="translate(-4 128) scale(.5)"><g stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" fill="none"> <circle cx="25" cy="75" r="18.5" fill="none"/><line x1="43.5" y1="28.5" x2="43.5" y2="93.5"/> <circle cx="85" cy="75" r="18.5" fill="none"/> <line x1="126.5" y1="28.5" x2="126.5" y2="93.5"/><line x1="127.5" y1="80" x2="151.5" y2="56.5"/><line x1="137" y1="70.5" x2="153.5" y2="93.5"/><line x1="176.5" y1="28.5" x2="176.5" y2="93.5"/><line x1="177.5" y1="80" x2="201.5" y2="56.5"/><line x1="187" y1="70.5" x2="203.5" y2="93.5"/> <circle cx="245" cy="75" r="18.5" fill="none"/><line x1="263.5" y1="56.5" x2="263.5" y2="93.5"/> <line x1="289.5" y1="28.5" x2="289.5" y2="93.5"/></g><g transform="translate(85 38) scale(0.55)" stroke="none" stroke-width="3" paint-order="stroke" stroke-linejoin="round" fill="#FFC94D"> <path d="M-3.5 5L-13 19L-6 19.5L0 10Z M3.5 5L13 19L6 19.5L0 10Z"/> <path fill-rule="evenodd" d="M0 3C-9 -11 -30 -15 -31 -3C-32 9 -13 9 0 3Z M-18 -6C-23 -7 -25 -3 -23.5 -0.5C-21.5 2.5 -13 2 -9.5 1C-11.5 -2.5 -14.5 -5.5 -18 -6Z"/> <path fill-rule="evenodd" d="M0 3C9 -11 30 -15 31 -3C32 9 13 9 0 3Z M18 -6C23 -7 25 -3 23.5 -0.5C21.5 2.5 13 2 9.5 1C11.5 -2.5 14.5 -5.5 18 -6Z"/> <rect x="-7.5" y="-4.5" width="15" height="13" rx="5"/></g></g></svg><span class="devise">Le cadeau qui nourrit la famille</span><p aria-hidden="true">Réseau lent, Dokkal arrive…<br><small>Slow network, almost there…</small></p></div>
     <main></main>
     <div role="alert"></div>
     <script type="module" src="app.js"></script>

@@ -35,7 +35,7 @@ const schedule = (m) =>
       ? "Prévu le " + date(m.proche.jour)
       : "Date à convenir";
 export const support =
-  '<a class="support" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">Écrire à DEBZ sur WhatsApp ↗</a>';
+  '<a class="support" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">Écrire à Dokkal sur WhatsApp ↗</a>';
 const badge = (m) =>
   `<b class="status" data-state="${esc(phase(m))}">${esc(states[phase(m)] || phase(m))}</b>`;
 const load = (m) =>
@@ -171,7 +171,7 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
     [a.proche?.quartier,a.proche?.secteur].join(" ").localeCompare([b.proche?.quartier,b.proche?.secteur].join(" "),"fr"));
   const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}${key==="fresh" && n ? " ›" : ""}</button>`;
   const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
-  return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="DEBZ"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
+  return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="Dokkal"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
     ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}${history || disponible ? "" : `<button class="pauseNote" data-action="availability"><i aria-hidden="true"></i>En pause<span>Reprendre ›</span></button>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
       ${history ? (() => {
@@ -191,7 +191,7 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
 }
 export function historyDetail(m, api) {
   const cancelled = m.etat==="cancelled";
-  const msg = encodeURIComponent("Bonjour DEBZ, j’ai une question concernant la mission "+m.numero+".");
+  const msg = encodeURIComponent("Bonjour Dokkal, j’ai une question concernant la mission "+m.numero+".");
   const g = cancelled ? null : gain(m, api);
   const preuve = (src, titre) => src ? `<figure class="preuve"><img src="${esc(src)}" alt="${titre}"><figcaption>${titre}</figcaption></figure>` : "";
   const preuves = preuve(m.photo_url || m.photo, "Photo de remise") + preuve(m.recu_url || m.recu, "Photo du reçu");
@@ -228,7 +228,7 @@ function shopping(m,d,api) {
   return `${d.restored ? "<p class=rideHint>Brouillon repris. Vérifiez les articles et le montant, puis ajoutez le reçu.</p>" : ""}<div class="cost">Budget prévu<strong>${gnf(m.achatPrevu)}</strong></div>
     <label>Montant payé en GNF<input name="montant" inputmode="numeric" required placeholder="Montant inscrit sur le reçu" value="${esc(d.montant)}"></label>
     <p id="variance" role="status"></p>
-    <div id="approval" hidden>Tout écart exige l’accord de DEBZ avant validation.
+    <div id="approval" hidden>Tout écart exige l’accord de Dokkal avant validation.
     <a class="support" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405">Demander une autorisation ↗</a></div>
     <label class="receipt">${icon("camera")}<span id="receiptLabel">${d.recu?"Reprendre la photo":"Ajouter la photo du reçu"}</span><input type="file" name="recu" accept="image/*" ${api&&!d.recu?"required":""}></label>
     <img class="receiptPreview" alt="Aperçu du reçu" ${d.recu?'src="'+esc(d.recu)+'"':"hidden"}>
@@ -252,7 +252,7 @@ export function mission(m,i,d,api,remaining=0) {
   const shop=state==="purchasing", route=state==="in_delivery", paused=state==="incident", fresh=state==="confirmed";
   const header=`<div class="row missionHead">${button("route",closed(m)?"‹ Retour":"‹ Ma tournée","link")}<small>${esc(m.numero)}</small></div>`;
   if (closed(m)) return header+`<article class="outcome">${icon(state==="cancelled"?"history":"check")}${badge(m)}
-    ${state==="cancelled"?"<h1>Mission annulée</h1><p>Ne livrez pas cette commande. Conservez les articles déjà achetés et contactez DEBZ.</p>"+support:
+    ${state==="cancelled"?"<h1>Mission annulée</h1><p>Ne livrez pas cette commande. Conservez les articles déjà achetés et contactez Dokkal.</p>"+support:
     "<h1>Livraison réussie</h1><p>La remise a été confirmée.<br>Merci pour votre travail.</p>"}
     <p>${schedule(m)}</p>${m.montantPaye!=null?"<p>Achats · "+gnf(m.montantPaye)+"</p>":""}${state!=="cancelled"&&gain(m,api)!=null?`<p class="gainGagne">+ ${gnf(gain(m,api))} gagnés</p>`:""}</article>
     <p class="remaining">${remaining ? remaining+" mission"+(remaining>1?"s":"")+" restante"+(remaining>1?"s":"") : "Aucune mission restante"}</p>
@@ -265,7 +265,7 @@ export function mission(m,i,d,api,remaining=0) {
     <h1>${route?"Confirmer la remise":esc(actions[state]||state)}</h1>
     ${paused?"":`<div class="track">${stages.map((_,j)=>`<i class="${j<=n?"done":""}"></i>`).join("")}</div>`}</section>
     <article class="mission" data-status="${esc(state)}">
-    ${paused?`<section class="caution"><h3>${esc(d.reason||"Incident signalé")}</h3><p>${d.time?"Signalé à "+esc(d.time)+" · ":""}Mission suspendue. Contactez DEBZ avant toute substitution.</p>${support}</section>`:""}
+    ${paused?`<section class="caution"><h3>${esc(d.reason||"Incident signalé")}</h3><p>${d.time?"Signalé à "+esc(d.time)+" · ":""}Mission suspendue. Contactez Dokkal avant toute substitution.</p>${support}</section>`:""}
     ${fresh?"<p>"+schedule(m)+"</p>"+creneau(m)+(gain(m,api)!=null?`<p class="gainMission">${icon("check")}<span>Vous gagnez <strong>${gnf(gain(m,api))}</strong> pour cette mission</span></p>`:""):""}
     ${fresh||state==="preparing"?who:""}
     <form data-action="advance:${i}">
@@ -274,7 +274,7 @@ export function mission(m,i,d,api,remaining=0) {
     ${step&&!paused&&!fresh?`<details class="incidentForm"><summary>${route?"Problème avec le code ou la remise ?":"Signaler un incident"}</summary>
     <form data-action="incident:${i}"><label>Motif<select required name="motif"><option value="">Choisir un motif</option>${[...reasons,...(route?["Code de remise indisponible"]:[])].map(v=>"<option>"+v+"</option>").join("")}</select></label>
     <label>Précisions facultatives<input name="raison" maxlength="260"></label>${submit("Mettre en pause")}</form></details>`:""}
-    ${fresh?`<a class="refuserMission" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour DEBZ, je ne peux pas faire la mission "+m.numero+". Pouvez-vous la confier à un autre livreur ?")}">Je ne peux pas faire cette mission</a>`:""}
+    ${fresh?`<a class="refuserMission" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour Dokkal, je ne peux pas faire la mission "+m.numero+". Pouvez-vous la confier à un autre livreur ?")}">Je ne peux pas faire cette mission</a>`:""}
     ${shop?`<details><summary>Destinataire et consignes</summary>${who}</details>`:""}
     ${route||paused?who:""}
     ${route||paused||state==="preparing"?goods:""}</article>`;

@@ -8,8 +8,8 @@ const chat =
 export function whatsapp(t, number, compact = false) {
   const text = number
     ? t(
-        "Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ",
-        "Hello DEBZ, I need help with my order ",
+        "Bonjour Dokkal, j’ai besoin d’aide concernant ma commande ",
+        "Hello Dokkal, I need help with my order ",
       ) +
       number +
       "."
@@ -181,7 +181,7 @@ export function createSupport({ t, getZones, navigate }) {
     bubble.hidden = !["shop", "products", "orders"].includes(page);
     bubble.setAttribute(
       "aria-label",
-      t("Contacter DEBZ sur WhatsApp", "Contact DEBZ on WhatsApp"),
+      t("Contacter Dokkal sur WhatsApp", "Contact Dokkal on WhatsApp"),
     );
     bubble.setAttribute("aria-haspopup", "dialog");
     main.classList.toggle("chatDock", !bubble.hidden && !detached);
@@ -238,8 +238,8 @@ export function createSupport({ t, getZones, navigate }) {
   function contact() {
     const base = "https://wa.me/19295419405";
     const text = number
-      ? t("Bonjour DEBZ, j’ai besoin d’aide concernant ma commande ", "Hello DEBZ, I need help with my order ") + number + "."
-      : t("Bonjour DEBZ, j’ai une question.", "Hello DEBZ, I have a question.");
+      ? t("Bonjour Dokkal, j’ai besoin d’aide concernant ma commande ", "Hello Dokkal, I need help with my order ") + number + "."
+      : t("Bonjour Dokkal, j’ai une question.", "Hello Dokkal, I have a question.");
     // Heures d'ouverture provisoires, heure de Mamou (GMT, sans changement d'heure).
     const heure = new Date().getUTCHours(), ouvert = heure >= 8 && heure < 22;
     const fleche = '<span class="waFleche" aria-hidden="true">›</span>';
@@ -252,7 +252,7 @@ export function createSupport({ t, getZones, navigate }) {
       [t("Comment payer ?", "How do I pay?"), t("Par carte en dollars ou en euros depuis l’étranger, ou par Orange Money en francs guinéens depuis la Guinée.", "By card in dollars or euros from abroad, or with Orange Money in Guinean francs from Guinea.")],
     ];
     dialog.classList.add("contact");
-    dialog.innerHTML = `<span class="poignee" aria-hidden="true"></span><header><img alt="" src="icon.svg"><div><h2 id="supportTitle" tabindex="-1" autofocus>${t("Parler à DEBZ", "Talk to DEBZ")}</h2><small class="statut ${ouvert ? "ouvert" : ""}">${ouvert ? t("En ligne maintenant", "Online now") : t("Hors ligne · répond dès 8 h, heure de Mamou", "Offline · replies from 8 am, Mamou time")}</small></div><button class="fermer" aria-label="${t("Fermer", "Close")}" data-close>${icon("close")}</button></header>
+    dialog.innerHTML = `<span class="poignee" aria-hidden="true"></span><header><img alt="" src="icon.svg"><div><h2 id="supportTitle" tabindex="-1" autofocus>${t("Parler à Dokkal", "Talk to Dokkal")}</h2><small class="statut ${ouvert ? "ouvert" : ""}">${ouvert ? t("En ligne maintenant", "Online now") : t("Hors ligne · répond dès 8 h, heure de Mamou", "Offline · replies from 8 am, Mamou time")}</small></div><button class="fermer" aria-label="${t("Fermer", "Close")}" data-close>${icon("close")}</button></header>
  <div class="waChoix">
   <p class="waEquipe">${t("Une vraie personne vous répond, depuis Mamou.", "A real person answers you, from Mamou.")}</p>
   <a class="waAction" href="${esc(base)}" target="_blank" rel="noopener noreferrer">${icon("phone")}<span><b>${t("Appeler", "Call")}</b><small>${t("Gratuit, depuis n’importe quel pays. WhatsApp s’ouvre : touchez ensuite l’icône téléphone en haut.", "Free, from any country. WhatsApp opens: then tap the phone icon at the top.")}</small></span>${fleche}</a>
@@ -281,7 +281,7 @@ export function createSupport({ t, getZones, navigate }) {
     const zones = getZones(),
       list = topics(t, zones);
     const prompt = t("Posez une question", "Ask a question");
-    dialog.innerHTML = `<header><img alt="" src="icon.svg"><div><h2 id="supportTitle">Assistant DEBZ</h2><small>${t("Réponses automatiques", "Automated answers")}</small></div><button aria-label="${t("Fermer", "Close")}" data-close>×</button></header>
+    dialog.innerHTML = `<header><img alt="" src="icon.svg"><div><h2 id="supportTitle">Assistant Dokkal</h2><small>${t("Réponses automatiques", "Automated answers")}</small></div><button aria-label="${t("Fermer", "Close")}" data-close>×</button></header>
  <div class="chatBody">${replyBubble(t("Bonjour ! Comment pouvons-nous vous aider ?", "Hello! How can we help?"))}
  <div class="chatTopics">${list.map(([, title], i) => `<button data-topic="${i}">${title}</button>`).join("")}</div>
  <button class="link" data-go="help">${t("Centre d’aide", "Help centre")} ›</button><div aria-live="polite" class="chatAnswer"></div></div>
@@ -292,8 +292,8 @@ export function createSupport({ t, getZones, navigate }) {
         null,
         "",
         t(
-          "Je ne reconnais pas cette question. Essayez un thème ou contactez DEBZ sur WhatsApp.",
-          "I could not match that question. Choose a topic or contact DEBZ on WhatsApp.",
+          "Je ne reconnais pas cette question. Essayez un thème ou contactez Dokkal sur WhatsApp.",
+          "I could not match that question. Choose a topic or contact Dokkal on WhatsApp.",
         ),
       ];
       const action = {

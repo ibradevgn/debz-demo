@@ -72,7 +72,7 @@ if (driver && params.has("invitation")) splash.remove();
 try { await Promise.all(styles); await import(driver ? "./tour.js" : "./client.js"); }
 finally {
   splash.remove();
-  // Polices DEBZ (fonts.css, le fichier le plus lourd) : demandées seulement une fois l'application ouverte ;
+  // Polices Dokkal (fonts.css, le fichier le plus lourd) : demandées seulement une fois l'application ouverte ;
   // en attendant, le texte utilise la police du téléphone (réseau 2G, 24/12/2026).
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "fonts.css" }));
 }

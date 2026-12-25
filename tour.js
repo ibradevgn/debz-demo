@@ -171,7 +171,7 @@ async function request(path, data, retry = true) {
       {
         400: "Vérifiez les champs et le format des données.",
         401: "Code incorrect ou session expirée.",
-        403: path==="tournee" ? "Accès livreur refusé. Vérifiez votre numéro avec DEBZ sur WhatsApp." : "Accès refusé pour ce compte.",
+        403: path==="tournee" ? "Accès livreur refusé. Vérifiez votre numéro avec Dokkal sur WhatsApp." : "Accès refusé pour ce compte.",
         409: "Données modifiées ou action refusée. Actualisez avant de réessayer.",
         413: "Reçu trop volumineux.",
       }[r.status] || "Service indisponible. Réessayez plus tard.",
@@ -310,9 +310,9 @@ function network() {
   const el = main.querySelector("#network");
   if (el)
     el.textContent = !navigator.onLine
-      ? page === "help" ? "Pas d’internet pour le moment. Les conseils restent lisibles. Pour écrire à DEBZ ou envoyer une étape, attendez le retour du réseau."
+      ? page === "help" ? "Pas d’internet pour le moment. Les conseils restent lisibles. Pour écrire à Dokkal ou envoyer une étape, attendez le retour du réseau."
         : accessPages.includes(page) ? "Pas d’internet pour le moment. Vous pourrez vous connecter dès le retour du réseau."
-        : "Pas d’internet pour le moment. Rien n’est envoyé à DEBZ avant le retour du réseau."
+        : "Pas d’internet pour le moment. Rien n’est envoyé à Dokkal avant le retour du réseau."
       : stale
         ? (accessPages.includes(page) ? "" : "Tournée non actualisée. Revenez à la tournée et actualisez.")
         : "";
@@ -364,7 +364,7 @@ function variance() {
   const approval = main.querySelector("#approval");
   approval.hidden = !value || !diff;
   if (!approval.hidden) {
-    const msg = "Bonjour DEBZ, puis-je valider " + gnf(value) + " pour " + current().numero + " ? Budget prévu : " + gnf(current().achatPrevu);
+    const msg = "Bonjour Dokkal, puis-je valider " + gnf(value) + " pour " + current().numero + " ? Budget prévu : " + gnf(current().achatPrevu);
     approval.querySelector("a").href = "https://wa.me/19295419405?text=" + encodeURIComponent(msg);
   }
   node.dataset.ton = diff > 0 ? "depasse" : diff < 0 ? "economie" : "ok";
@@ -551,7 +551,7 @@ async function perform(action, data) {
     await navigate("route");
   } else if (cmd === "switch" || cmd === "logout") {
     if (cmd === "switch" && api) return;
-    if (cmd === "logout" && !confirm("Vous déconnecter de ce téléphone ? Votre tournée reste enregistrée chez DEBZ.")) return;
+    if (cmd === "logout" && !confirm("Vous déconnecter de ce téléphone ? Votre tournée reste enregistrée chez Dokkal.")) return;
     if (token) await request("sortir", {});
     if (cmd === "switch") return location.replace(api ? "/?api" : "/");
     reset();

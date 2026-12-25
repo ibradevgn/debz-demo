@@ -1,9 +1,9 @@
-// Permet d'installer DEBZ comme application et accélère les images sur réseau mobile.
+// Permet d'installer Dokkal comme application et accélère les images sur réseau mobile.
 // Images, icônes et polices : gardées sur le téléphone après la première visite.
 // Pages, scripts et styles (réseau 2G, 24/12/2026) : servis tout de suite depuis le téléphone, puis mis à jour
 // en arrière-plan ; la nouvelle version s'affiche à l'ouverture suivante. Ils sont gardés dès l'installation.
 // L'API (/v1/) n'est jamais gardée.
-const CACHE = "debz-v134";
+const CACHE = "debz-v135";
 // Fichiers de l'application, gardés dès l'installation (liste vérifiée par model.test.js).
 const COQUILLE = [
   "./", "index.html", "app.webmanifest", "fonts.css", "palette.css", "style.css", "delivery.css", "horizon.css", "boutique.css", "entry.css",

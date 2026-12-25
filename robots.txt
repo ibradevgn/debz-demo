@@ -1,4 +1,4 @@
-# DEBZ : les robots d'intelligence artificielle ne sont pas autorisés à lire ce site.
+# Dokkal : les robots d'intelligence artificielle ne sont pas autorisés à lire ce site.
 # Ce fichier est respecté par les robots honnêtes ; les autres sont bloqués au pare-feu de l'hébergeur.
 User-agent: GPTBot
 User-agent: ChatGPT-User

@@ -1,4 +1,4 @@
-// Conditions de vente et politique de confidentialité de DEBZ, en français et en anglais.
+// Conditions de vente et politique de confidentialité de Dokkal, en français et en anglais.
 // Une seule source : l'application (Compte) et la page publique legal.html, demandée par Google Play et l'App Store.
 // À faire relire par un juriste avant l'ouverture. Les points marqués « à confirmer » dans DECISIONS.md restent provisoires.
 
@@ -9,20 +9,20 @@ const lienWhatsApp = `<a href="https://wa.me/19295419405" target="_blank" rel="n
 
 const conditions = [
   {
-    fr: ["Qui nous sommes", `DEBZ achète des produits alimentaires à Mamou, en Guinée, et les livre à la personne que vous choisissez. Contact : ${lienWhatsApp}, de 8 h à 22 h, heure de Guinée. Le nom de la société et son adresse seront indiqués ici dès son immatriculation.`],
-    en: ["Who we are", `DEBZ buys groceries in Mamou, Guinea, and delivers them to the person you choose. Contact: ${lienWhatsApp}, 8 am to 10 pm Guinea time. The company name and address will appear here once it is registered.`],
+    fr: ["Qui nous sommes", `Dokkal achète des produits alimentaires à Mamou, en Guinée, et les livre à la personne que vous choisissez. Contact : ${lienWhatsApp}, de 8 h à 22 h, heure de Guinée. Le nom de la société et son adresse seront indiqués ici dès son immatriculation.`],
+    en: ["Who we are", `Dokkal buys groceries in Mamou, Guinea, and delivers them to the person you choose. Contact: ${lienWhatsApp}, 8 am to 10 pm Guinea time. The company name and address will appear here once it is registered.`],
   },
   {
-    fr: ["Ce que vous achetez", "Des produits et leur livraison à la porte. DEBZ n’envoie pas d’argent et ne remet jamais d’espèces à votre proche."],
-    en: ["What you buy", "Products and their delivery to the door. DEBZ does not send money and never hands cash to your recipient."],
+    fr: ["Ce que vous achetez", "Des produits et leur livraison à la porte. Dokkal n’envoie pas d’argent et ne remet jamais d’espèces à votre proche."],
+    en: ["What you buy", "Products and their delivery to the door. Dokkal does not send money and never hands cash to your recipient."],
   },
   {
     fr: ["Votre compte", "Il faut avoir 18 ans. Donnez des informations exactes et gardez votre code de connexion pour vous. Vous pouvez supprimer votre compte à tout moment dans Compte."],
     en: ["Your account", "You must be 18 or older. Give accurate details and keep your sign-in code to yourself. You can delete your account at any time in Account."],
   },
   {
-    fr: ["Prix et paiement", "Le prix affiché est le prix final, livraison comprise, dans la devise de votre pays. Il est fixé quand vous validez. Depuis l’étranger, vous payez par carte : le numéro est saisi chez notre prestataire de paiement, DEBZ ne le voit jamais. En Guinée, vous payez par Orange Money, tout de suite ou à la livraison. Une commande non payée reste réservée 24 h, puis elle est annulée."],
-    en: ["Prices and payment", "The price shown is final, delivery included, in your country’s currency. It is set when you confirm. From abroad you pay by card: the number is entered with our payment provider and DEBZ never sees it. In Guinea you pay with Orange Money, now or on delivery. An unpaid order is held for 24 hours, then cancelled."],
+    fr: ["Prix et paiement", "Le prix affiché est le prix final, livraison comprise, dans la devise de votre pays. Il est fixé quand vous validez. Depuis l’étranger, vous payez par carte : le numéro est saisi chez notre prestataire de paiement, Dokkal ne le voit jamais. En Guinée, vous payez par Orange Money, tout de suite ou à la livraison. Une commande non payée reste réservée 24 h, puis elle est annulée."],
+    en: ["Prices and payment", "The price shown is final, delivery included, in your country’s currency. It is set when you confirm. From abroad you pay by card: the number is entered with our payment provider and Dokkal never sees it. In Guinea you pay with Orange Money, now or on delivery. An unpaid order is held for 24 hours, then cancelled."],
   },
   {
     fr: ["Livraison", "Vous choisissez le jour avant de payer. Le livreur remet les courses contre le code à 6 chiffres que vous donnez à votre proche. Il photographie les courses, jamais votre proche. Votre proche ne paie rien, sauf si vous avez choisi le paiement à la livraison."],
@@ -37,8 +37,8 @@ const conditions = [
     en: ["Cancellation", "You can cancel free of charge until the driver starts shopping: open the order and tap “Request cancellation”. If delivery is late, you choose to wait or cancel, with a full refund."],
   },
   {
-    fr: ["Livraison impossible", "Si votre proche ne peut pas être joint ou absent, DEBZ vous contacte pour fixer un autre jour. Si la livraison n’a finalement pas lieu, vous êtes remboursé en entier."],
-    en: ["Failed delivery", "If your recipient cannot be reached or is away, DEBZ contacts you to set another day. If the delivery still does not happen, you get a full refund."],
+    fr: ["Livraison impossible", "Si votre proche ne peut pas être joint ou absent, Dokkal vous contacte pour fixer un autre jour. Si la livraison n’a finalement pas lieu, vous êtes remboursé en entier."],
+    en: ["Failed delivery", "If your recipient cannot be reached or is away, Dokkal contacts you to set another day. If the delivery still does not happen, you get a full refund."],
   },
   {
     fr: ["Article manquant ou abîmé", "Signalez-le dans les 48 h après la livraison : ouvrez la commande et touchez « Signaler ». Nous répondons sous 24 h avec un remboursement ou une nouvelle livraison. Le remboursement revient sur le moyen de paiement utilisé."],
@@ -57,12 +57,12 @@ const conditions = [
     en: ["Thank-you message", "At handover, your recipient can record a voice message for you. It is only recorded with their consent."],
   },
   {
-    fr: ["Usage interdit", "Pas de fraude, de carte qui n’est pas la vôtre ni de fausse commande. DEBZ peut alors suspendre le compte et annuler les commandes en cours."],
-    en: ["Misuse", "No fraud, no card that is not yours and no fake orders. DEBZ may then suspend the account and cancel open orders."],
+    fr: ["Usage interdit", "Pas de fraude, de carte qui n’est pas la vôtre ni de fausse commande. Dokkal peut alors suspendre le compte et annuler les commandes en cours."],
+    en: ["Misuse", "No fraud, no card that is not yours and no fake orders. Dokkal may then suspend the account and cancel open orders."],
   },
   {
-    fr: ["Notre responsabilité", "DEBZ répond de votre commande jusqu’à la remise. Nous ne sommes pas responsables d’un retard causé par une coordonnée inexacte ou par un événement que nous ne pouvons pas maîtriser (route coupée, troubles). Dans ce cas, vous choisissez un nouveau jour ou le remboursement."],
-    en: ["Our responsibility", "DEBZ is responsible for your order until handover. We are not liable for delays caused by inaccurate details or by events beyond our control (closed roads, unrest). In that case, you choose a new day or a refund."],
+    fr: ["Notre responsabilité", "Dokkal répond de votre commande jusqu’à la remise. Nous ne sommes pas responsables d’un retard causé par une coordonnée inexacte ou par un événement que nous ne pouvons pas maîtriser (route coupée, troubles). Dans ce cas, vous choisissez un nouveau jour ou le remboursement."],
+    en: ["Our responsibility", "Dokkal is responsible for your order until handover. We are not liable for delays caused by inaccurate details or by events beyond our control (closed roads, unrest). In that case, you choose a new day or a refund."],
   },
   {
     fr: ["Changements et litiges", "Si ces conditions changent, nous vous prévenons dans l’application. La version acceptée lors de votre commande s’applique à cette commande. En cas de désaccord, écrivez-nous d’abord : nous cherchons une solution avec vous. Vous gardez la protection des lois de votre pays."],
@@ -72,8 +72,8 @@ const conditions = [
 
 const confidentialite = [
   {
-    fr: ["Qui est responsable", `DEBZ. Pour toute question sur vos données : ${lienWhatsApp}.`],
-    en: ["Who is responsible", `DEBZ. For any question about your data: ${lienWhatsApp}.`],
+    fr: ["Qui est responsable", `Dokkal. Pour toute question sur vos données : ${lienWhatsApp}.`],
+    en: ["Who is responsible", `Dokkal. For any question about your data: ${lienWhatsApp}.`],
   },
   {
     fr: ["Ce que nous recueillons sur vous", "Votre nom, votre e-mail ou votre numéro, votre pays, votre numéro WhatsApp si vous l’ajoutez, vos commandes, l’état de vos paiements et vos messages à l’assistance. Jamais votre numéro de carte."],
@@ -88,16 +88,16 @@ const confidentialite = [
     en: ["Why", "To buy and deliver your groceries, take and refund payments, keep you informed, answer your questions, prevent fraud and keep our accounts."],
   },
   {
-    fr: ["Qui les voit", "Vous et l’équipe DEBZ. Le livreur voit seulement ce qu’il faut pour livrer, pendant la mission ; ensuite les coordonnées sont masquées. Les reçus et les photos sont privés. Nos prestataires (paiement, hébergement, SMS) n’utilisent vos données que pour nous. Nous ne vendons jamais vos données. L’application n’a pas de traceur publicitaire."],
-    en: ["Who sees it", "You and the DEBZ team. The driver only sees what is needed to deliver, during the mission; after that the details are hidden. Receipts and photos are private. Our providers (payment, hosting, text messages) use your data only on our behalf. We never sell your data. The app has no advertising trackers."],
+    fr: ["Qui les voit", "Vous et l’équipe Dokkal. Le livreur voit seulement ce qu’il faut pour livrer, pendant la mission ; ensuite les coordonnées sont masquées. Les reçus et les photos sont privés. Nos prestataires (paiement, hébergement, SMS) n’utilisent vos données que pour nous. Nous ne vendons jamais vos données. L’application n’a pas de traceur publicitaire."],
+    en: ["Who sees it", "You and the Dokkal team. The driver only sees what is needed to deliver, during the mission; after that the details are hidden. Receipts and photos are private. Our providers (payment, hosting, text messages) use your data only on our behalf. We never sell your data. The app has no advertising trackers."],
   },
   {
     fr: ["Vos droits", "Vous pouvez consulter, corriger, télécharger ou supprimer vos données : Compte, puis Confidentialité et conditions, puis Gérer mes données. Pour le reste, écrivez-nous. Vous pouvez aussi saisir l’autorité de protection des données de votre pays, par exemple la CNIL en France."],
     en: ["Your rights", "You can view, correct, download or delete your data: Account, then Privacy and terms, then Manage my data. For anything else, message us. You can also contact your country’s data protection authority."],
   },
   {
-    fr: ["Supprimer votre compte", `Dans l’application : Compte, puis Supprimer mon compte. Sans l’application : <a href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour DEBZ, je souhaite supprimer mon compte.")}" target="_blank" rel="noopener noreferrer">écrivez-nous sur WhatsApp</a> depuis le numéro ou avec l’e-mail de votre compte. Nous effaçons votre profil, vos proches et vos favoris sous 30 jours. Les commandes et les factures restent le temps exigé par la loi, sans votre nom.`],
-    en: ["Delete your account", `In the app: Account, then Delete my account. Without the app: <a href="https://wa.me/19295419405?text=${encodeURIComponent("Hello DEBZ, I would like to delete my account.")}" target="_blank" rel="noopener noreferrer">message us on WhatsApp</a> from your account’s phone number or with its email. We erase your profile, recipients and favourites within 30 days. Orders and invoices are kept as long as the law requires, without your name.`],
+    fr: ["Supprimer votre compte", `Dans l’application : Compte, puis Supprimer mon compte. Sans l’application : <a href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour Dokkal, je souhaite supprimer mon compte.")}" target="_blank" rel="noopener noreferrer">écrivez-nous sur WhatsApp</a> depuis le numéro ou avec l’e-mail de votre compte. Nous effaçons votre profil, vos proches et vos favoris sous 30 jours. Les commandes et les factures restent le temps exigé par la loi, sans votre nom.`],
+    en: ["Delete your account", `In the app: Account, then Delete my account. Without the app: <a href="https://wa.me/19295419405?text=${encodeURIComponent("Hello Dokkal, I would like to delete my account.")}" target="_blank" rel="noopener noreferrer">message us on WhatsApp</a> from your account’s phone number or with its email. We erase your profile, recipients and favourites within 30 days. Orders and invoices are kept as long as the law requires, without your name.`],
   },
   {
     fr: ["Combien de temps", "Votre compte reste tant que vous l’utilisez. Les commandes et les reçus sont gardés le temps exigé par la loi pour la comptabilité. Les photos de remise et les messages vocaux sont effacés après 90 jours. Les codes de connexion expirent après quelques minutes."],
@@ -116,8 +116,8 @@ const confidentialite = [
     en: ["Outside your country", "Your data may be processed outside your country, for example in Guinea, the United States or the European Union, with appropriate safeguards."],
   },
   {
-    fr: ["Mineurs", "DEBZ est réservé aux personnes de 18 ans et plus."],
-    en: ["Minors", "DEBZ is for people aged 18 and over."],
+    fr: ["Mineurs", "Dokkal est réservé aux personnes de 18 ans et plus."],
+    en: ["Minors", "Dokkal is for people aged 18 and over."],
   },
   {
     fr: ["Sur les livreurs", "Le nom, le numéro, la zone, les missions, les reçus d’achat, les gains et le numéro Orange Money qui sert à les payer."],
@@ -131,8 +131,8 @@ export const DOCUMENTS = {
     titre: { fr: "Confidentialité", en: "Privacy policy" },
     // L'essentiel en quatre lignes, montré avant le détail.
     bref: {
-      fr: ["Nous ne vendons jamais vos données.", "Aucun traceur publicitaire dans l’application.", "DEBZ ne voit jamais votre numéro de carte.", "Vous pouvez tout télécharger ou supprimer, à tout moment."],
-      en: ["We never sell your data.", "No advertising trackers in the app.", "DEBZ never sees your card number.", "You can download or delete everything, at any time."],
+      fr: ["Nous ne vendons jamais vos données.", "Aucun traceur publicitaire dans l’application.", "Dokkal ne voit jamais votre numéro de carte.", "Vous pouvez tout télécharger ou supprimer, à tout moment."],
+      en: ["We never sell your data.", "No advertising trackers in the app.", "Dokkal never sees your card number.", "You can download or delete everything, at any time."],
     },
     articles: confidentialite,
   },

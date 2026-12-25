@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="278" height="100" viewBox="0 0 278 100" role="img" aria-label="DEBZ"><g fill="#FFFFFF"><path d="M9 14H51C105 14 105 86 51 86H9L27 68H50C78 68 78 32 50 32H27Z"/>
-  <path fill="#C8A3FF" d="M9 23L57 50H9Z"/>
-  <path fill="#98F5D4" d="M9 77V50H57Q57 54 52 56Z"/><path d="M99 14H151L146 31H119V42H146V58H119V69H151V86H99Z"/>
-  <path fill-rule="evenodd" d="M158 14H191C216 14 220 39 206 48C224 54 221 86 193 86H158ZM178 30V42H189C198 42 198 30 189 30ZM178 57V70H191C201 70 201 57 191 57Z"/>
-  <path d="M221 14H274V28L244 69H274V86H220V72L250 31H221Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="86" viewBox="-4 18 304 86" role="img" aria-label="Dokkal"><g stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" fill="none">
+    <circle cx="25" cy="75" r="18.5" fill="none"/><line x1="43.5" y1="28.5" x2="43.5" y2="93.5"/>
+    <circle cx="85" cy="75" r="18.5" fill="none"/>
+    <line x1="126.5" y1="28.5" x2="126.5" y2="93.5"/><line x1="127.5" y1="80" x2="151.5" y2="56.5"/><line x1="137" y1="70.5" x2="153.5" y2="93.5"/><line x1="176.5" y1="28.5" x2="176.5" y2="93.5"/><line x1="177.5" y1="80" x2="201.5" y2="56.5"/><line x1="187" y1="70.5" x2="203.5" y2="93.5"/>
+    <circle cx="245" cy="75" r="18.5" fill="none"/><line x1="263.5" y1="56.5" x2="263.5" y2="93.5"/>
+    <line x1="289.5" y1="28.5" x2="289.5" y2="93.5"/></g><g transform="translate(85 38) scale(0.55)" stroke="none" stroke-width="3" paint-order="stroke" stroke-linejoin="round" fill="#FFC94D">
+  <path d="M-3.5 5L-13 19L-6 19.5L0 10Z M3.5 5L13 19L6 19.5L0 10Z"/>
+  <path fill-rule="evenodd" d="M0 3C-9 -11 -30 -15 -31 -3C-32 9 -13 9 0 3Z M-18 -6C-23 -7 -25 -3 -23.5 -0.5C-21.5 2.5 -13 2 -9.5 1C-11.5 -2.5 -14.5 -5.5 -18 -6Z"/>
+  <path fill-rule="evenodd" d="M0 3C9 -11 30 -15 31 -3C32 9 13 9 0 3Z M18 -6C23 -7 25 -3 23.5 -0.5C21.5 2.5 13 2 9.5 1C11.5 -2.5 14.5 -5.5 18 -6Z"/>
+  <rect x="-7.5" y="-4.5" width="15" height="13" rx="5"/></g></svg>

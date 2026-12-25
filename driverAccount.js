@@ -34,12 +34,12 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
   const identity = driverIdentity(missions,api,profile);
   const dispo = prefs.disponible !== false;
   const g = gainsParPeriode(missions, api);
-  const name = identity.name || (token && contact) || "Livreur DEBZ";
+  const name = identity.name || (token && contact) || "Livreur Dokkal";
   const initials = identity.name ? identity.name[0].toUpperCase() : "";
   const city = identity.city || "Zone à confirmer";
   const card = `<div class="identityCard"><div class="identityName">
     <span class="monogram">${esc(initials) || icon("account")}</span>
-    <div><h2>${esc(name)}</h2><small>Livreur DEBZ · ${esc(city)}</small></div></div>
+    <div><h2>${esc(name)}</h2><small>Livreur Dokkal · ${esc(city)}</small></div></div>
     ${button("availability", `<i aria-hidden="true"></i>${dispo ? "Disponible" : "En pause"}<small>Changer</small>`, "dispoChip" + (dispo ? "" : " pause"))}</div>`;
   const auth = token ? button("logout","Se déconnecter","wide soft") : api ?
     button("login","Se connecter") : button("switch","Démo · Mode client","wide soft");
@@ -54,12 +54,12 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
         row("earnings","card","Mes gains et missions",g ? gnf(g[0]) : "")) +
       group("Réglages",row("preferences","tune","Préférences") + row("availability","calendar","Ma disponibilité",dispo ? "Disponible" : "En pause")) +
       group("Assistance",
-        `<a class="accountRow" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}<span>Écrire à DEBZ sur WhatsApp</span><small></small><span>↗</span></a>` +
+        `<a class="accountRow" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}<span>Écrire à Dokkal sur WhatsApp</span><small></small><span>↗</span></a>` +
         row("rules","shield","Règles et confidentialité")) + auth;
     case "driverInfo": return heading("Mes informations") + card +
       group("Profil professionnel",fact("Rôle","Livreur") + (profile?.identifiant ? fact("Identifiant",profile.identifiant):"") + (profile?.telephone ? fact("Téléphone",profile.telephone):"") + fact("Ville",city) + fact("Pays","Guinée") +
       fact("Session",api ? token ? "Pilote connecté" : "Non connectée" : "Démonstration")) +
-      info("Modifier mes informations","Pour corriger vos coordonnées ou votre zone, contactez DEBZ.") + button("help","Contacter DEBZ","wide soft");
+      info("Modifier mes informations","Pour corriger vos coordonnées ou votre zone, contactez Dokkal.") + button("help","Contacter Dokkal","wide soft");
     case "zone": return heading("Ma zone de livraison") + info(esc(city),"Les quartiers ci-dessous correspondent aux missions ouvertes dans votre tournée.") +
       group("Quartiers de la tournée",areas.map(a=>fact(a,r.active.filter(m=>m.proche?.quartier===a).length)).join("") || '<p>Aucun quartier pour le moment.</p>') + button("next","Voir ma tournée");
     case "activity":
@@ -76,7 +76,7 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
         fact("Achats payés",paid.length ? gnf(paid.reduce((sum,m)=>sum+m.montantPaye,0)) : "—")) +
         '<p class="rideHint">Les achats sont l’argent des courses des clients. Ils ne font pas partie de vos gains.</p>' +
         (connu && livrees.length ? group("Détail par mission", livrees.map(m => fact(court(m.numero) + " · " + (m.date ? new Date(m.date).toLocaleDateString("fr-FR",{day:"numeric",month:"short",timeZone:"Africa/Conakry"}) : ""), "+ " + gnf(gain(m, api)))).join("")) : "") +
-        '<p class="rideHint">Le jour et le moyen de paiement de vos gains sont fixés avec DEBZ.</p>' +
+        '<p class="rideHint">Le jour et le moyen de paiement de vos gains sont fixés avec Dokkal.</p>' +
         button("filter:history","Voir l’historique","wide soft");
     }
     case "preferences": return heading("Préférences") +
@@ -89,27 +89,27 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
       ${prefs.notify ? button("tryAlert","Tester une alerte","wide soft") : ""}
       <p id="alertPreview" role="status"></p>`;
     case "availability": return heading("Ma disponibilité") +
-      info("Informer DEBZ","Choisissez le message à préparer dans WhatsApp. Seule l’équipe DEBZ peut confirmer un changement d’affectation. Vos missions actuelles restent dans votre tournée.") +
+      info("Informer Dokkal","Choisissez le message à préparer dans WhatsApp. Seule l’équipe Dokkal peut confirmer un changement d’affectation. Vos missions actuelles restent dans votre tournée.") +
       `<p class="dispoActuelle">Votre état : <strong>${dispo ? "Disponible" : "En pause"}</strong></p>` +
       ["Je suis disponible pour de nouvelles missions.","Je souhaite suspendre les nouvelles affectations."].map((text,i)=>
-        `<a class="rideWhatsApp${(i===0)===dispo ? " discret" : ""}" data-dispo="${i?0:1}" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour DEBZ, "+text)}">${icon("phone")}${i?"Me mettre en pause":"Je suis disponible"}</a>`).join("");
+        `<a class="rideWhatsApp${(i===0)===dispo ? " discret" : ""}" data-dispo="${i?0:1}" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour Dokkal, "+text)}">${icon("phone")}${i?"Me mettre en pause":"Je suis disponible"}</a>`).join("");
     case "security": return heading("Sécurité du compte") +
       info("Protéger mon accès","Gardez votre code de connexion confidentiel. Sur un appareil partagé, déconnectez-vous après la tournée.")+
       info("Code de remise","Saisissez-le uniquement sur place pour la commande concernée. Ne l’envoyez jamais par messagerie.") + (api?auth:"");
-    // Deux blocs : les 6 règles acceptées (avec leur date), puis ce que DEBZ garde, sans répéter les règles.
+    // Deux blocs : les 6 règles acceptées (avec leur date), puis ce que Dokkal garde, sans répéter les règles.
     case "rules": return heading("Règles et confidentialité") +
       (api ? "" : `<p class="legalDemo">Démo : données fictives, aucune livraison ni paiement réel.</p>`) +
       group("Mes règles", pledgeList() +
         (regles?.date ? `<p class="reglesAccord">${icon("check")}<span>Acceptées le ${dateAccord(regles.date)}${regles.version ? " · version " + esc(String(regles.version)) : ""}</span></p>` : "")) +
       group("Mes données", `<div class="mesDonnees"><ul>
-        <li>DEBZ garde votre nom, votre numéro, votre zone, vos missions, vos reçus, vos gains et le numéro Orange Money qui sert à vous payer. Seule l’équipe DEBZ les voit. Rien n’est vendu.</li>
+        <li>Dokkal garde votre nom, votre numéro, votre zone, vos missions, vos reçus, vos gains et le numéro Orange Money qui sert à vous payer. Seule l’équipe Dokkal les voit. Rien n’est vendu.</li>
         <li>Photographiez les courses, jamais la famille. Après la livraison, ses coordonnées sont masquées.</li>
         <li>Gardez votre code de connexion pour vous. Sur un téléphone partagé, déconnectez-vous après la tournée.</li>
-        <li><strong>DEBZ ne vous demandera jamais votre code de connexion ni le code de remise.</strong> Un appel ou un message qui le demande est une arnaque : ne répondez pas et prévenez DEBZ.</li></ul>
+        <li><strong>Dokkal ne vous demandera jamais votre code de connexion ni le code de remise.</strong> Un appel ou un message qui le demande est une arnaque : ne répondez pas et prévenez Dokkal.</li></ul>
         <a class="lienLegal" href="${lienLegal("confidentialite")}" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a></div>`);
     case "privacy": return heading("Confidentialité") +
       info("Données des destinataires","Utilisez les coordonnées uniquement pour assurer la livraison. Ne photographiez pas le destinataire. Les coordonnées sont masquées dans l’historique.")+
-      info("Vos données de livreur","DEBZ garde votre nom, votre numéro, votre zone, vos missions, vos reçus et vos gains, et le numéro Orange Money qui sert à vous payer. Seule l’équipe DEBZ les voit. Rien n’est vendu.")+
+      info("Vos données de livreur","Dokkal garde votre nom, votre numéro, votre zone, vos missions, vos reçus et vos gains, et le numéro Orange Money qui sert à vous payer. Seule l’équipe Dokkal les voit. Rien n’est vendu.")+
       info("Sur cet appareil","Les préférences d’alerte sont locales. Les brouillons de mission restent en mémoire pendant la session. Les messages WhatsApp sont envoyés uniquement après votre intervention.")+
       `<a class="lienLegal" href="${lienLegal("confidentialite")}" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a>`;
   }

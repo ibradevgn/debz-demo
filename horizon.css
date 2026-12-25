@@ -656,7 +656,7 @@ main details.vocaux summary::after { content:"›"; font-size:22px; color:#58226
 main details.vocaux[open] summary::after { transform:rotate(-90deg) }
 main details.vocaux:not([open]) { gap:0 }
 
-/* Produits : poids visible, prix au kilo, repères DEBZ, contenu détaillé */
+/* Produits : poids visible, prix au kilo, repères Dokkal, contenu détaillé */
 main .pick .poidsPastille { position:absolute; top:12px; left:12px; z-index:1; padding:2px 8px; border-radius:999px; background:#fff; color:#33223B; font:700 12px/1.5 var(--display); box-shadow:0 1px 4px #2916252e }
 main .pickInfo .prixUnite { display:block; margin:1px 0 0; font:500 12px/1.3 var(--body); color:#6E6774 }
 main .detail .prixUnite { display:block; margin:-2px 0 4px; font-size:13.5px; color:#6E6774 }
@@ -899,7 +899,7 @@ body .has-cart + [role="alert"].added:not(:empty) { width:1px; height:1px; paddi
 @keyframes messageArrive { from { opacity:0; transform:translateY(8px) } }
 @media (prefers-reduced-motion: reduce) { body [role="alert"]:not(:empty) { animation:none } }
 
-/* Fenêtre « Parler à DEBZ » : fenêtre du bas, sobre et rassurante */
+/* Fenêtre « Parler à Dokkal » : fenêtre du bas, sobre et rassurante */
 .chatSheet.contact { height:auto; max-height:92dvh; overflow:auto; background:#fff; animation:monteFenetre .28s cubic-bezier(.2,.8,.2,1) }
 .chatSheet.contact::backdrop { background:#1b1320a6 }
 @keyframes monteFenetre { from { transform:translateY(40px); opacity:0 } }
@@ -988,7 +988,7 @@ main .pick .economieCarte { display:inline-block; margin-left:6px; padding:1px 7
 main .detail .badgePromo { background:#EAF7F1; color:#1E7A52 }
 main .pick .packContents { font-size:14px; line-height:1.35 }
 main .pick .packPour { font-size:12px; line-height:1.35 }
-/* Parler à DEBZ : plus compact, horaires sur deux lignes */
+/* Parler à Dokkal : plus compact, horaires sur deux lignes */
 .chatSheet.contact header { padding:6px 16px 2px }
 .chatSheet.contact .waChoix { gap:8px; padding-top:4px }
 .chatSheet.contact .waEquipe { margin:0 0 2px }
