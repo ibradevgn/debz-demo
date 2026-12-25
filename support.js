@@ -286,7 +286,7 @@ export function createSupport({ t, getZones, navigate }) {
  <div class="chatBody">${replyBubble(t("Bonjour ! Comment pouvons-nous vous aider ?", "Hello! How can we help?"))}
  <div class="chatTopics">${list.map(([, title], i) => `<button data-topic="${i}">${title}</button>`).join("")}</div>
  <button class="link" data-go="help">${t("Centre d’aide", "Help centre")} ›</button><div aria-live="polite" class="chatAnswer"></div></div>
- <footer><form><input required name="question" maxlength="180" autocomplete="off" aria-label="${prompt}" placeholder="${prompt}"><button aria-label="${t("Envoyer", "Send")}">${icon("arrow")}</button></form>${whatsapp(t, number)}</footer>`;
+ <footer><form><input required name="question" maxlength="180" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="${prompt}" placeholder="${prompt}"><button aria-label="${t("Envoyer", "Send")}">${icon("arrow")}</button></form>${whatsapp(t, number)}</footer>`;
     const answer = dialog.querySelector(".chatAnswer");
     function reply(i, question) {
       const [, title, body, target] = list[i] || [

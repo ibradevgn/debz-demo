@@ -1190,7 +1190,7 @@ main[data-page="driver"] .rideBudget strong { font:600 15px var(--display); colo
 .mission .gainMission strong { white-space:nowrap }
 
 /* Pas de zoom : toute la page en « manipulation » (défilement oui, pincement et double toucher non). */
-html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 
 /* Saisie au clavier sur téléphone : barre du bas et boutons flottants masqués pour laisser la place au champ. */
 html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick { visibility:hidden !important; pointer-events:none }
@@ -1480,3 +1480,6 @@ main .titreAide { display:flex; align-items:center; justify-content:space-betwee
 main .titreAide h1 { margin:0 }
 main .titreAide .aideEntete { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; padding:0 14px; margin:0; border-radius:22px; border:1px solid #E6DDEB; background:#fff; color:#58226E; font:650 14px var(--body); cursor:pointer; width:auto }
 main .titreAide .aideEntete svg { width:20px; height:20px; position:static }
+
+/* Clavier : le champ choisi garde de l'air au-dessus et en dessous quand la page défile vers lui */
+main :is(input, select, textarea) { scroll-margin-block:96px 140px }

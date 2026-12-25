@@ -12,18 +12,18 @@ export function recipientFields({ t, field, e, select, zones }, a) {
   return (
     `<fieldset class="choixLien"><legend>${t("Pour qui ?", "Who is it for?")}</legend>
       <div class="pastilles">${pastilles("lien", LIENS.map(([fr, en]) => [fr, t(fr, en)]), LIENS.some(([fr]) => fr === a.surnom) ? a.surnom : "")}</div>
-      <label>${t("Ou écrivez comment vous l’appelez", "Or type what you call them")}<input name="surnom" maxlength="60" placeholder="${t("Tonton Ibrahima, Grand-mère…", "Uncle Ibrahima, Grandma…")}" value="${e(LIENS.some(([fr]) => fr === a.surnom) ? "" : a.surnom)}"></label>
+      <label>${t("Ou écrivez comment vous l’appelez", "Or type what you call them")}<input name="surnom" maxlength="60" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="${t("Tonton Ibrahima, Grand-mère…", "Uncle Ibrahima, Grandma…")}" value="${e(LIENS.some(([fr]) => fr === a.surnom) ? "" : a.surnom)}"></label>
     </fieldset>` +
     field(
       "nom",
       t("Nom complet", "Full name"),
-      'maxlength="100" value="' + e(a.nom) + '"',
+      'maxlength="100" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" value="' + e(a.nom) + '"',
     ) +
     `<label>${t("Téléphone en Guinée", "Phone in Guinea")}
       <span class="guineaPhone"><span><svg aria-hidden="true" width="21" height="14" viewBox="0 0 3 2">
         <path fill="#CE1126" d="M0 0h1v2H0z"/><path fill="#FCD116" d="M1 0h1v2H1z"/><path fill="#009460" d="M2 0h1v2H2z"/>
       </svg>+224</span>
-        <input required name="tel" type="tel" autocomplete="tel-national" inputmode="numeric"
+        <input required name="tel" type="tel" autocomplete="off" inputmode="numeric" maxlength="12"
           placeholder="620 00 00 00" pattern="6[0-9]{8}" value="${e(localPhone(a.tel))}">
       </span></label>` +
     `<fieldset class="choixLangue"><legend>${t("Sa langue", "Their language")}</legend>
@@ -40,7 +40,7 @@ export function recipientFields({ t, field, e, select, zones }, a) {
     field(
       "repere",
       t("Repère pour le livreur", "Landmark for the driver"),
-      'maxlength="200" placeholder="' + t("Près de la mosquée, portail bleu", "Near the mosque, blue gate") + '" value="' + e(a.repere) + '"',
+      'maxlength="200" autocomplete="off" autocapitalize="sentences" placeholder="' + t("Près de la mosquée, portail bleu", "Near the mosque, blue gate") + '" value="' + e(a.repere) + '"',
     )
   );
 }

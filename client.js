@@ -568,7 +568,7 @@ function demandePage() {
   return `${heading(t("Demander un produit", "Request a product"), "products")}
     <p class="demandeIntro">${t("Nous le cherchons à Mamou et vous donnons le prix avant tout paiement.", "We look for it in Mamou and give you the price before any payment.")}</p>
     <form data-action="demandeEnvoyer" class="demandeForm">
-      <label>${t("Quel produit ?", "Which product?")}<input name="quoi" value="${e(brouillon.quoi)}" placeholder="${t("Par exemple : tomates fraîches", "For example: fresh tomatoes")}" autocomplete="off"></label>
+      <label>${t("Quel produit ?", "Which product?")}<input name="quoi" autocapitalize="sentences" value="${e(brouillon.quoi)}" placeholder="${t("Par exemple : tomates fraîches", "For example: fresh tomatoes")}" autocomplete="off"></label>
       <p class="demandeOu">${t("Ou, si c’est plus simple :", "Or, if it’s easier:")}</p>
       <div class="demandeMedias">${vocal}${photo}</div>
       <label>${t("Combien ? (si vous savez)", "How much? (if you know)")}<input name="quantite" value="${e(brouillon.quantite)}" placeholder="${t("Par exemple : 5 kg", "For example: 5 kg")}" autocomplete="off"></label>
@@ -731,7 +731,7 @@ function welcome() {
 const apresProduits = () => `<div class="apresProduits">${ramadan()}${commentCaMarche()}</div>`;
 function shop() {
   const home = page === "shop";
-  return `<div class="lookup">${icon("search")}<input type="search" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"><button type="button" class="aideEntete" data-action="aideContact" aria-label="${t("Aide et WhatsApp", "Help and WhatsApp")}">${icon("help")}<span>${t("Aide", "Help")}</span></button></div>
+  return `<div class="lookup">${icon("search")}<input type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"><button type="button" class="aideEntete" data-action="aideContact" aria-label="${t("Aide et WhatsApp", "Help and WhatsApp")}">${icon("help")}<span>${t("Aide", "Help")}</span></button></div>
  ${home ? welcome() : ""}
  ${home ? `<h1 class="pourLecteur">${t("Dokkal · courses livrées à Mamou", "Dokkal · groceries delivered in Mamou")}</h1>` : ""}<div class="section-title">${home ? `<h2>${query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")}</h2>` : `<h1>${t("Produits", "Products")}</h1>`}${home && !query ? b("products", t(`Voir les ${products.filter((p) => !p.demande).length} ›`, `See all ${products.filter((p) => !p.demande).length} ›`), "link") : ""}</div>
  ${
@@ -1279,7 +1279,7 @@ function signalerPage() {
     <h2 class="rbEtape"><i>3</i>${t("Une photo", "A photo")} <small>${t("facultatif", "optional")}</small></h2>
     ${signalBrouillon.photo ? `<div class="demandeJoint"><img src="${signalBrouillon.photo}" alt=""><span>${t("Photo ajoutée", "Photo added")}</span>${b("rbSansPhoto", t("Retirer", "Remove"), "link")}</div>`
       : `<label class="demandeMedia rbPhoto">${icon("camera")}<span>${t("Ajouter une photo (celle de votre proche aussi)", "Add a photo (your relative’s works too)")}</span><input type="file" name="rbPhoto" accept="image/*" hidden></label>`}
-    <label class="rbDetail">${t("Un mot pour l’équipe (facultatif)", "A note for the team (optional)")}<input name="rbDetail" maxlength="300" value="${e(signalBrouillon.detail)}" placeholder="${t("La bouteille fuit", "The bottle is leaking")}"></label>
+    <label class="rbDetail">${t("Un mot pour l’équipe (facultatif)", "A note for the team (optional)")}<input name="rbDetail" maxlength="300" autocomplete="off" autocapitalize="sentences" value="${e(signalBrouillon.detail)}" placeholder="${t("La bouteille fuit", "The bottle is leaking")}"></label>
     <div class="rbPied">
       <div class="rbChoix" role="group" aria-label="${t("Ce que vous préférez", "What you prefer")}">${b("rbSouhait:rembourser", t("Me rembourser", "Refund me"), livrer ? "" : "on")}${b("rbSouhait:livrer", t("Nouvelle livraison", "Redeliver"), livrer ? "on" : "")}</div>
       ${livrer ? `<p class="rbEstim"><span>${t("Nous relivrons les articles choisis, sans frais.", "We redeliver the chosen items, free of charge.")}</span></p>`
@@ -1330,7 +1330,7 @@ function dossierRemboursement(r, o) {
   const refus = r.statut !== "refuse" && r.statut !== "conteste" ? "" : `<div class="rbMotif"><h5>${t("Motif : ", "Reason: ")}${e(r.motif_refus)}</h5><p>${e(r.message_equipe)}</p></div>
     <div class="rbPreuves"><span>${icon("check")}<span>${t("Code vérifié", "Code verified")}<small>${remise || t("à la remise", "at handover")}</small></span></span><span>${icon("camera")}<span>${t("Photo de remise", "Handover photo")}<small>${t("avec l’accord du proche", "with the relative’s consent")}</small></span></span></div>
     ${r.statut === "refuse" && !r.conteste ? (contestOuvert === r.id
-      ? form("rbContester", `<label>${t("Ce qui nous a échappé", "What we missed")}<textarea name="message" maxlength="500" required></textarea></label>`, t("Envoyer ma contestation", "Send my appeal"))
+      ? form("rbContester", `<label>${t("Ce qui nous a échappé", "What we missed")}<textarea name="message" maxlength="500" required autocapitalize="sentences" enterkeyhint="enter"></textarea></label>`, t("Envoyer ma contestation", "Send my appeal"))
       : `${b("rbContest:" + r.id, t("Contester cette décision", "Appeal this decision"), "wide soft rbContest")}<small class="rbNote">${t("Une seule fois, jusqu’au ", "Once only, until ")}${quandRb(new Date(Date.parse(r.evenements.at(-1).le) + 7 * 864e5).toISOString())}${t(" · relu par une autre personne", " · reviewed by someone else")}</small>`) : ""}`;
   const recu = r.statut !== "rembourse" ? "" : `<div class="rbSucces"><span>${icon("check")}</span><strong>${money(r.montant_cents, o.currency)}</strong><p>${t("Remboursé le ", "Refunded on ")}${quandRb(r.evenements.at(-1).le)}${t(" sur votre carte •••• ", " to your card •••• ")}${r.carte || CARTE_DEMO}.<br>${t("Il apparaît en général sous 5 à 10 jours ouvrés.", "It usually shows within 5 to 10 business days.")}</p></div>
     <details class="rbRecu"><summary>${t("Reçu de remboursement", "Refund receipt")}</summary><dl>
@@ -1419,7 +1419,7 @@ function order() {
   const signalement = signalerOuvert !== o.number ? "" : form("report",
     `<fieldset class="motifsTuiles"><legend>${t("Que s’est-il passé ?", "What happened?")}</legend><div class="tuiles">${Object.entries(cases.motifs).map(([k, v], j) =>
       `<label class="tuile"><input type="radio" name="motif" value="${k}" ${j === 0 ? "checked" : ""}><span>${icon(icMotif[k] || "help")}${v[t(0, 1)]}</span></label>`).join("")}</div></fieldset>
-    <label>${t("Détails (facultatif)", "Details (optional)")}<input name="detail" maxlength="300" placeholder="${t("Il manque le bidon d’huile", "The oil container is missing")}"></label>
+    <label>${t("Détails (facultatif)", "Details (optional)")}<input name="detail" maxlength="300" autocomplete="off" autocapitalize="sentences" placeholder="${t("Il manque le bidon d’huile", "The oil container is missing")}"></label>
     <label class="photoAjout">${icon("camera")}<span>${t("Ajouter une photo (facultatif)", "Add a photo (optional)")}</span><input type="file" name="photoSignalement" accept="image/*"></label>`,
     t("Envoyer", "Send")) + `<small class="promesse">${t("Nous vous répondons sous 24 h : remboursement ou nouvelle livraison.", "We reply within 24 h: refund or new delivery.")}</small>`;
   const waUrl = "https://wa.me/19295419405?text=" + encodeURIComponent(t("Bonjour Dokkal, j’ai besoin d’aide concernant ma commande ", "Hello Dokkal, I need help with my order ") + o.number + ".");
@@ -1578,7 +1578,7 @@ const views = {
       field(
         "nom",
         t("Votre nom", "Your name"),
-        'maxlength="100" value="' + e(s.profile) + '"',
+        'maxlength="100" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="' + e(s.profile) + '"',
       ) +
       `<label>${t("Téléphone WhatsApp (facultatif)", "WhatsApp phone (optional)")}<input name="telephone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+1 929 000 0000" value="${e(s.telephone || "")}"><small class="aideChamp">${t("Pour recevoir le suivi et le code de remise.", "To receive tracking and the handover code.")}</small></label>` +
       (contact ? `<label>${t("E-mail", "Email")}<input value="${e(contact)}" readonly aria-readonly="true"></label>` : "") +

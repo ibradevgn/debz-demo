@@ -77,6 +77,46 @@ addEventListener("focusout", () => {
   finSaisie = setTimeout(() => { if (!saisie(document.activeElement)) document.documentElement.classList.remove("enSaisie"); }, 150);
 });
 window.visualViewport?.addEventListener("resize", () => setTimeout(garderVisible, 60));
+
+// Clavier (25/12/2026) : la touche Entrée passe au champ suivant (« Suivant »), comme dans une application native.
+// Seul le dernier champ valide le formulaire (« OK », « Aller » ou « Envoyer »). La recherche ferme le clavier.
+const champTexte = 'input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]):not([type=button]):not([readonly]):not([disabled]), select, textarea';
+const champsVisibles = (form) => [...form.querySelectorAll(champTexte)].filter((el) => el.getClientRects().length && !el.closest("[hidden], [inert]"));
+function preparerClavier() {
+  for (const form of document.querySelectorAll("form")) {
+    const champs = champsVisibles(form).filter((el) => el.tagName === "INPUT");
+    const seul = champs.length === 1;
+    champs.forEach((el, i) => {
+      if (el.dataset.toucheAuto === undefined && el.hasAttribute("enterkeyhint")) return;
+      el.dataset.toucheAuto = "";
+      el.setAttribute("enterkeyhint", i < champs.length - 1 ? "next" : seul ? "go" : "done");
+    });
+  }
+}
+let clavierPrevu = 0;
+new MutationObserver(() => { cancelAnimationFrame(clavierPrevu); clavierPrevu = requestAnimationFrame(preparerClavier); })
+  .observe(document.body, { childList: true, subtree: true });
+addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+  const el = e.target;
+  if (!el.matches?.(champTexte) || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return;
+  if (el.type === "search") { e.preventDefault(); el.blur(); return; }
+  const form = el.form;
+  if (!form) return;
+  const champs = champsVisibles(form);
+  const suivant = champs[champs.indexOf(el) + 1];
+  if (!suivant) return; // dernier champ : le formulaire est envoyé normalement
+  e.preventDefault();
+  if (suivant.tagName === "SELECT") { el.blur(); suivant.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  suivant.focus({ preventScroll: suivant.tagName === "SELECT" });
+}, true);
+// Formulaire envoyé : le clavier se ferme (sinon il reste ouvert sur l'écran suivant).
+addEventListener("submit", () => { if (saisie(document.activeElement)) document.activeElement.blur(); }, true);
+// Zoom à deux doigts permis sur le web (accessibilité) ; bloqué seulement dans l'application installée.
+if (window.Capacitor?.isNativePlatform?.()) {
+  const vue = document.querySelector('meta[name="viewport"]');
+  if (vue) vue.content += ",maximum-scale=1,user-scalable=no";
+}
 // L'écran logo est déjà dans index.html ; on le retire dès que l'application est prête.
 const splash = document.getElementById("splash") || document.createElement("div");
 if (driver && params.has("invitation")) splash.remove();
