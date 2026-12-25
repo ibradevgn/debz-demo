@@ -24,6 +24,7 @@ const icons = {
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18 M12 7v5l3 2",
   calendar: "M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2M14 14h2M8 17h2",
   camera: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+  micro: "M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v3",
   chevron: "M9 5l7 7-7 7",
 
   globe:

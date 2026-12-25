@@ -43,6 +43,7 @@ if (!s.pays) {
   s.pays = s.currencyChosen ? paysPourDevise(s.iso) : devinerPays();
   if (!s.currencyChosen) s.iso = devisePays(s.pays, api);
 }
+s.demandes ||= [];
 const registration=accessDraft("dokkal.registration."+(api?"pilot":"demo"));
 const resume=registration.read();
 let codeAddress="",temporaryName=null;
@@ -87,6 +88,8 @@ if(resumeLogin) {
   mode=resume.mode==="returning"?"returning":"new";
 }
 const t = (fr, en) => (s.lang === "en" ? en : fr);
+// Offres trouvées des demandes de produit (une fois `t` prêt).
+if (!api) products = avecDemandes(products);
 import { createSupport, supportLinks } from "./support.js";
 const support = createSupport({
   t,
@@ -188,12 +191,35 @@ function playAudio(src, id) {
 
 // Messages vocaux au proche : il n’a besoin ni de lire, ni d’un smartphone.
 const langues = { pular: "pular", soussou: "soussou", malinke: "malinké", francais: "français" };
+// Messages de l’application (25/12/2026) : le serveur les fabrique pour chaque commande avec ElevenLabs
+// (voix Sandra Madie), prénoms du proche et du livreur compris, et les renvoie dans o.voix.annonce / o.voix.code
+// ({ url, langue, duree_s, cree_le }). Voir VOIX_AUTOMATIQUES.md. Le merci reste enregistré par la famille.
+const prenomLivreur = (o) => (o.livreur?.prenom || "").trim() || (api ? "" : "Alpha");
+// Les vocaux sont privés : on les télécharge avec la connexion du client, puis on les joue depuis le téléphone
+// (la règle de sécurité n’autorise que les sons de l’application et les blob:). Gardés en mémoire le temps de la visite.
+const vocauxCharges = new Map();
+async function voixPrivee(url) {
+  if (vocauxCharges.has(url)) return vocauxCharges.get(url);
+  const headers = token ? { Authorization: "Bearer " + token } : {};
+  const r = await fetch(/^https?:/.test(url) ? url : urlApi(url.replace(/^\/?(v1\/)?/, "")), { headers, signal: AbortSignal.timeout(18000) });
+  if (!r.ok) throw Error("voix " + r.status);
+  const lien = URL.createObjectURL(await r.blob());
+  vocauxCharges.set(url, lien);
+  return lien;
+}
+const dureeVoix = (o, kind, demo) => {
+  const sec = Math.round(o.voix?.[kind]?.duree_s || 0);
+  return sec ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : demo;
+};
 function texteVoix(kind, o, code = "") {
   const who = nickname(o.person) || "";
   if (kind === "merci")
     return t("Merci beaucoup ! Nous avons bien reçu les courses. Qu’Allah te bénisse et te protège.", "Thank you so much! We received the groceries. May God bless and protect you.");
   if (kind === "code") {
     const digits = code.split("").join(", ");
+    const liv = prenomLivreur(o);
+    if (liv) return t(`Bonjour ${who}. ${liv}, votre livreur Dokkal, est en route vers chez vous. Votre code de remise est : ${digits}. Je répète : ${digits}. Donnez ce code à ${liv} seulement quand vous avez reçu toutes vos courses.`,
+      `Hello ${who}. ${liv}, your Dokkal driver, is on the way to you. Your delivery code is: ${digits}. Again: ${digits}. Give this code to ${liv} only once you have received everything.`);
     return t(`Bonjour ${who}. Le livreur de Dokkal arrive bientôt. Votre code de remise est : ${digits}. Je répète : ${digits}. Donnez ce code au livreur seulement quand vous avez reçu toutes vos courses.`,
       `Hello ${who}. The Dokkal driver is on the way. Your delivery code is: ${digits}. Again: ${digits}. Give this code to the driver only once you have received everything.`);
   }
@@ -206,8 +232,11 @@ function texteVoix(kind, o, code = "") {
   const what = o.person?.surprise
     ? t("Une surprise vous attend !", "A surprise is waiting for you!")
     : t(`${sender} vous envoie des courses : ${items}.`, `${sender} is sending you groceries: ${items}.`);
-  return t(`Bonjour ${who}. C’est Dokkal, à Mamou. ${what} Le livreur viendra ${when}. Nous vous appellerons avant d’arriver.`,
-    `Hello ${who}. This is Dokkal, in Mamou. ${what} The driver will come on ${when}. We will call you before arriving.`);
+  const liv = prenomLivreur(o);
+  const venue = liv ? t(`Votre livreur s’appelle ${liv}. Il viendra ${when}.`, `Your driver is ${liv}. They will come on ${when}.`)
+    : t(`Le livreur viendra ${when}.`, `The driver will come on ${when}.`);
+  return t(`Bonjour ${who}. C’est Dokkal, à Mamou. ${what} ${venue} Nous vous appellerons avant d’arriver.`,
+    `Hello ${who}. This is Dokkal, in Mamou. ${what} ${venue} We will call you before arriving.`);
 }
 function voix(o, done, stage) {
   const who = nickname(o.person);
@@ -215,9 +244,9 @@ function voix(o, done, stage) {
   const langue = langues[o.person?.langue] || "pular";
   const ligne = (id, titre, duree) =>
     `<li><button type="button" class="voixPlay" data-action="${id}">${icon("play")}<span><span class="voixTitre">${titre}</span><small>${t("Envoyé en ", "Sent in ")}${langue} · ${duree}</small></span></button></li>`;
-  const lignes = [ligne("voix:annonce", t("Annonce de la livraison", "Delivery announcement"), "0:14")];
+  const lignes = [ligne("voix:annonce", t("Annonce de la livraison", "Delivery announcement"), dureeVoix(o, "annonce", "0:13"))];
   if (o.status === "in_delivery" || done)
-    lignes.push(ligne("voix:code", t("Code de remise, dit à voix haute", "Delivery code, read aloud"), "0:21"));
+    lignes.push(ligne("voix:code", t("Code de remise, dit à voix haute", "Delivery code, read aloud"), dureeVoix(o, "code", "0:19")));
   const onde = [4, 9, 14, 8, 18, 11, 6, 15, 20, 12, 7, 16, 10, 5, 13, 19, 9, 6, 14, 8, 11, 4].map((h) => `<i style="height:${h}px"></i>`).join("");
   const merci = !done ? "" : `<section class="merci">
       <div class="merciTete">${icon("heart")}<span><span class="voixTitre">${t("Le merci de ", "A thank-you from ")}${e(who)}</span><small>${t("Message vocal enregistré à la remise, avec son accord", "Voice message recorded at handover, with their consent")}</small></span></div>
@@ -237,7 +266,7 @@ function voix(o, done, stage) {
   return `${photoRemise}${merci}<details class="vocaux"><summary>${titre}</summary>
     <p>${t("Votre proche n’a pas besoin de savoir lire ni d’avoir un smartphone : Dokkal l’appelle ou lui envoie un vocal WhatsApp dans sa langue.", "Your relative doesn’t need to read or own a smartphone: Dokkal calls them or sends a WhatsApp voice note in their language.")}</p>
     <ul>${lignes.join("")}</ul>
-    <small class="demoNote">${t("Démo : exemple en français généré avec ElevenLabs, adressé à « Tonton Ibrahima ». Les vrais messages porteront le nom de votre proche et seront dits par une voix humaine, dans sa langue.", "Demo: French example made with ElevenLabs, addressed to “Tonton Ibrahima”. Real messages will use your relative’s name and a human voice in their language.")}</small>
+    ${api ? "" : `<small class="demoNote">${t("Démo : exemple en français, adressé à « Aïssatou », livreur « Alpha ». En vrai, chaque message est fabriqué pour votre commande, avec le prénom de votre proche et celui du livreur.", "Demo: French example addressed to “Aïssatou”, driver “Alpha”. For real, each message is made for your order, with your relative’s and the driver’s names.")}</small>`}
   </details>`;
 }
 
@@ -365,7 +394,7 @@ function clear() {
   category = "all";
   destination = "account";
   device = crypto.randomUUID();
-  if (!api) products = demoProducts("USD");
+  if (!api) products = avecDemandes(demoProducts("USD"));
 }
 async function request(path, data, retry = true) {
   if (!navigator.onLine) throw Error(t("Hors ligne. Reconnectez-vous pour continuer.","Offline. Reconnect to continue."));
@@ -483,6 +512,94 @@ function cardDetail(p) {
   const pour = p.pour ? `<small class="packPour">${e(t(p.pour[0], p.pour[1]))}</small>` : "";
   return `<small class="packContents">${parts.length ? parts.join(" · ") : label(p.detail)}</small>${pour}`;
 }
+// « Je ne trouve pas mon produit » (25/12/2026) : le client demande un produit absent du catalogue.
+// L'équipe de Mamou le cherche et propose un prix AVANT tout paiement ; le client l'ajoute alors au panier.
+// Serveur : POST /v1/demandes, GET /v1/demandes (voir CONTRAT_FRONT_BACK.md, « Demandes de produit »).
+const WHATSAPP_DOKKAL = "19295419405";
+let brouillon = { quoi: "", quantite: "", proche: "", vocal: null, vocalDuree: 0, photo: "" };
+let enregistreur = null, debutVocal = 0, arretVocal;
+function majuscule(v = "") { return v.charAt(0).toUpperCase() + v.slice(1); }
+function produitDemande(d) {
+  return { id: "demande-" + d.id, nom: majuscule(d.quoi) || t("Produit demandé", "Requested product"), detail: d.quantite || "", rayon: "demandes",
+    images: [], compris: [(d.quoi || "") + (d.quantite ? " · " + d.quantite : "")], amount_cents: d.prix?.[s.iso] ?? d.amount_cents ?? 0,
+    avant_cents: 0, avant_type: "", demande: true };
+}
+// Les offres trouvées s'ajoutent à la liste des produits (pour le panier), sans apparaître dans le catalogue.
+function avecDemandes(list) {
+  return [...list.filter((p) => !p.demande),
+    ...(s.demandes || []).filter((d) => d.statut === "trouve" && (d.prix?.[s.iso] ?? d.amount_cents)).map(produitDemande)];
+}
+function demandeVide() {
+  return `<div class="videAccueil demandeVide"><span>${icon("search")}</span>
+    <h2>${t(`Pas encore de « ${e(query)} » chez Dokkal`, `No “${e(query)}” at Dokkal yet`)}</h2>
+    <p>${t("Dites-nous ce que vous voulez : notre équipe le cherche au marché de Mamou et vous donne le prix avant tout paiement.", "Tell us what you need: our team looks for it at the Mamou market and gives you the price before any payment.")}</p>
+    ${b("demander", t("Demander ce produit", "Request this product"), "wide")}
+    ${b("filter:all", t("Voir tous les produits", "See all products"), "wide soft")}</div>`;
+}
+function demandePage() {
+  const proches = s.people.map((a, i) => [String(i), nickname(a)]).filter(([, n]) => n);
+  const vocal = enregistreur
+    ? `<button type="button" class="demandeMedia enCours" data-action="demandeMicro">${icon("micro")}<span>${t("Enregistrement… touchez pour arrêter", "Recording… tap to stop")}</span></button>`
+    : brouillon.vocal
+      ? `<div class="demandeJoint">${icon("micro")}<span>${t("Vocal enregistré", "Voice note recorded")} · ${Math.max(1, brouillon.vocalDuree)} s</span>${b("demandeEcouter", t("Écouter", "Play"), "link")}${b("demandeSansVocal", t("Retirer", "Remove"), "link")}</div>`
+      : `<button type="button" class="demandeMedia" data-action="demandeMicro">${icon("micro")}<span>${t("Le dire au micro", "Say it out loud")}</span></button>`;
+  const photo = brouillon.photo
+    ? `<div class="demandeJoint">${`<img src="${brouillon.photo}" alt="">`}<span>${t("Photo jointe", "Photo attached")}</span>${b("demandeSansPhoto", t("Retirer", "Remove"), "link")}</div>`
+    : `<label class="demandeMedia">${icon("camera")}<span>${t("Envoyer une photo", "Send a photo")}</span><input type="file" name="demandePhoto" accept="image/*" hidden></label>`;
+  return `${heading(t("Demander un produit", "Request a product"), "products")}
+    <p class="demandeIntro">${t("Nous le cherchons à Mamou et vous donnons le prix avant tout paiement.", "We look for it in Mamou and give you the price before any payment.")}</p>
+    <form data-action="demandeEnvoyer" class="demandeForm">
+      <label>${t("Quel produit ?", "Which product?")}<input name="quoi" value="${e(brouillon.quoi)}" placeholder="${t("Par exemple : tomates fraîches", "For example: fresh tomatoes")}" autocomplete="off"></label>
+      <p class="demandeOu">${t("Ou, si c’est plus simple :", "Or, if it’s easier:")}</p>
+      <div class="demandeMedias">${vocal}${photo}</div>
+      <label>${t("Combien ? (si vous savez)", "How much? (if you know)")}<input name="quantite" value="${e(brouillon.quantite)}" placeholder="${t("Par exemple : 5 kg", "For example: 5 kg")}" autocomplete="off"></label>
+      ${proches.length ? `<fieldset class="demandeProche"><legend>${t("Pour qui ?", "For whom?")}</legend>${proches.map(([v, n]) =>
+        `<label><input type="radio" name="proche" value="${v}" ${brouillon.proche === v ? "checked" : ""}><span>${e(n)}</span></label>`).join("")}</fieldset>` : ""}
+      ${submit(t("Envoyer ma demande", "Send my request"))}
+    </form>
+    ${b("demandeWhatsApp", icon("phone") + t("Ou demander sur WhatsApp", "Or ask on WhatsApp"), "wide demandeWa")}
+    <p class="demandeNote">${t("Réponse sous 24 h · Aucun paiement maintenant", "Reply within 24 h · No payment now")}</p>
+    ${api ? "" : `<small class="demoNote">${t("Démo : la demande reste sur ce téléphone, rien n’est envoyé.", "Demo: the request stays on this phone, nothing is sent.")}</small>`}`;
+}
+function demandesPage() {
+  const etats = { recherche: [t("On cherche à Mamou…", "Searching in Mamou…"), "recherche"], trouve: [t("Trouvé à Mamou", "Found in Mamou"), "trouve"], introuvable: [t("Introuvable à Mamou", "Not found in Mamou"), "introuvable"] };
+  const quand = (iso) => iso ? new Date(iso).toLocaleDateString(s.lang, { day: "numeric", month: "long" }) : "";
+  const cartes = s.demandes.map((d) => {
+    const [texte, cls] = etats[d.statut] || etats.recherche;
+    const prix = d.prix?.[s.iso] ?? d.amount_cents;
+    const pour = d.proche ? t(`Pour ${e(d.proche)} · `, `For ${e(d.proche)} · `) : "";
+    const joints = [d.vocal ? t("vocal", "voice note") : "", d.photo ? t("photo", "photo") : ""].filter(Boolean).join(" + ");
+    const dansPanier = s.cart["demande-" + d.id];
+    return `<article class="demandeCarte">
+      <h2>${e(majuscule(d.quoi) || t("Produit demandé", "Requested product"))}${d.quantite ? " · " + e(d.quantite) : ""}</h2>
+      <small>${pour}${t("demandé le ", "requested on ")}${quand(d.cree_le)}${joints ? " · " + joints : ""}</small>
+      <span class="demandeEtat ${cls}">${texte}${d.statut === "trouve" && prix ? " · " + money(prix) : ""}</span>
+      ${d.statut === "trouve" && prix ? `<div class="demandeActions">${dansPanier ? b("cart", t("Dans le panier ›", "In your cart ›"), "link") : b("demandePanier:" + d.id, "+ " + t("Ajouter au panier", "Add to cart"), "ajoutDemande")}<small>${t("Prix garanti 48 h", "Price held 48 h")}</small></div>` : ""}
+      ${d.statut === "recherche" && !api ? b("demandeSimuler:" + d.id, t("Démo · Simuler la réponse de l’équipe", "Demo · Simulate the team’s reply"), "link") : ""}
+    </article>`;
+  }).join("");
+  return `${heading(t("Mes demandes", "My requests"))}
+    <p class="demandeIntro">${t("Les produits que vous avez demandés. Le prix vous est proposé avant tout paiement.", "Products you asked for. You get the price before any payment.")}</p>
+    ${cartes || `<div class="videAccueil"><span>${icon("search")}</span><h2>${t("Aucune demande", "No requests")}</h2><p>${t("Un produit manque ? Demandez-le, nous le cherchons à Mamou.", "Something missing? Ask for it, we look for it in Mamou.")}</p></div>`}
+    ${b("demander", "+ " + t("Demander un autre produit", "Request another product"), "wide soft")}`;
+}
+async function photoDemande(file) {
+  if (!file?.size || file.size > 12000000) throw Error(t("Choisissez une photo de moins de 12 Mo.", "Choose a photo under 12 MB."));
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  img.close();
+  return c.toDataURL("image/jpeg", 0.78);
+}
+const lireDataUrl = (blob) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(blob); });
+function garderBrouillon() {
+  const f = main.querySelector('form[data-action="demandeEnvoyer"]');
+  if (!f) return;
+  const d = Object.fromEntries(new FormData(f));
+  brouillon.quoi = d.quoi ?? brouillon.quoi; brouillon.quantite = d.quantite ?? brouillon.quantite; brouillon.proche = d.proche ?? brouillon.proche;
+}
 function cards() {
   const rows = products
     .map((p, i) => ({ p, i }))
@@ -493,12 +610,14 @@ function cards() {
         (category === "cart" && s.cart[p.id]) ||
         (category === "fav" && s.fav.includes(p.id));
       return (
+        !p.demande &&
         match &&
         normalize(
           [p.nom, p.detail, english[p.nom], english[p.detail]].join(" "),
         ).includes(normalize(query))
       );
     });
+  if (!rows.length && query && !["fav", "cart"].includes(category) && products.length) return demandeVide();
   if (!rows.length)
     return products.length
       ? `<div class="videAccueil"><span>${icon(category === "fav" ? "heart" : category === "cart" ? "cart" : "search")}</span>
@@ -594,7 +713,7 @@ function shop() {
   const home = page === "shop";
   return `<div class="lookup">${icon("search")}<input type="search" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"></div>
  ${home ? welcome() : ""}
- <div class="section-title"><h2>${home ? (query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")) : t("Produits", "Products")}</h2>${home && !query ? b("products", t(`Voir les ${products.length} ›`, `See all ${products.length} ›`), "link") : ""}</div>
+ <div class="section-title"><h2>${home ? (query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")) : t("Produits", "Products")}</h2>${home && !query ? b("products", t(`Voir les ${products.filter((p) => !p.demande).length} ›`, `See all ${products.filter((p) => !p.demande).length} ›`), "link") : ""}</div>
  ${
    home
      ? ""
@@ -614,6 +733,7 @@ function shop() {
  }
  ${!home && category === "fav" && s.fav.length ? b("toutAjouter", icon("cart") + t("Tout ajouter au panier", "Add all to cart"), "wide soft toutAjouter") : ""}
  <div id="results">${cards()}</div>
+ ${!home && !query && category === "all" ? `<div class="demandeBas"><span>${t("Un produit manque ?", "Something missing?")}</span>${b("demander", t("Demandez-le", "Ask for it"), "link")}</div>` : ""}
  ${home && !query ? apresProduits() : ""}`;
 }
 // Repère provisoire : environ 100 kg de riz par personne et par an en Guinée, soit 1,65 kg par jour pour 6 personnes.
@@ -1229,6 +1349,7 @@ function account() {
       row(connected ? "profile" : "login","account",t("Mes informations","My profile")) +
       row("people","people",t("Mes destinataires","Recipients"),count(s.people.length,t("destinataire","recipient"),t("destinataires","recipients"))) +
       row("favorites","heart",t("Mes favoris","Favorites"),count(s.fav.length,t("produit","product"),t("produits","products"))) +
+      row("demandes","search",t("Mes demandes de produits","My product requests"),count(s.demandes.length,t("demande","request"),t("demandes","requests"))) +
       row("parrainage","people",t("Inviter un ami","Invite a friend"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
     ${group(t("Préférences","Preferences"),
       (api && !token ? row("login","alerts","Notifications",t("Se connecter","Sign in")) :
@@ -1260,6 +1381,8 @@ const demoLegal = () => api ? "" : `<p class="legalDemo">${t("Démo : rien n’e
 const famille = () => ({ t, e, money, heading, b, link, date });
 const views = {
   parrainage: () => parrainage(famille(), s),
+  demande: demandePage,
+  demandes: demandesPage,
   shop,
   products: shop,
   detail,
@@ -1464,7 +1587,7 @@ function applyPreferences(d) {
     if (iso !== s.iso) {
       s.currencyChosen = true;
       s.iso = iso;
-      products = demoProducts(s.iso);
+      products = avecDemandes(demoProducts(s.iso));
     }
   }
   main.querySelector("#preferences").hidePopover();
@@ -1565,7 +1688,7 @@ function render(y = 0) {
       ? "cart"
       : ["order", "pay"].includes(page)
         ? "orders"
-        : page === "detail"
+        : ["detail", "demande"].includes(page)
           ? "products"
           : ["choose","newRecipient"].includes(page) ? "shop" : tabs[page]
             ? page
@@ -1745,6 +1868,87 @@ async function action(id, d = {}) {
       await go("products");
       category = "fav";
       break;
+    case "demander":
+      brouillon = { quoi: query || "", quantite: "", proche: s.selectedPerson >= 0 && s.people[s.selectedPerson] ? String(s.selectedPerson) : "", vocal: null, vocalDuree: 0, photo: "" };
+      page = "demande";
+      break;
+    case "demandeWhatsApp": {
+      garderBrouillon();
+      const pour = s.people[Number(brouillon.proche)] ? nickname(s.people[Number(brouillon.proche)]) : "";
+      const texte = t(`Bonjour Dokkal, je cherche : ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", pour " + pour : ""}.`,
+        `Hello Dokkal, I am looking for: ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", for " + pour : ""}.`);
+      window.open(`https://wa.me/${WHATSAPP_DOKKAL}?text=${encodeURIComponent(texte)}`, "_blank", "noopener");
+      y = scrollY;
+      break;
+    }
+    case "demandeMicro":
+      garderBrouillon();
+      y = scrollY;
+      if (enregistreur) { enregistreur.stop(); clearTimeout(arretVocal); await new Promise((ok) => enregistreur.addEventListener("stop", ok, { once: true })); enregistreur = null; break; }
+      if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) throw Error(t("Ce téléphone ne permet pas d’enregistrer ici. Utilisez « Demander sur WhatsApp ».", "This phone can’t record here. Use “Ask on WhatsApp”."));
+      try {
+        const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const morceaux = [];
+        enregistreur = new MediaRecorder(flux);
+        enregistreur.ondataavailable = (ev) => ev.data.size && morceaux.push(ev.data);
+        enregistreur.onstop = () => {
+          flux.getTracks().forEach((piste) => piste.stop());
+          brouillon.vocal = new Blob(morceaux, { type: enregistreur?.mimeType || "audio/webm" });
+          brouillon.vocalDuree = Math.round((Date.now() - debutVocal) / 1000);
+          if (enregistreur?.state === "inactive" && page === "demande" && !busy) { enregistreur = null; render(scrollY); }
+        };
+        debutVocal = Date.now();
+        enregistreur.start();
+        arretVocal = setTimeout(() => enregistreur?.state === "recording" && enregistreur.stop(), 60000);
+      } catch {
+        enregistreur = null;
+        throw Error(t("Micro refusé. Autorisez le micro, ou utilisez « Demander sur WhatsApp ».", "Microphone blocked. Allow it, or use “Ask on WhatsApp”."));
+      }
+      break;
+    case "demandeEcouter":
+      if (brouillon.vocal) playAudio(URL.createObjectURL(brouillon.vocal), "demandeEcouter");
+      y = scrollY;
+      break;
+    case "demandeSansVocal":
+      garderBrouillon(); brouillon.vocal = null; brouillon.vocalDuree = 0; y = scrollY;
+      break;
+    case "demandeSansPhoto":
+      garderBrouillon(); brouillon.photo = ""; y = scrollY;
+      break;
+    case "demandeEnvoyer": {
+      brouillon.quoi = (d.quoi || "").trim(); brouillon.quantite = (d.quantite || "").trim(); brouillon.proche = d.proche ?? brouillon.proche;
+      if (!brouillon.quoi && !brouillon.vocal && !brouillon.photo)
+        throw Error(t("Écrivez le produit, ou ajoutez un vocal ou une photo.", "Write the product, or add a voice note or a photo."));
+      const proche = s.people[Number(brouillon.proche)];
+      const nouvelle = { quoi: brouillon.quoi, quantite: brouillon.quantite, proche: proche ? nickname(proche) : "" };
+      if (api) {
+        const r = await request("demandes", { ...nouvelle, proche: proche ? { surnom: nickname(proche), quartier: proche.quartier || "" } : null,
+          vocal: brouillon.vocal ? await lireDataUrl(brouillon.vocal) : null, photo: brouillon.photo || null, langue: s.lang });
+        s.demandes.unshift(r.demande || r);
+      } else s.demandes.unshift({ ...nouvelle, id: crypto.randomUUID().slice(0, 8), statut: "recherche", cree_le: new Date().toISOString(), vocal: !!brouillon.vocal, photo: !!brouillon.photo });
+      brouillon = { quoi: "", quantite: "", proche: "", vocal: null, vocalDuree: 0, photo: "" };
+      notice(t("Demande envoyée. Notre équipe à Mamou vous répond sous 24 h.", "Request sent. Our team in Mamou replies within 24 h."));
+      page = "demandes";
+      break;
+    }
+    case "demandes":
+      if (api && token) s.demandes = (await request("demandes")).demandes || s.demandes;
+      products = avecDemandes(products);
+      page = "demandes";
+      break;
+    case "demandeSimuler": {
+      const dm = s.demandes.find((x) => x.id === arg);
+      if (dm) { dm.statut = "trouve"; dm.prix = { USD: 900, EUR: 800, GNF: 85000 }; products = avecDemandes(products); }
+      y = page === "demandes" ? scrollY : 0;
+      break;
+    }
+    case "demandePanier": {
+      const pid = "demande-" + arg;
+      products = avecDemandes(products);
+      if (products.some((x) => x.id === pid)) { s.cart[pid] = 1; notice(t("Ajouté au panier.", "Added to cart.")); }
+      y = scrollY;
+      break;
+    }
     case "cartSize":
       editingFormat = editingFormat === i ? undefined : i;
       y = page === "cart" ? main.scrollTop : scrollY;
@@ -1951,7 +2155,7 @@ async function action(id, d = {}) {
         if(PAYS.some(p=>p[0]===d.country)) s.pays=d.country;
         else if(d.country) s.pays="ZZ";
         s.paysVu=true;
-        products=demoProducts(s.iso);
+        products=avecDemandes(demoProducts(s.iso));
       }
       s.country=countries(s.lang).find(item=>item.code===d.country)?.name || "";
       s.profile=nom;
@@ -2108,6 +2312,10 @@ async function action(id, d = {}) {
       break;
     case "voix": {
       if (!api) { playAudio(`voix-${arg}.mp3`, "voix:" + arg); break; }
+      if (o.voix?.[arg]?.url) {
+        try { playAudio(await voixPrivee(o.voix[arg].url), "voix:" + arg); break; }
+        catch { /* fichier indisponible : on garde la voix du téléphone */ }
+      }
       const code = arg === "code" ? (await request("preuve", { numero: o.number })).code || "" : "";
       speak(texteVoix(arg, o, code), "voix:" + arg);
       break;
@@ -2375,6 +2583,11 @@ main.addEventListener("invalid", ev => {
     }
   });
 }, true);
+main.addEventListener("change", (ev) => {
+  if (ev.target.name !== "demandePhoto" || !ev.target.files?.[0]) return;
+  garderBrouillon();
+  run(async () => { brouillon.photo = await photoDemande(ev.target.files[0]); render(scrollY); });
+});
 main.onsubmit = (ev) => {
   ev.preventDefault();
   const d = Object.fromEntries(new FormData(ev.target));
@@ -2420,7 +2633,7 @@ async function loadCatalogue() {
     const r = await request("catalogue");
     catalogueDays = availableDays(r.dates);
     const rank = new Map(catalog.map((p,i)=>[p.id,i]));
-    products = r.offres
+    products = avecDemandes(r.offres
       .filter((p) => p.available && p.iso === "USD")
       .map((p) => ({
         ...p.fiche,
@@ -2428,7 +2641,7 @@ async function loadCatalogue() {
         amount_cents: p.amount_cents,
         images: catalog.find((c) => c.id === p.id)?.images,
       }))
-      .sort((a,b)=>(rank.get(a.id) ?? Infinity)-(rank.get(b.id) ?? Infinity));
+      .sort((a,b)=>(rank.get(a.id) ?? Infinity)-(rank.get(b.id) ?? Infinity)));
     zones = r.zones.filter((z) => z.available);
     const missing = Object.keys(s.cart).filter(id=>!products.some(p=>p.id===id));
     if (missing.length) {
