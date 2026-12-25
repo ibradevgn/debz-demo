@@ -293,10 +293,10 @@ function ramadan() {
     : jours === 1 ? t("Ramadan · demain", "Ramadan · tomorrow") : t("Ramadan · bon mois à tous", "Ramadan Mubarak");
   // Croissant de lune doré et étoiles : même langage que l'animation de lancement.
   const ciel = `<svg class="ramadanCiel" aria-hidden="true" viewBox="0 0 120 70">
-    <defs><radialGradient id="lueurLune"><stop offset="0" stop-color="#F3D98B" stop-opacity=".45"/><stop offset="1" stop-color="#F3D98B" stop-opacity="0"/></radialGradient>
+    <defs><radialGradient id="lueurLune"><stop offset="0" stop-color="#FFC94D" stop-opacity=".45"/><stop offset="1" stop-color="#FFC94D" stop-opacity="0"/></radialGradient>
       <mask id="croissant"><rect width="120" height="70" fill="#fff"/><circle cx="96" cy="24" r="15" fill="#000"/></mask></defs>
     <circle class="lueur" cx="88" cy="30" r="30" fill="url(#lueurLune)"/>
-    <circle cx="88" cy="30" r="16" fill="#E8C56B" mask="url(#croissant)"/>
+    <circle cx="88" cy="30" r="16" fill="#FFC94D" mask="url(#croissant)"/>
     <path class="et e1" d="M40 14l1.6 3.4 3.4 1.6-3.4 1.6L40 24l-1.6-3.4L35 19l3.4-1.6z"/>
     <path class="et e2" d="M62 46l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z"/>
     <circle class="et e3" cx="112" cy="12" r="1.6"/><circle class="et e1" cx="20" cy="40" r="1.3"/></svg>`;

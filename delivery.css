@@ -1,6 +1,6 @@
 /* Espace livreur */
 main[data-page="driver"] {
-  --panel: #f4f7fc;
+  --panel: #F8F7F6;
   background: var(--panel);
   min-height: 100dvh;
 }
@@ -108,7 +108,7 @@ main[data-page="driver"] {
   display: flex;
   gap: 10px;
   margin: 14px 0;
-  border-bottom: 1px solid #d6dfec;
+  border-bottom: 1px solid #E8E5E9;
   justify-content: space-between;
 }
 .driverFilters button {
@@ -124,8 +124,8 @@ main[data-page="driver"] {
   border-radius: 8px;
   padding: 3px 6px;
   font-size: 12px;
-  background: #e5ebf5;
-  color: #50607d;
+  background: #F1EAF5;
+  color: #615B64;
 }
 .driverFilters [aria-pressed="true"] {
   color: var(--brand);
@@ -144,7 +144,7 @@ main[data-page="driver"] {
 .stageHead {
   display: block;
   background: white;
-  border: 1px solid #e1e7f1;
+  border: 1px solid #E8E5E9;
   border-radius: 20px;
   box-shadow: 0 4px 10px #17335906;
 }
@@ -161,7 +161,7 @@ main[data-page="driver"] {
 .job small,
 .missionHead small {
   font-size: 12px;
-  color: #65728a;
+  color: #615B64;
   font-variant-numeric: tabular-nums;
 }
 .status {
@@ -180,12 +180,12 @@ main[data-page="driver"] {
   background: currentColor;
 }
 .status[data-state="confirmed"] {
-  color: #865100;
-  background: #fff2cd;
+  color: #7A4E00;
+  background: #FFF3D6;
 }
 .status[data-state="preparing"] {
   color: #006b57;
-  background: #dcf7ec;
+  background: #E7F6EE;
 }
 .status[data-state="purchasing"] {
   color: var(--brand);
@@ -215,7 +215,7 @@ main[data-page="driver"] {
 }
 .job[data-state="preparing"] .jobIcon,
 .job[data-state="delivered"] .jobIcon {
-  background: #e0f8ed;
+  background: #E7F6EE;
   color: #006b57;
 }
 .job[data-state="incident"] .jobIcon {
@@ -235,7 +235,7 @@ main[data-page="driver"] {
   display: block;
   color: #483451;
   padding-top: 11px;
-  border-top: 1px solid #e9edf4;
+  border-top: 1px solid #E8E5E9;
 }
 .syncInfo {
   font-size: 12px;
@@ -252,7 +252,7 @@ main[data-page="driver"] {
 .identity > svg {
   display: block;
   margin: 0 auto 14px;
-  background: #e1f6ec;
+  background: #E7F6EE;
   color: #006b57;
   width: 64px;
   height: 64px;
@@ -304,7 +304,7 @@ main[data-page="driver"] {
   padding-top: 0;
 }
 .mission .check:has(:checked) {
-  background: #e8f9ef;
+  background: #E7F6EE;
   color: #006b57;
 }
 #checked:not(.ready) {
@@ -313,7 +313,7 @@ main[data-page="driver"] {
 }
 .mission .receipt {
   background: var(--faint);
-  border: 1px dashed #8698c9;
+  border: 1px dashed #C9B6D3;
   border-radius: 14px;
   padding: 12px;
   margin: 15px 0;

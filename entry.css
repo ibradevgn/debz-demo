@@ -122,7 +122,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .notifLivraison img{flex:none;width:40px;height:40px;object-fit:contain;border-radius:10px;background:#F5EDFA;padding:3px}
 .notifLivraison>div{flex:1;min-width:0;display:grid}
 .notifLivraison strong{display:flex;align-items:center;gap:5px;font:700 13.5px var(--display);color:#33223B;white-space:nowrap}
-.notifLivraison strong svg{width:15px;height:15px;padding:1px;border-radius:50%;background:#1E9E6A;color:#fff;stroke-width:3.4}
+.notifLivraison strong svg{width:15px;height:15px;padding:1px;border-radius:50%;background:#006B57;color:#fff;stroke-width:3.4}
 .notifLivraison small{font-size:12px;color:#6E6774;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .notifLivraison button.ecouterMerci{flex:none;width:auto;min-height:34px;margin:0;padding:0 11px;border-radius:999px;background:#58226E;color:#fff;font:650 13px var(--display);display:inline-flex;align-items:center;gap:5px;border:0}
 .notifLivraison button.ecouterMerci svg{width:13px;height:13px;fill:#fff;margin:0}

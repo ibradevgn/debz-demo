@@ -112,8 +112,8 @@ header small {
   display: inline-block;
   padding: 5px 10px;
   border-radius: 30px;
-  color: #096346;
-  background: #e0f8ec;
+  color: #006B57;
+  background: #E7F6EE;
   font-size: 13px;
   font-weight: 650;
 }
@@ -210,7 +210,7 @@ header small {
   color: var(--muted);
 }
 .lookup input {
-  border: 1px solid #e7ecf4;
+  border: 1px solid #E8E5E9;
   background: var(--faint);
   padding-left: 46px;
   height: 48px;
@@ -218,7 +218,7 @@ header small {
   border-radius: 17px;
 }
 input::placeholder {
-  color: #56657e;
+  color: #615B64;
   opacity: 1;
 }
 .hero {
@@ -374,7 +374,7 @@ em {
   align-items: center;
   justify-content: center;
   position: relative;
-  background: #f4f6fa;
+  background: #F8F7F6;
   width: 100%;
   height: var(--photo-height);
   border-radius: 20px;
@@ -414,7 +414,7 @@ em {
   width: 46px;
   display: grid;
   place-items: center;
-  color: #334464;
+  color: #615B64;
 }
 .love svg {
   background: white;
@@ -553,7 +553,7 @@ select {
   background: white;
   padding: 12px;
   margin: 7px 0 16px;
-  border: 1px solid #b8c4d5;
+  border: 1px solid #BBB1C1;
   font-weight: 400;
   font-size: 16px;
 }
@@ -606,7 +606,7 @@ details form {
   width: 100%;
   min-height: 54px;
   gap: 14px;
-  border-bottom: 1px solid #e9edf4;
+  border-bottom: 1px solid #E8E5E9;
   color: var(--ink);
   text-align: left;
 }
@@ -694,7 +694,7 @@ details form {
 }
 .mission[data-status="incident"] b {
   background: #ffebcf;
-  color: #873c0c;
+  color: #873E23;
 }
 .mission details:last-child summary {
   color: var(--danger);
@@ -714,11 +714,11 @@ nav {
   background: white;
   padding: 6px 6px calc(6px + var(--safe));
   box-shadow: 0 -6px 22px #13234a0b;
-  border-top: 1px solid #e6eaf2;
+  border-top: 1px solid #E8E5E9;
 }
 nav button {
   flex: 1;
-  color: #58657e;
+  color: #615B64;
   padding: 5px 0;
   background: none;
   position: relative;
@@ -769,7 +769,7 @@ sup {
   margin-left: auto;
 }
 [role="alert"]:not(:empty) {
-  background: #18234a;
+  background: #33223B;
   color: white;
   padding: 14px;
   border-radius: 14px;
@@ -838,7 +838,7 @@ sup {
   }
   .departments {
     grid-template-columns: 1fr 1fr;
-    background: #f6f8fc;
+    background: #F8F7F6;
     border-radius: 24px;
     margin: 0;
     padding: 12px;
@@ -935,8 +935,8 @@ main[aria-busy="true"]::after {
   color: var(--brand);
 }
 .status[data-state="purchasing"] {
-  background: #fff2ce;
-  color: #755200;
+  background: #FFF3D6;
+  color: #7A4E00;
 }
 .status[data-state="incident"],
 .status[data-state="cancelled"] {
@@ -995,8 +995,8 @@ main[aria-busy="true"]::after {
 }
 #network:not(:empty),
 .caution {
-  background: #fff3d4;
-  color: #6f4100;
+  background: #FFF3D6;
+  color: #7A4E00;
   padding: 12px;
   border-radius: 14px;
   margin-block: 12px;
@@ -1123,7 +1123,7 @@ body:has(.chatSheet[open]) {
 .chatTopics button {
   padding: 10px 13px;
   min-height: 44px;
-  border: 1px solid #ccd8f6;
+  border: 1px solid #E8E5E9;
   border-radius: 22px;
   background: white;
   color: var(--brand);

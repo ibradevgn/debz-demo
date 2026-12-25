@@ -400,7 +400,7 @@ main:is([data-page="orders"],[data-page="order"]) header { height:60px }
 .orderBadge svg { width:15px; height:15px }
 .orderBadge[data-state="awaiting_payment"] { color:var(--warm); background:var(--cream) }
 .orderBadge[data-state="in_delivery"] { background:var(--brand); color:white }
-.orderBadge:is([data-state="completed"],[data-state="delivered"]) { color:var(--jade); background:#DFF8ED }
+.orderBadge:is([data-state="completed"],[data-state="delivered"]) { color:var(--jade); background:#E7F6EE }
 .orderBadge[data-state="cancelled"] { color:var(--secondary); background:var(--mist) }
 .orderBadge[data-state="incident"] { color:var(--danger); background:#FFF0F3 }
 .orderOverview { gap:12px; margin-top:14px }
@@ -548,4 +548,4 @@ main[data-page="products"] .lookup { margin-top:0 }
 .familyHeader .nextSlot { margin:0; padding:0 12px 10px }
 .checkoutSum { border-top:1px solid var(--line); padding-top:12px; flex-wrap:wrap }
 .checkoutSum strong { color:var(--brand); font:650 21px var(--display) }
-.routeDay.overdue h2 { color:#853F18 }
+.routeDay.overdue h2 { color:#873E23 }

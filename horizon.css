@@ -1,6 +1,6 @@
 /* Horizon 2060 — surfaces et navigation communes */
 :root {
-  --night: #33223B; /* prune lisible au soleil (le noir #231B27 disparaissait dehors) */
+  --night: #33223B; /* prune lisible au soleil (le noir #33223B disparaissait dehors) */
   --glass: #ffffff12;
   --rim: #ffffff30;
   --paper: var(--mist);
@@ -462,7 +462,7 @@ main[data-page=driver] > .work { padding-top:16px }
 main .orderSteps.pictos li { min-height:48px; gap:12px }
 main .orderSteps.pictos li > span { position:relative; width:34px; height:34px; border:2px solid var(--line); background:#fff; color:#9A93A0 }
 main .orderSteps.pictos li > span > svg { width:18px; height:18px; stroke-width:2 }
-main .orderSteps.pictos li > span em { position:absolute; right:-5px; bottom:-5px; width:16px; height:16px; border-radius:50%; background:#1E9E6A; color:#fff; display:grid; place-items:center; border:2px solid #fff }
+main .orderSteps.pictos li > span em { position:absolute; right:-5px; bottom:-5px; width:16px; height:16px; border-radius:50%; background:#006B57; color:#fff; display:grid; place-items:center; border:2px solid #fff }
 main .orderSteps.pictos li > span em svg { width:9px; height:9px; stroke-width:3.5 }
 main .orderSteps.pictos li:not(:last-child)::after { left:16px; top:calc(50% + 17px); height:14px }
 main .orderSteps.pictos li.passed > span { background:#58226E; border-color:#58226E; color:#fff }
@@ -485,23 +485,23 @@ main button.playing > svg { animation:pulse 1.2s ease-in-out infinite }
 @keyframes pulse { 50% { box-shadow:0 0 0 6px #58226E33 } }
 main .merci { margin:14px 0 4px; padding:16px; border-radius:20px; background:linear-gradient(140deg,#33223B,#58226E); color:#fff; display:grid; gap:12px }
 main .merciTete { display:flex; gap:12px; align-items:center }
-main .merciTete > svg { flex:none; width:38px; height:38px; padding:9px; border-radius:50%; background:#FFD9A8; color:#58226E; fill:#58226E }
+main .merciTete > svg { flex:none; width:38px; height:38px; padding:9px; border-radius:50%; background:#FFC94D; color:#58226E; fill:#58226E }
 main .merciTete > span { display:grid }
 main .merci .voixTitre { color:#fff; font-family:var(--display); font-size:17px }
 main .merci small { color:#E6E0E9 }
 main button.merciPlay { width:100%; min-height:54px; padding:8px 12px; border-radius:14px; background:#ffffff1a; color:#fff; display:flex; align-items:center; gap:12px }
-main button.merciPlay > svg { background:#FFD9A8; color:#33223B; fill:#33223B }
+main button.merciPlay > svg { background:#FFC94D; color:#33223B; fill:#33223B }
 main .merci .onde { flex:1; display:flex; align-items:center; gap:3px; height:24px }
-main .merci .onde i { flex:1; max-width:4px; border-radius:2px; background:#FFD9A8; opacity:.85 }
+main .merci .onde i { flex:1; max-width:4px; border-radius:2px; background:#FFC94D; opacity:.85 }
 main .merci small:last-child { font-size:12px }
 
 /* Bannière Ramadan */
 main button.ramadan { width:100%; margin:12px 0 2px; padding:16px; border-radius:20px; background:radial-gradient(circle at 88% 12%,#E8C56B33 0 18%,transparent 19%),linear-gradient(135deg,#2A1633,#4A1F5C); color:#fff; display:flex; align-items:center; gap:10px; text-align:left; font-weight:400; overflow:hidden }
 main .ramadanTexte { flex:1; display:grid; gap:4px; min-width:0 }
-main .ramadanTexte small { font-size:12px; color:#E8C56B; letter-spacing:.02em }
+main .ramadanTexte small { font-size:12px; color:#FFC94D; letter-spacing:.02em }
 main .ramadanTitre { font-family:var(--display); font-size:18px; line-height:1.2; font-weight:650 }
 main .ramadanTexte > span:not(.ramadanTitre) { font-size:13.5px; color:#DCEBE2 }
-main .ramadanTexte strong { margin-top:4px; font-size:18px; color:#E8C56B }
+main .ramadanTexte strong { margin-top:4px; font-size:18px; color:#FFC94D }
 main button.ramadan .photos { flex:none; width:120px; height:96px; margin:0; padding:0; border:0; border-radius:0; background:none; display:flex; align-items:flex-end; justify-content:center }
 main button.ramadan .photos img { width:50px; height:84px; transform:none; margin:0 }
 main button.ramadan .photos img + img { margin-left:-14px }
@@ -537,7 +537,7 @@ main .omCarte small { color:#615B64; font-size:13.5px; line-height:1.45 }
 main .omOu { display:flex; align-items:center; gap:10px; color:#6E6774; font-size:13.5px }
 main .omOu::before, main .omOu::after { content:""; flex:1; height:1px; background:#E6DDEB }
 main .omEtapes { margin:0; padding-left:20px; display:grid; gap:6px; font-size:15px; color:#33223B }
-main .handover .omRappel { display:block; margin-top:8px; padding:8px 10px; border-radius:10px; background:#FFF1E5; color:#8A3B00 }
+main .handover .omRappel { display:block; margin-top:8px; padding:8px 10px; border-radius:10px; background:#FFF1E5; color:#873E23 }
 
 /* Photo de livraison */
 main .photoRemise { margin:14px 0 4px; display:grid; gap:8px }
@@ -595,7 +595,7 @@ main .recipientLine .trajet i { font-style:normal; color:#58226E }
 /* Confirmation d'ajout (3 s) et rebond du chiffre du panier */
 .ajoutToast { position:fixed; z-index:6; left:max(12px, calc((100% - var(--shell)) / 2 + 12px)); right:max(76px, calc((100% - var(--shell)) / 2 + 76px)); bottom:calc(70px + var(--safe)); display:flex; align-items:center; gap:10px; padding:10px 10px 10px 12px; border-radius:16px; background:#33223B; color:#fff; font:14px/1.3 system-ui,sans-serif; box-shadow:0 8px 24px #1b132033; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s, transform .2s }
 .ajoutToast.visible { opacity:1; transform:none; pointer-events:auto }
-.ajoutToast > svg { flex:none; width:22px; height:22px; padding:3px; border-radius:50%; background:#1E9E6A; color:#fff; stroke-width:3 }
+.ajoutToast > svg { flex:none; width:22px; height:22px; padding:3px; border-radius:50%; background:#006B57; color:#fff; stroke-width:3 }
 .ajoutToast span { flex:1; min-width:0 }
 .ajoutToast strong { font-weight:650 }
 .ajoutToast button { flex:none; min-height:34px; padding:0 14px; border-radius:10px; background:#fff; color:#58226E; font-weight:700; font-size:15px }
@@ -630,7 +630,7 @@ main button.payerHaut { margin:12px 0 4px }
 main .habitudeTitre { font-size:15px; white-space:nowrap }
 main .ramadanTexte small { white-space:nowrap }
 main .paiementCarte { display:grid; gap:14px }
-main .paiementCarte .securise { margin:0; display:flex; align-items:center; gap:8px; font-weight:650; color:#1E7A52 }
+main .paiementCarte .securise { margin:0; display:flex; align-items:center; gap:8px; font-weight:650; color:#006B57 }
 main .paiementCarte .securise svg { width:20px; height:20px }
 main .recap { display:grid; gap:8px; padding:12px 14px; border-radius:14px; background:#FAF7FC; border:1px solid #EDE6F1 }
 main .recap > div { display:flex; justify-content:space-between; gap:10px; font-size:15px; color:#33223B }
@@ -668,9 +668,9 @@ main .detail .compris p { margin:3px 0; font-size:13.5px }
 main .detail .prixDetail .prixUnite { margin:0; align-self:flex-end; padding-bottom:3px }
 
 /* Panier : total clair, livraison offerte, suggestion */
-main .cartSummary .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#1E7A52; font-weight:650 }
+main .cartSummary .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#006B57; font-weight:650 }
 main .cartSummary .livraisonLigne .offerte svg { width:16px; height:16px; stroke-width:3 }
-main .cartSummary .prixFinal { color:#1E7A52 }
+main .cartSummary .prixFinal { color:#006B57 }
 main .cartSuggestion { margin:10px 0 4px; padding:10px 12px; border-radius:16px; border:1px dashed #C9B6D3; background:#FAF7FC; display:grid; gap:6px }
 main .cartSuggestion > small { font-size:12px; font-weight:650; color:#58226E }
 main .cartSuggestion > div { display:flex; align-items:center; gap:10px }
@@ -712,12 +712,12 @@ main .etatHero .etatIcone { flex:none; width:48px; height:48px; border-radius:50
 main .etatHero .etatIcone svg { width:24px; height:24px }
 main .etatHero strong { display:block; font:700 19px var(--display); color:#33223B }
 main .etatHero small { display:block; margin-top:2px; font-size:13.5px; color:#615B64 }
-main .etatHero[data-state="delivered"], main .etatHero[data-state="completed"] { background:#E8F6EF }
-main .etatHero[data-state="delivered"] .etatIcone, main .etatHero[data-state="completed"] .etatIcone { background:#1E9E6A }
+main .etatHero[data-state="delivered"], main .etatHero[data-state="completed"] { background:#E7F6EE }
+main .etatHero[data-state="delivered"] .etatIcone, main .etatHero[data-state="completed"] .etatIcone { background:#006B57 }
 main .etatHero[data-state="cancelled"] { background:#F3F1F4 }
 main .etatHero[data-state="cancelled"] .etatIcone { background:#6E6774 }
 main details.etapesFinies { margin:12px 0 4px; border-top:1px solid var(--line); padding-top:10px }
-main details.etapesFinies summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:#1E7A52 }
+main details.etapesFinies summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:#006B57 }
 main details.etapesFinies summary::-webkit-details-marker { display:none }
 main details.etapesFinies summary svg { width:18px; height:18px; stroke-width:3 }
 main details.etapesFinies summary span { margin-left:auto; font-size:13.5px; font-weight:600; color:#58226E }
@@ -725,8 +725,8 @@ main .noter { margin:14px 0 6px; padding:14px; border-radius:18px; background:#F
 main .noter h3 { margin:0 0 8px; font-size:15px; color:#33223B }
 main .etoiles { display:flex; justify-content:center; gap:6px }
 main .etoiles .etoile { width:44px; min-height:44px; padding:0; border-radius:50%; background:transparent; color:#9A8C75; font-size:32px; line-height:1; display:grid; place-items:center }
-main .etoiles .etoile.pleine { color:#F2B01E }
-main .etoiles button.etoile:hover, main .etoiles button.etoile:focus-visible { color:#F2B01E }
+main .etoiles .etoile.pleine { color:#E3A500 }
+main .etoiles button.etoile:hover, main .etoiles button.etoile:focus-visible { color:#E3A500 }
 main .aideCommande { margin:16px 0 0 }
 main .aideCommande h3 { margin:0 0 8px; font-size:15px; color:#33223B }
 main .aideCommande details { margin-top:8px }
@@ -753,9 +753,9 @@ main .tuile input:checked + span { border-color:#58226E; background:#F5EDFA; col
 main .photoAjout { position:relative; display:flex; align-items:center; gap:8px; min-height:46px; padding:0 12px; border-radius:14px; border:1.5px dashed #C9B6D3; color:#58226E; font-weight:600; font-size:13.5px; cursor:pointer }
 main .photoAjout input { position:absolute; inset:0; opacity:0; cursor:pointer }
 main .photoAjout svg { width:18px; height:18px }
-main .aideCommande .promesse { display:block; margin-top:6px; font-size:12px; color:#1E7A52 }
+main .aideCommande .promesse { display:block; margin-top:6px; font-size:12px; color:#006B57 }
 main .annulerDiscret { margin-top:12px; padding-top:10px; border-top:1px solid #EDE6F1 }
-main .annulerDiscret summary { font-size:13.5px; font-weight:550; color:#A33A52 }
+main .annulerDiscret summary { font-size:13.5px; font-weight:550; color:#AE294E }
 
 /* Compte : chiffres utiles, notifications expliquées, bas de page sûr */
 main .compteChiffres { margin-top:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
@@ -766,7 +766,7 @@ main .notifTexte { display:grid; text-align:left }
 main .notifTexte small { font-size:12px; color:#6E6774; font-weight:400 }
 main .aideChamp { display:block; margin-top:4px; font-size:12px; color:#6E6774; font-weight:400 }
 main button.modeLivreur { margin:18px auto 4px; display:block; font-size:13.5px; color:#6E6774 }
-main button.deconnexion { width:100%; margin:6px 0 8px; min-height:46px; background:#fff; color:#B42346; border:1px solid #F0D3DA; border-radius:14px; font:650 15px var(--display) }
+main button.deconnexion { width:100%; margin:6px 0 8px; min-height:46px; background:#fff; color:#AE294E; border:1px solid #F0D3DA; border-radius:14px; font:650 15px var(--display) }
 
 /* Mes proches : cartes, « Commander pour », favoris et partage */
 main .procheFiche { margin:0 0 12px; padding:14px; border-radius:18px; background:#fff; border:1px solid #EDE6F1; display:grid; gap:10px }
@@ -775,10 +775,10 @@ main .procheTete .initiales { flex:none; width:46px; height:46px; border-radius:
 main .procheTete > div:nth-child(2) { flex:1; min-width:0 }
 main .procheTete h2 { margin:0; font-size:18px; color:#33223B; display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 main .procheTete small { font-size:13.5px; color:#615B64 }
-main .parDefaut { padding:2px 8px; border-radius:999px; background:#FFF3D6; color:#8A5A00; font:650 12px var(--body) }
+main .parDefaut { padding:2px 8px; border-radius:999px; background:#FFF3D6; color:#7A4E00; font:650 12px var(--body) }
 main .procheIcones { display:flex; gap:4px }
 main .procheIcones button { width:40px; min-height:40px; padding:0; border-radius:50%; background:#FAF7FC; color:#58226E; display:grid; place-items:center }
-main .procheIcones button:last-child { color:#B42346 }
+main .procheIcones button:last-child { color:#AE294E }
 main .procheIcones svg { width:18px; height:18px }
 main .procheAdresse { margin:0; display:grid; gap:4px; font-size:13.5px; color:#615B64 }
 main .procheAdresse span { display:flex; align-items:center; gap:6px }
@@ -809,8 +809,8 @@ main .donneesCarte { margin:4px 0 18px; padding:14px; border-radius:18px; backgr
 main .donneesCarte h3 { margin:0; display:flex; align-items:center; gap:8px; font-size:15px; color:#33223B }
 main .donneesCarte h3 svg { width:18px; height:18px; color:#58226E }
 main .donneesCarte p { margin:0; font-size:13.5px; color:#615B64 }
-main .effacerTitre { margin:0 0 4px; font-size:15px; color:#B42346 }
-main form.effacerForm button.wide { background:#fff; color:#B42346; border:1.5px solid #B42346 }
+main .effacerTitre { margin:0 0 4px; font-size:15px; color:#AE294E }
+main form.effacerForm button.wide { background:#fff; color:#AE294E; border:1.5px solid #AE294E }
 main form.effacerForm:has(input[type=checkbox]:not(:checked)) button.wide { opacity:.4; pointer-events:none; border-color:#D9CFD6; color:#6E6774 }
 
 /* Commandes vides : aperçu du suivi et suggestion de départ */
@@ -842,11 +842,11 @@ main .recapDestinataire .initiales { flex:none; width:42px; height:42px; border-
 main .recapDestinataire > div { flex:1; display:grid; gap:2px; min-width:0 }
 main .recapDestinataire strong { font-size:16px; color:#33223B }
 main .recapDestinataire small { font-size:13.5px; color:#615B64 }
-main .recapDestinataire .surpriseTag { color:#8A5A00 }
+main .recapDestinataire .surpriseTag { color:#7A4E00 }
 main .recapDestinataire button.link { flex:none; font-size:13.5px }
-main .recapCommande .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#1E7A52; font-weight:650 }
+main .recapCommande .livraisonLigne .offerte { display:inline-flex; align-items:center; gap:4px; color:#006B57; font-weight:650 }
 main .recapCommande .livraisonLigne .offerte svg { width:16px; height:16px; stroke-width:3 }
-main .recapCommande .prixFinal { margin-top:-6px; font-size:12px; color:#1E7A52 }
+main .recapCommande .prixFinal { margin-top:-6px; font-size:12px; color:#006B57 }
 main .choixDate { border:0; margin:16px 0 8px; padding:0; min-width:0 }
 main .choixDate legend { padding:0; margin:0 0 8px; font:650 15px var(--display); color:#33223B }
 
@@ -891,7 +891,7 @@ body [role="alert"]:not(:empty), body [role="alert"].added:not(:empty) {
 }
 body [role="alert"]:not(:empty)::before {
   content:"✓"; flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%;
-  background:#1E9E6A; color:#fff; font:800 13px/1 system-ui,sans-serif;
+  background:#006B57; color:#fff; font:800 13px/1 system-ui,sans-serif;
 }
 body [role="alert"][data-ton="info"]:not(:empty)::before { content:"i"; background:#9967CC; font-family:Georgia,serif; font-style:italic }
 body [role="alert"][data-ton="erreur"]:not(:empty)::before { content:"!"; background:#D64545 }
@@ -908,8 +908,8 @@ body .has-cart + [role="alert"].added:not(:empty) { width:1px; height:1px; paddi
 .chatSheet.contact h2 { font-size:19px; outline:none }
 .chatSheet.contact .statut { display:flex; align-items:center; gap:6px; font-size:13px; color:#615B64 }
 .chatSheet.contact .statut::before { content:""; width:8px; height:8px; border-radius:50%; background:#B9B2BD }
-.chatSheet.contact .statut.ouvert { color:#1E7A52; font-weight:600 }
-.chatSheet.contact .statut.ouvert::before { background:#1E9E6A; box-shadow:0 0 0 3px #1E9E6A2e }
+.chatSheet.contact .statut.ouvert { color:#006B57; font-weight:600 }
+.chatSheet.contact .statut.ouvert::before { background:#006B57; box-shadow:0 0 0 3px #1E9E6A2e }
 .chatSheet.contact header .fermer { width:36px; height:36px; min-width:36px; min-height:36px; display:grid; place-items:center; border:0; border-radius:50%; background:#F1EDF3; color:#4A4250; align-self:flex-start }
 .chatSheet.contact header .fermer svg { width:18px; height:18px; stroke-width:2.4 }
 .chatSheet.contact .waChoix { padding:8px 16px calc(18px + env(safe-area-inset-bottom)); gap:10px }
@@ -942,12 +942,12 @@ main .detail .formatPicker button { min-height:58px; padding:8px 4px }
 main .detail .formatPicker button span { font-size:16px }
 main .detail .formatPicker .formatPrix { display:block; margin-top:2px; font:600 13px/1.2 var(--body); color:#615B64 }
 main .detail .formatPicker button[aria-pressed=true] .formatPrix { color:#58226E }
-main .detail .formatPicker .meilleurPrix { display:block; position:absolute; top:-9px; left:50%; translate:-50% 0; white-space:nowrap; padding:1px 8px; border-radius:999px; background:#1E9E6A; color:#fff; font:700 10.5px/1.6 var(--body); font-style:normal; letter-spacing:.01em }
+main .detail .formatPicker .meilleurPrix { display:block; position:absolute; top:-9px; left:50%; translate:-50% 0; white-space:nowrap; padding:1px 8px; border-radius:999px; background:#006B57; color:#fff; font:700 10.5px/1.6 var(--body); font-style:normal; letter-spacing:.01em }
 main .detail .formatPicker:has(.meilleurPrix) { margin-top:14px }
 main .detail .detailPhoto { position:relative }
 main .detail .detailPhoto .poidsPastille { position:absolute; left:14px; bottom:14px; padding:3px 10px; border-radius:999px; background:#fff; color:#33223B; font:700 13px/1.5 var(--display); box-shadow:0 1px 4px #2916252e }
-main .detail .livraisonPrevue { display:flex; align-items:center; gap:8px; margin:10px 0 2px; padding:9px 12px; border-radius:12px; background:#EAF7F1; color:#1E5E43; font-size:14px; line-height:1.35 }
-main .detail .livraisonPrevue svg { flex:none; width:18px; height:18px; color:#1E9E6A }
+main .detail .livraisonPrevue { display:flex; align-items:center; gap:8px; margin:10px 0 2px; padding:9px 12px; border-radius:12px; background:#E7F6EE; color:#006B57; font-size:14px; line-height:1.35 }
+main .detail .livraisonPrevue svg { flex:none; width:18px; height:18px; color:#006B57 }
 main .detail .livraisonPrevue strong { font-weight:700 }
 .barreAjout { position:fixed; z-index:5; left:max(0px, calc((100% - var(--shell)) / 2)); right:max(0px, calc((100% - var(--shell)) / 2)); bottom:calc(64px + var(--safe)); display:flex; align-items:center; gap:12px; padding:10px 14px; background:#fffffff2; backdrop-filter:blur(8px); border-top:1px solid #EEE9F1; box-shadow:0 -6px 20px #2916251a; transform:translateY(120%); opacity:0; pointer-events:none; transition:transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s }
 .barreAjout.visible { transform:none; opacity:1; pointer-events:auto }
@@ -975,17 +975,17 @@ main .orderCard .abandon { flex:1 1 100%; min-height:36px; margin:2px 0 0; font-
 main .miniEtapes { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:12px 0 2px; padding:0 }
 main .miniEtapes li { font-size:11.5px; color:#6E6774; text-align:center }
 main .miniEtapes li span { display:block; height:5px; margin-bottom:5px; border-radius:3px; background:#EEE9F1 }
-main .miniEtapes li.fait span { background:#1E9E6A }
-main .miniEtapes li[aria-current] { color:#1E5E43; font-weight:700 }
+main .miniEtapes li.fait span { background:#006B57 }
+main .miniEtapes li[aria-current] { color:#006B57; font-weight:700 }
 main .espaceBulle { height:72px }
 main .orderFilters button { white-space:nowrap; padding-inline:10px }
 main .orderFilters .compte { margin-left:3px; padding:0 5px; min-width:18px }
 main .orderCard .orderActions > .wide { flex:1 1 100% }
 
 /* Packs : pour qui, contenu régulier, économie en vert */
-main .pick .packPour { display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:#1E5E43 }
-main .pick .economieCarte { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:#EAF7F1; color:#1E7A52; font:700 12px/1.6 var(--body); vertical-align:2px }
-main .detail .badgePromo { background:#EAF7F1; color:#1E7A52 }
+main .pick .packPour { display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:#006B57 }
+main .pick .economieCarte { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:#E7F6EE; color:#006B57; font:700 12px/1.6 var(--body); vertical-align:2px }
+main .detail .badgePromo { background:#E7F6EE; color:#006B57 }
 main .pick .packContents { font-size:14px; line-height:1.35 }
 main .pick .packPour { font-size:12px; line-height:1.35 }
 /* Parler à Dokkal : plus compact, horaires sur deux lignes */
@@ -1013,15 +1013,15 @@ main .welcome .departments { margin-top:12px }
 /* Bannière Ramadan, version 2 : lune dorée, produits en grand, bouton clair */
 main button.ramadan { position:relative; display:grid; grid-template-columns:minmax(0,1fr) 128px; align-items:end; gap:8px; padding:16px 12px 16px 16px; background:radial-gradient(120% 90% at 100% 100%,#6B2E7A 0,transparent 60%),linear-gradient(150deg,#241029,#43184F 70%) }
 main .ramadanCiel { position:absolute; top:0; right:0; width:132px; height:77px; pointer-events:none }
-main .ramadanCiel .et { fill:#F3D98B }
+main .ramadanCiel .et { fill:#FFC94D }
 main .ramadanTexte { position:relative; gap:6px; align-self:start }
 main .ramadanTexte small { font-weight:600; letter-spacing:.03em }
 main .ramadanTitre { font-size:19px; line-height:1.18 }
 main .ramadanTexte > .ramadanLigne { font-size:13.5px; color:#E4D6EA }
 main .ramadanPrix { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:2px }
-main .ramadanPrix strong, main .ramadanPrix .prixBarre strong { font-size:22px; color:#E8C56B; margin:0 }
-main .ramadanPrix .economieCarte { background:#2E7D5B; color:#fff; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700 }
-main .ramadanTexte > .ramadanVoir { justify-self:start; margin-top:4px; padding:9px 14px; border-radius:999px; background:#E8C56B; color:#2A1633; font-size:14px; font-weight:700; line-height:1 }
+main .ramadanPrix strong, main .ramadanPrix .prixBarre strong { font-size:22px; color:#FFC94D; margin:0 }
+main .ramadanPrix .economieCarte { background:#006B57; color:#fff; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700 }
+main .ramadanTexte > .ramadanVoir { justify-self:start; margin-top:4px; padding:9px 14px; border-radius:999px; background:#FFC94D; color:#2A1633; font-size:14px; font-weight:700; line-height:1 }
 main .ramadanVoir i { font-style:normal; margin-left:2px }
 main button.ramadan .photos { position:relative; width:128px; height:138px; align-self:end; margin:0 -4px -4px 0 }
 main button.ramadan .photos::after { content:""; position:absolute; left:6px; right:6px; bottom:-2px; height:14px; border-radius:50%; background:radial-gradient(closest-side,#0008,transparent); z-index:0 }
@@ -1059,7 +1059,7 @@ main .ramadanTexte > .ramadanLigne { text-wrap:balance }
 
 /* Compte connecté : zone Connexion (avec qui, déconnexion confirmée, suppression) */
 main .sessionCompte .connecteAvec { display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:12px 14px; background:#fff; border:1px solid #EDE6F1; border-radius:14px; font-size:14px; color:#5E5566; overflow-wrap:anywhere }
-main .sessionCompte .connecteAvec svg { flex:none; width:16px; height:16px; color:#2E7D5B }
+main .sessionCompte .connecteAvec svg { flex:none; width:16px; height:16px; color:#006B57 }
 main .sessionCompte .connecteAvec strong { color:#2A1633 }
 main .sessionCompte button.deconnexion { margin:0 }
 main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; min-height:44px; font-size:13.5px; color:#6E6774; text-decoration:underline; text-underline-offset:3px }
@@ -1070,9 +1070,9 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .creneau { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:#F1EAF5; color:#58226E; font-size:13.5px; font-weight:600; white-space:nowrap }
 .creneau svg { width:15px; height:15px }
 .mission > .creneau { margin:-4px 0 10px }
-.mission #variance[data-ton="depasse"] { color:#B42346; font-weight:700 }
-.mission #variance[data-ton="economie"] { color:#2E7D5B; font-weight:600 }
-.mission .manque { margin:12px 0 0; font-size:14px; color:#8A4B00; font-weight:600 }
+.mission #variance[data-ton="depasse"] { color:#AE294E; font-weight:700 }
+.mission #variance[data-ton="economie"] { color:#006B57; font-weight:600 }
+.mission .manque { margin:12px 0 0; font-size:14px; color:#7A4E00; font-weight:600 }
 .mission .manque:empty { display:none }
 .mission button.incomplet { opacity:.55 }
 .mission .photoConsigne { display:block; margin:-4px 0 6px; font-size:13.5px; color:#5E5566 }
@@ -1083,21 +1083,21 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 /* Livreur : gain par mission */
 .roundTop .gainJour { flex:none; display:flex; flex-direction:column; align-items:flex-end; text-align:right; color:#fff; gap:2px }
 .roundTop .gainJour small { font-size:13px; color:#D9CCE0 }
-.roundTop .gainJour strong { font:650 20px/1.15 var(--display); color:#A8F0CF; white-space:nowrap }
+.roundTop .gainJour strong { font:650 20px/1.15 var(--display); color:#98F5D4; white-space:nowrap }
 .roundTop .gainJour span { font-size:13px; color:#D9CCE0 }
-.mission .gainMission { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#E7F6EE; color:#1F5C42; font-size:15px }
+.mission .gainMission { display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#E7F6EE; color:#006B57; font-size:15px }
 .mission .gainMission svg { flex:none; width:18px; height:18px }
-.outcome .gainGagne { margin-top:4px; font:650 18px var(--display); color:#2E7D5B }
+.outcome .gainGagne { margin-top:4px; font:650 18px var(--display); color:#006B57 }
 
 /* Historique livreur : gain d'abord, preuves dans le détail */
-.pastTotals .gainTotal { color:#A8F0CF }
+.pastTotals .gainTotal { color:#98F5D4 }
 .pastTotals small { display:block; font-size:13px; color:#D9CCE0 }
 .job .jobGain { padding-top:6px; font-size:14px; color:#5E5566 }
-.job .jobGain strong { color:#2E7D5B; font:650 16px var(--display) }
+.job .jobGain strong { color:#006B57; font:650 16px var(--display) }
 .pastDetail .pastRef { font-size:13.5px; color:#6E6774 }
 .pastDetail .pastLieu { display:flex; align-items:center; gap:6px }
 .pastDetail .pastLieu svg { width:16px; height:16px; color:#58226E }
-.pastDetail .pastGain strong { color:#2E7D5B }
+.pastDetail .pastGain strong { color:#006B57 }
 .pastDetail .preuvesTitre { margin:16px 0 8px; font:650 16px var(--display) }
 .pastDetail .preuves { display:grid; grid-template-columns:1fr 1fr; gap:10px }
 .pastDetail .preuve { margin:0 }
@@ -1110,23 +1110,23 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .helpAnswers .etapesAide { margin:2px 0 10px; padding:0; list-style:none; counter-reset:etape; display:grid; gap:8px }
 .helpAnswers .etapesAide li { counter-increment:etape; display:flex; gap:10px; align-items:flex-start; font:400 15px/1.4 system-ui; color:#2A1633 }
 .helpAnswers .etapesAide li::before { content:counter(etape); flex:none; width:24px; height:24px; border-radius:50%; background:#F1EAF5; color:#58226E; display:grid; place-items:center; font:700 13px/1 var(--display) }
-.helpTopics .sujetUrgence, .helpTopics .sujetUrgence svg { color:#B42346 }
-.helpTopics .sujetUrgence[aria-pressed=true] { background:#FCEBEF; border-color:#B42346 }
+.helpTopics .sujetUrgence, .helpTopics .sujetUrgence svg { color:#AE294E }
+.helpTopics .sujetUrgence[aria-pressed=true] { background:#FCEBEF; border-color:#AE294E }
 .helpIntro .appelDokkal, .helpAnswers .appelDokkal { background:#fff; color:#58226E; border:1.5px solid #58226E }
 
 /* Compte livreur : disponibilité sur la carte, gains d'abord */
 .driverProfile .identityCard .dispoChip { display:inline-flex; align-items:center; gap:8px; margin-top:12px; min-height:40px; padding:0 14px; border-radius:999px; background:#ffffff1f; color:#fff; border:0; font:600 14px var(--display) }
-.driverProfile .identityCard .dispoChip i { width:10px; height:10px; border-radius:50%; background:#5BD69B }
+.driverProfile .identityCard .dispoChip i { width:10px; height:10px; border-radius:50%; background:#98F5D4 }
 .driverProfile .identityCard .dispoChip.pause i { background:#F2B84B }
 .driverProfile .identityCard .dispoChip small { color:#D9CCE0; font-weight:500; text-decoration:underline; text-underline-offset:3px }
-.gainsStats strong { font-size:16px; color:#2E7D5B; white-space:nowrap }
-.gainPeriode { display:grid; gap:2px; margin:12px 0; padding:16px; border-radius:18px; background:#E7F6EE; color:#1F5C42 }
+.gainsStats strong { font-size:16px; color:#006B57; white-space:nowrap }
+.gainPeriode { display:grid; gap:2px; margin:12px 0; padding:16px; border-radius:18px; background:#E7F6EE; color:#006B57 }
 .gainPeriode small { font-size:13.5px }
-.gainPeriode strong { font:650 26px/1.15 var(--display); color:#2E7D5B }
+.gainPeriode strong { font:650 26px/1.15 var(--display); color:#006B57 }
 .gainPeriode span { font-size:13.5px }
 .dispoActuelle { margin:6px 0 4px; font-size:15px }
 .driverProfile .rideStats.gainsStats div { min-width:0 }
-.driverProfile .rideStats.gainsStats strong { display:block; font:650 15px/1.3 var(--display); color:#2E7D5B; white-space:nowrap }
+.driverProfile .rideStats.gainsStats strong { display:block; font:650 15px/1.3 var(--display); color:#006B57; white-space:nowrap }
 main .gainPeriode { display:flex; flex-direction:column; align-items:flex-start }
 main .gainPeriode > * { display:block }
 
@@ -1150,17 +1150,17 @@ main.entry.riderEntry[data-page=ready] h1 { color:#fff }
 main.entry.riderEntry[data-page=ready] .entrySuccess > p { color:#D9CFE0; margin:10px 0 6px }
 main.entry.riderEntry[data-page=ready] .successCoche { width:92px; height:92px; margin-bottom:22px; position:relative }
 main.entry.riderEntry[data-page=ready] .successCoche svg { width:100%; height:100%; fill:none; stroke-linecap:round; stroke-linejoin:round }
-main.entry.riderEntry[data-page=ready] .successCoche circle { fill:#AAF3D6; stroke:none }
+main.entry.riderEntry[data-page=ready] .successCoche circle { fill:#98F5D4; stroke:none }
 main.entry.riderEntry[data-page=ready] .successCoche path { stroke:#33223B; stroke-width:4.5; stroke-dasharray:40; stroke-dashoffset:0 }
 main.entry.riderEntry[data-page=ready] .metierEtapes { list-style:none; padding:0; margin:16px 0 26px; width:100%; text-align:left; display:grid; gap:10px }
 main.entry.riderEntry[data-page=ready] .metierEtapes li { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:#ffffff12; border:1px solid #ffffff1f; line-height:1.35; font-size:15px }
-main.entry.riderEntry[data-page=ready] .metierEtapes li > svg { flex:none; width:22px; height:22px; color:#AAF3D6 }
-main.entry.riderEntry[data-page=ready] .metierEtapes strong { color:#AAF3D6; white-space:nowrap }
-main.entry.riderEntry[data-page=ready] button.wide { width:100%; background:#AAF3D6; color:#33223B }
+main.entry.riderEntry[data-page=ready] .metierEtapes li > svg { flex:none; width:22px; height:22px; color:#98F5D4 }
+main.entry.riderEntry[data-page=ready] .metierEtapes strong { color:#98F5D4; white-space:nowrap }
+main.entry.riderEntry[data-page=ready] button.wide { width:100%; background:#98F5D4; color:#33223B }
 @media (prefers-reduced-motion:no-preference) {
   main.entry.riderEntry[data-page=ready] .successCoche circle { animation:cocheRond .45s cubic-bezier(.2,.9,.3,1.3) both; transform-origin:center }
   main.entry.riderEntry[data-page=ready] .successCoche path { stroke-dashoffset:40; animation:cocheTrait .45s .35s ease-out forwards }
-  main.entry.riderEntry[data-page=ready] .successCoche::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid #AAF3D6; opacity:0; animation:cocheOnde .9s .55s ease-out }
+  main.entry.riderEntry[data-page=ready] .successCoche::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:2px solid #98F5D4; opacity:0; animation:cocheOnde .9s .55s ease-out }
   main.entry.riderEntry[data-page=ready] .metierEtapes li { animation:monte .6s cubic-bezier(.2,.8,.2,1) both }
   main.entry.riderEntry[data-page=ready] .metierEtapes li:nth-child(1) { animation-delay:.7s }
   main.entry.riderEntry[data-page=ready] .metierEtapes li:nth-child(2) { animation-delay:.82s }
@@ -1173,7 +1173,7 @@ main.entry.riderEntry[data-page=ready] button.wide { width:100%; background:#AAF
 /* Livreur · en-tête de tournée : gain à venir, barre, compteurs et argent des courses */
 .roundTop .gainJour { min-width:118px }
 .roundTop .gainJour .gainBarre { display:block; width:100%; height:6px; margin-top:5px; border-radius:99px; background:#ffffff24; overflow:hidden }
-.roundTop .gainJour .gainBarre i { display:block; height:100%; border-radius:inherit; background:#A8F0CF; transition:width .6s cubic-bezier(.2,.8,.2,1) }
+.roundTop .gainJour .gainBarre i { display:block; height:100%; border-radius:inherit; background:#98F5D4; transition:width .6s cubic-bezier(.2,.8,.2,1) }
 main[data-view="route"]:has(.balance) .balance { background:var(--night,#33223B); padding-top:4px }
 .rideCounts button { border-radius:14px; padding:6px 4px; color:#fff }
 /* Compteurs : tous blancs ; la couleur apparaît seulement sur le compteur sélectionné. */
