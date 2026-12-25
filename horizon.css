@@ -1475,3 +1475,8 @@ main[data-page="shop"]:has(.welcome) .lookup .aideEntete { background:#ffffff1f;
 /* Noms de pays jamais coupés : ils passent sur deux lignes si besoin (320 px, anglais) */
 #preferences .paysTexte strong { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; hyphens:auto }
 @media (max-width:359px) { #preferences .paysTexte strong { font-size:14px } }
+/* Commandes : le titre et le bouton « Aide » sur la même ligne */
+main .titreAide { display:flex; align-items:center; justify-content:space-between; gap:12px }
+main .titreAide h1 { margin:0 }
+main .titreAide .aideEntete { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; padding:0 14px; margin:0; border-radius:22px; border:1px solid #E6DDEB; background:#fff; color:#58226E; font:650 14px var(--body); cursor:pointer; width:auto }
+main .titreAide .aideEntete svg { width:20px; height:20px; position:static }

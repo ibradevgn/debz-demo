@@ -1141,7 +1141,8 @@ function suggestionDepart() {
 let majCommandes = new Date();
 function orders() {
   expirerImpayees();
-  const title = `<h1>${t("Commandes","Orders")}</h1>`;
+  // Même aide que sur l’Accueil et Produits : un bouton « Aide » en haut, plus de bulle flottante.
+  const title = `<div class="titreAide"><h1>${t("Commandes","Orders")}</h1><button type="button" class="aideEntete" data-action="aideContact" aria-label="${t("Aide et WhatsApp", "Help and WhatsApp")}">${icon("help")}<span>${t("Aide", "Help")}</span></button></div>`;
   if (!s.orders.length) return title + `<div class="emptyCart emptyOrders">
     <svg width="128" height="112" viewBox="0 0 128 112" aria-hidden="true">
       <circle cx="64" cy="56" r="54" fill="var(--accent)"/>

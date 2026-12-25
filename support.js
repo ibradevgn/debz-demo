@@ -178,8 +178,8 @@ export function createSupport({ t, getZones, navigate }) {
     }
     number = order;
     // Sur la page d'une commande, WhatsApp est déjà dans la carte d'aide : pas de bulle qui cache les boutons.
-    // Accueil et Produits : l’aide est dans la barre de recherche, pour ne rien cacher des cartes.
-    bubble.hidden = page !== "orders";
+    // Plus de bulle flottante : l’aide est un bouton « Aide » (Accueil, Produits, Commandes) ou une carte (page d’une commande).
+    bubble.hidden = true;
     bubble.setAttribute(
       "aria-label",
       t("Contacter Dokkal sur WhatsApp", "Contact Dokkal on WhatsApp"),
