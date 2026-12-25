@@ -1308,3 +1308,116 @@ main button.ajoutDemande { min-height:44px; padding:0 16px; border-radius:22px; 
 main .demandeCarte .link { justify-self:start; min-height:44px }
 main .demandeBas { display:flex; align-items:center; justify-content:center; gap:6px; margin:14px 0 4px; color:#615B64; font-size:14px }
 main .demandeBas .link { min-height:44px; font-weight:700 }
+
+/* Remboursements (25/12/2026, REMBOURSEMENTS.md) : signaler, résumé d'argent, dossier, frise, reçu, refus */
+main .rbSous { margin:2px 0 6px; color:#615B64; font-size:14px }
+main .rbEtape { display:flex; align-items:center; gap:8px; margin:18px 0 8px; font:700 14px var(--body); color:#58226E }
+main .rbEtape i { font-style:normal; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#F5EDFA; font-size:12px }
+main .rbEtape small { font-weight:400; color:#615B64 }
+main .rbArticle { display:flex; align-items:center; gap:10px; padding:8px 10px; margin-bottom:8px; border:1.5px solid #E8E5E9; border-radius:16px; background:#fff }
+main .rbArticle.choisi { border-color:#58226E; background:#FCF9FE }
+main .rbArticle.bloque { opacity:.6 }
+main .rbArticle .photos, main .rbLigne .photos { width:40px; height:40px; flex:none; display:grid; place-items:center }
+main .rbArticle .photos img, main .rbLigne .photos img { max-width:40px; max-height:40px; object-fit:contain }
+main .rbArticle .photos img + img, main .rbLigne .photos img + img { display:none }
+main .rbArticle > span:not(.photos):not(.rbQte) { flex:1; min-width:0; font-size:14px; line-height:1.3 }
+main .rbArticle strong { display:block; font-weight:650 }
+main .rbArticle small { display:block; color:#615B64; font-size:12.5px }
+main .rbCase { width:44px; height:44px; margin:-6px -4px -6px -6px; flex:none; display:grid; place-items:center; border:0; background:none; cursor:pointer }
+main .rbCase::before { content:""; grid-area:1/1; width:22px; height:22px; border-radius:7px; border:2px solid #BBB1C1; background:#fff }
+main .rbCase[aria-pressed="true"]::before { background:#58226E; border-color:#58226E }
+main .rbCase svg { grid-area:1/1; width:14px; height:14px; color:#fff; stroke-width:3; position:relative }
+main .rbQte { display:flex; align-items:center; border:1.5px solid #58226E; border-radius:18px; flex:none }
+main .rbQte button { width:36px; height:40px; border:0; background:none; color:#58226E; font:700 17px var(--body); cursor:pointer }
+main .rbQte em { font-style:normal; font:700 13px var(--body); min-width:34px; text-align:center }
+main .rbMotifs { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+main .rbMotifs button { min-height:44px; padding:6px 10px; border-radius:22px; border:1px solid #E8E5E9; background:#fff; font:600 13.5px/1.2 var(--body); color:#241F26; cursor:pointer }
+main .rbMotifs button[aria-pressed="true"] { background:#F5EDFA; border:1.5px solid #58226E; color:#58226E }
+main .rbPhoto { min-height:64px; grid-auto-flow:column; justify-content:start; gap:10px; padding:10px 14px }
+main .rbDetail { display:grid; gap:6px; margin-top:14px; font:650 14px var(--body); color:#241F26 }
+main .rbPied { margin:18px 0 8px; padding:14px; border-radius:20px; background:#fff; border:1px solid #E8E5E9; box-shadow:0 10px 24px -20px #33223B80 }
+main .rbChoix { display:grid; grid-template-columns:1fr 1fr; padding:3px; border-radius:14px; background:#F1EEF2; margin-bottom:12px }
+main .rbChoix button { min-height:40px; border:0; border-radius:11px; background:none; font:650 13.5px var(--body); color:#615B64; cursor:pointer }
+main .rbChoix button.on { background:#fff; color:#58226E; box-shadow:0 1px 3px #33223B26 }
+main .rbEstim { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin:0 0 6px; font-size:13.5px; color:#615B64; flex-wrap:wrap }
+main .rbEstim small { display:block; font-size:12.5px; color:#615B64 }
+main .rbMontant { display:block; font:750 28px/1.1 var(--display); color:#006B57 }
+main .rbCalcul { margin:4px 0 12px; font-size:13px; color:#615B64 }
+main .rbCalcul summary { color:#58226E; font-weight:650; cursor:pointer; min-height:32px; display:flex; align-items:center }
+main .rbCalcul dl, main .rbRecu dl { display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin-top:6px }
+main .rbCalcul dd, main .rbRecu dd { text-align:right; font-weight:600; color:#241F26; margin:0 }
+main .rbCalcul p { margin:8px 0 0 }
+main .rbNote { display:block; margin-top:8px; text-align:center; font-size:12.5px; color:#615B64; line-height:1.4 }
+main .rbArgent { margin:0 0 12px; padding:14px 16px; border-radius:20px; background:#fff; border:1px solid #E8E5E9 }
+main .rbArgent dl { display:flex; justify-content:space-between; gap:8px; margin:0 }
+main .rbArgent dt { font-size:12.5px; color:#615B64 }
+main .rbArgent dd { margin:2px 0 0; font:700 17px var(--display); color:#241F26 }
+main .rbArgent .en dd { color:#7A4E00 } main .rbArgent .ok dd { color:#006B57 }
+main .rbJauge { display:flex; height:8px; border-radius:8px; background:#F1EEF2; overflow:hidden; margin-top:12px }
+main .rbJauge i { display:block; height:100%; transition:width .6s cubic-bezier(.2,.8,.2,1) }
+main .rbJauge .reste { background:#58226E } main .rbJauge .cours { background:repeating-linear-gradient(-45deg,#E3A500 0 5px,#F4C64F 5px 10px) } main .rbJauge .rend { background:#1E9E6A }
+main .rbDossier { margin:0 0 12px; padding:16px; border-radius:20px; background:#fff; border:1px solid #E8E5E9 }
+main .rbDossier > header { display:flex; justify-content:space-between; align-items:center; gap:8px }
+main .rbDossier h3 { margin:0; font:700 17px var(--display) }
+main .puceRb { padding:4px 10px; border-radius:999px; font:700 12.5px/1.4 var(--body); white-space:nowrap }
+main .puceRb.vert { background:#E7F6EE; color:#006B57 } main .puceRb.ambre { background:#FFF3D6; color:#7A4E00 } main .puceRb.rose { background:#FBEAF0; color:#AE294E } main .puceRb.lilas { background:#F5EDFA; color:#58226E } main .puceRb.gris { background:#F1EEF2; color:#615B64 }
+main .rbNumero { margin:6px 0 0; min-height:32px; padding:2px 8px; border:0; border-radius:8px; background:#F4F2F5; font:600 12.5px ui-monospace,Menlo,monospace; color:#615B64; cursor:pointer }
+main .rbLigne { display:flex; align-items:center; gap:10px; margin:12px 0; padding:10px; border-radius:14px; background:#F8F7F6; font-size:14px; line-height:1.3 }
+main .rbLigne > span:not(.photos) { flex:1; min-width:0 }
+main .rbLigne small { display:block; color:#615B64; font-size:12.5px }
+main .rbLigne b { font:700 15px var(--display) }
+main .rbFrise { list-style:none; margin:14px 0 0; padding:0 }
+main .rbFrise li { position:relative; padding:0 0 18px 36px }
+main .rbFrise li:last-child { padding-bottom:0 }
+main .rbFrise li::before { content:""; position:absolute; left:11px; top:24px; bottom:-2px; width:2px; background:#E6E1E8 }
+main .rbFrise li:last-child::before { display:none }
+main .rbFrise li.fait::before { background:#006B57; transform-origin:top; animation:rbTrait .32s cubic-bezier(.2,.8,.2,1) both }
+main .rbFrise .rond { position:absolute; left:0; top:0; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:#fff; border:2px solid #D9D3DC }
+main .rbFrise .rond svg { width:14px; height:14px; color:#fff; stroke-width:3 }
+main .rbFrise li.fait .rond { background:#006B57; border-color:#006B57; animation:rbPop .3s cubic-bezier(.2,.8,.2,1) both }
+main .rbFrise li.nonFait .rond { background:#AE294E; border-color:#AE294E }
+main .rbFrise li.enCours .rond { border-color:#E3A500 }
+main .rbFrise li.enCours .rond::after { content:""; width:10px; height:10px; border-radius:50%; background:#E3A500 }
+main .rbFrise li.enCours .rond::before { content:""; position:absolute; inset:-7px; border-radius:50%; background:#E3A50033; animation:rbRespire 1.6s ease-in-out infinite }
+main .rbFrise h4 { margin:0; font:700 15px/1.3 var(--display) }
+main .rbFrise li.avenir h4 { color:#6E6774; font-weight:600 }
+main .rbFrise time { display:block; margin-top:2px; font-size:12.5px; color:#615B64 }
+main .rbFrise p { margin:6px 0 0; font-size:13.5px; line-height:1.45; color:#615B64 }
+main .rbFrise blockquote { margin:8px 0 0; padding:10px 12px; border-radius:12px; background:#F5EDFA; font-size:13.5px; line-height:1.45; color:#241F26 }
+main .rbFrise blockquote small { display:block; margin-top:4px; color:#58226E; font-weight:650; font-size:12px }
+main .rbSucces { margin:12px 0; padding:16px; border-radius:18px; text-align:center; background:linear-gradient(145deg,#E7F6EE,#F1FBF5); border:1px solid #CDEBDB }
+main .rbSucces > span { width:44px; height:44px; margin:0 auto 8px; border-radius:50%; background:#006B57; display:grid; place-items:center; animation:rbPop .4s cubic-bezier(.2,.8,.2,1) both }
+main .rbSucces > span svg { width:22px; height:22px; color:#fff; stroke-width:3 }
+main .rbSucces strong { display:block; font:750 26px var(--display); color:#006B57; animation:rbPulse .6s ease-out .4s }
+main .rbSucces p { margin:6px 0 0; font-size:13.5px; line-height:1.45; color:#2F5A4B }
+main .rbRecu { margin:0 0 4px; padding:12px 14px; border-radius:16px; border:1px dashed #D9D3DC; font-size:13.5px }
+main .rbRecu summary { min-height:32px; display:flex; align-items:center; font:700 14px var(--display); color:#58226E; cursor:pointer }
+main .rbRecu dt { color:#615B64 } main .rbRecu .fort { font-weight:700; color:#241F26; border-top:1.5px dashed #E8E5E9; padding-top:8px } main .rbRecu dd.ok { color:#006B57 }
+main .rbRecu .wide { margin-top:12px }
+main .rbMotif { margin-top:12px; padding:12px; border-radius:14px; background:#FBF7F9; border:1px solid #F0DDE4 }
+main .rbMotif h5 { margin:0 0 4px; font:700 14px var(--display); color:#AE294E }
+main .rbMotif p { margin:0; font-size:13.5px; line-height:1.45 }
+main .rbPreuves { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px }
+main .rbPreuves > span { display:flex; gap:8px; align-items:center; padding:8px; border-radius:12px; background:#F8F7F6; font-size:12.5px; line-height:1.3 }
+main .rbPreuves svg { width:18px; height:18px; color:#006B57; flex:none }
+main .rbPreuves small { display:block; color:#615B64 }
+main .rbContest { margin-top:14px }
+main .rbDossier form { margin-top:12px; display:grid; gap:10px }
+main .rbDossier textarea { min-height:88px }
+main .rbDemo { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:12px; padding-top:10px; border-top:1px dashed #E8E5E9 }
+main .rbDemo .link { min-height:44px; font-size:13.5px }
+@keyframes rbTrait { from { transform:scaleY(0) } }
+@keyframes rbPop { from { transform:scale(.6); opacity:0 } }
+@keyframes rbRespire { 0%,100% { transform:scale(.8); opacity:.9 } 50% { transform:scale(1.15); opacity:.35 } }
+@keyframes rbPulse { 50% { transform:scale(1.06) } }
+@media (prefers-reduced-motion:reduce) { main .rbFrise *, main .rbFrise li::before, main .rbSucces *, main .rbJauge i { animation:none !important; transition:none !important } }
+main .rbArticle { flex-wrap:wrap }
+main .rbArticle > span:not(.photos):not(.rbQte) { flex:1 1 150px }
+main .rbArticle .photos, main .rbLigne .photos { width:44px !important; height:44px !important; min-width:0; margin:0; padding:0; border-radius:12px; background:#F8F7F6; overflow:hidden }
+main .rbArticle .photos::before, main .rbArticle .photos::after, main .rbLigne .photos::before, main .rbLigne .photos::after { display:none }
+main .rbArticle .photos img, main .rbLigne .photos img { max-width:36px; max-height:36px; position:static; transform:none }
+main .rbQte { margin:2px 0 0 auto }
+main .rbQte em { color:#241F26 }
+main .rbCalcul p { font-size:12.5px; line-height:1.4 }
+main .rbDossier > header { margin:0; padding:0; min-height:0; background:none; position:static; box-shadow:none; border:0 }
+main .rbDossier > header { height:auto; inset:auto; z-index:auto }

@@ -9,6 +9,7 @@ import { fiches, avertissement } from "./fiches.js";
 import { parrainage, prime, messageParrain } from "./famille.js";
 import { texteLegal, lienLegal } from "./legal.js";
 import { modeApi, urlApi } from "./natif.js";
+import { estimer, remboursable } from "./remboursement.js";
 import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
 import {
   fresh,
@@ -1208,10 +1209,150 @@ function barreSuivi(o) {
   return `<div class="barreSuivi"><ol aria-hidden="true">${steps.map((_, i) => `<li class="${i + 1 < a.rang ? "fait" : i + 1 === a.rang ? "enCours" : ""}"></li>`).join("")}</ol>
     <p>${t("Étape ", "Step ")}${a.rang}${t(" sur ", " of ")}${a.total} · ${t("ensuite : ", "next: ")}${noms[a.suivante]}</p></div>`;
 }
+// Remboursements (REMBOURSEMENTS.md, validé le 25/12/2026). En démo : dossier gardé sur le téléphone, réponse de l'équipe simulée.
+// En mode réel, l'ancien « Signaler » reste en place tant que le serveur n'a pas le lot F.
+let signalBrouillon = null, contestOuvert = "";
+const CARTE_DEMO = "4242";
+const etiquettesRb = () => ({
+  demande: [t("Demande envoyée", "Request sent"), "ambre"], examen: [t("En examen", "Under review"), "ambre"],
+  precision: [t("Une question pour vous", "A question for you"), "ambre"], accepte: [t("Accepté", "Accepted"), "vert"],
+  envoye: [t("En cours", "In progress"), "ambre"], rembourse: [t("Remboursé", "Refunded"), "vert"],
+  refuse: [t("Refusé", "Declined"), "rose"], conteste: [t("Contestation en cours", "Appeal in progress"), "lilas"],
+  remplace: [t("Nouvelle livraison", "Redelivery"), "vert"], echec: [t("Problème de versement", "Payout problem"), "rose"],
+  litige: [t("Litige bancaire en cours", "Bank dispute open"), "gris"],
+});
+const quandRb = (iso) => iso ? new Date(iso).toLocaleString(t("fr-FR", "en-US"), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).replace(/ à |, /, " · ") : "";
+function lignesCommande(o) {
+  const cat = api ? products : demoProducts(o.currency || s.iso);
+  return Object.entries(o.items || {}).map(([id, q]) => {
+    const p = cat.find((x) => x.id === id);
+    return p ? { id, quantite: Number(q?.quantity ?? q) || 0, prix_cents: p.amount_cents, p } : null;
+  }).filter((l) => l && l.quantite);
+}
+function argentCommande(o) {
+  const dossiers = (o.remboursements || []).filter((r) => r.evenements);
+  const somme = (etats) => dossiers.filter((r) => etats.includes(r.statut)).reduce((n, r) => n + r.montant_cents, 0);
+  const paye = o.total_cents || 0, rembourse = somme(["rembourse"]), enCours = somme(["accepte", "envoye"]);
+  return { paye, rembourse, enCours, reste: Math.max(0, paye - rembourse - enCours), dossiers };
+}
+function estimationSignal(o) {
+  const lignes = lignesCommande(o);
+  const articles = lignes.reduce((n, l) => n + l.prix_cents * l.quantite, 0);
+  const remise = Number(o.remise_cents) || 0;
+  const r = estimer({ lignes, remise_cents: remise, choix: signalBrouillon?.choix || {}, livraison_cents: Math.max(0, (o.total_cents || 0) + remise - articles) });
+  const { paye, rembourse, enCours } = argentCommande(o);
+  return { ...r, total_cents: Math.min(r.total_cents, remboursable(paye, rembourse, enCours)), lignes };
+}
+const limiteSignal = (o) => typeof o.remise === "string" && Number.isFinite(Date.parse(o.remise)) ? new Date(Date.parse(o.remise) + 48 * 3600e3) : null;
+// Quantités déjà couvertes par un dossier ouvert ou accordé : pas de doublon sur le même article.
+function dejaDemande(o, id) {
+  return (o.remboursements || []).filter((r) => r.evenements && r.statut !== "refuse").reduce((n, r) => n + (r.lignes.find((l) => l.id === id)?.quantite || 0), 0);
+}
+function signalerPage() {
+  const o = s.orders[index];
+  if (!o || !signalBrouillon) return heading(t("Signaler un problème", "Report a problem"), "order");
+  const { detail, total_cents, lignes } = estimationSignal(o);
+  const limite = limiteSignal(o);
+  const motifs = ["missing", "damaged", "wrong", "other"];
+  const nb = Object.values(signalBrouillon.choix).reduce((n, q) => n + q, 0);
+  const pret = nb > 0 && signalBrouillon.motif;
+  const reponse = new Date(Date.now() + 24 * 3600e3).toLocaleString(t("fr-FR", "en-US"), { weekday: "long", hour: "2-digit", minute: "2-digit" });
+  const articles = lignes.map((l) => {
+    const libre = l.quantite - dejaDemande(o, l.id);
+    const q = signalBrouillon.choix[l.id] || 0;
+    if (libre <= 0) return `<div class="rbArticle bloque">${photo(l.p)}<span><strong>${label(l.p.nom)}</strong><small>${t("Déjà dans un dossier", "Already in a request")}</small></span></div>`;
+    return `<div class="rbArticle${q ? " choisi" : ""}"><button type="button" class="rbCase" data-action="rbArticle:${l.id}" aria-pressed="${!!q}" aria-label="${label(l.p.nom)}">${q ? icon("check") : ""}</button>${photo(l.p)}
+      <span><strong>${label(l.p.nom)}</strong><small>${label(l.p.detail)} · ${l.quantite} × ${money(l.prix_cents, o.currency)}${libre < l.quantite ? t(` · ${libre} encore à signaler`, ` · ${libre} left to report`) : ""}</small></span>
+      ${q && libre > 1 ? `<span class="rbQte"><button type="button" data-action="rbQte:${l.id}~-1" aria-label="${t("Moins", "Less")}">−</button><em>${q} / ${libre}</em><button type="button" data-action="rbQte:${l.id}~1" aria-label="${t("Plus", "More")}">+</button></span>` : ""}</div>`;
+  }).join("");
+  const calcul = detail.length ? `<details class="rbCalcul"><summary>${t("Comment c’est calculé ?", "How is this calculated?")}</summary><dl>${detail.map((d) => {
+    const l = lignes.find((x) => x.id === d.id);
+    return `<dt>${d.quantite} × ${label(l.p.nom)}</dt><dd>${money(d.prix_cents, o.currency)}</dd>${d.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(d.part_remise_cents, o.currency)}</dd>` : ""}`;
+  }).join("")}<dt><strong>${t("Total", "Total")}</strong></dt><dd><strong>${money(total_cents, o.currency)}</strong></dd></dl><p>${t("Les frais de paiement restent à la charge de Dokkal.", "Payment fees are paid by Dokkal.")}</p></details>` : "";
+  const livrer = signalBrouillon.souhait === "livrer";
+  return `${heading(t("Signaler un problème", "Report a problem"), "order")}
+    <p class="rbSous">${t("Commande ", "Order ")}${e(o.number)}${limite ? t(" · vous avez jusqu’au ", " · you have until ") + quandRb(limite.toISOString()) : ""}</p>
+    <h2 class="rbEtape"><i>1</i>${t("Quels articles ?", "Which items?")}</h2>${articles}
+    <h2 class="rbEtape"><i>2</i>${t("Que s’est-il passé ?", "What happened?")}</h2>
+    <div class="rbMotifs">${motifs.map((m) => `<button type="button" data-action="rbMotif:${m}" aria-pressed="${signalBrouillon.motif === m}">${e(cases.motifs[m]?.[t(0, 1)] || m)}</button>`).join("")}</div>
+    <h2 class="rbEtape"><i>3</i>${t("Une photo", "A photo")} <small>${t("facultatif", "optional")}</small></h2>
+    ${signalBrouillon.photo ? `<div class="demandeJoint"><img src="${signalBrouillon.photo}" alt=""><span>${t("Photo ajoutée", "Photo added")}</span>${b("rbSansPhoto", t("Retirer", "Remove"), "link")}</div>`
+      : `<label class="demandeMedia rbPhoto">${icon("camera")}<span>${t("Ajouter une photo (celle de votre proche aussi)", "Add a photo (your relative’s works too)")}</span><input type="file" name="rbPhoto" accept="image/*" hidden></label>`}
+    <label class="rbDetail">${t("Un mot pour l’équipe (facultatif)", "A note for the team (optional)")}<input name="rbDetail" maxlength="300" value="${e(signalBrouillon.detail)}" placeholder="${t("La bouteille fuit", "The bottle is leaking")}"></label>
+    <div class="rbPied">
+      <div class="rbChoix" role="group" aria-label="${t("Ce que vous préférez", "What you prefer")}">${b("rbSouhait:rembourser", t("Me rembourser", "Refund me"), livrer ? "" : "on")}${b("rbSouhait:livrer", t("Nouvelle livraison", "Redeliver"), livrer ? "on" : "")}</div>
+      ${livrer ? `<p class="rbEstim"><span>${t("Nous relivrons les articles choisis, sans frais.", "We redeliver the chosen items, free of charge.")}</span></p>`
+        : `<p class="rbEstim"><span><small>${t("Vous serez remboursé de", "You will be refunded")}</small><strong class="rbMontant">${money(total_cents, o.currency)}</strong></span><small>${t("sur votre carte •••• ", "to your card •••• ")}${CARTE_DEMO}</small></p>${calcul}`}
+      <button type="button" class="wide" data-action="rbEnvoyer" ${pret ? "" : "disabled"}>${t("Envoyer ma demande", "Send my request")}</button>
+      <small class="rbNote">${pret ? t("Réponse avant ", "Reply before ") + reponse + t(" · Aucun frais", " · No fees") : t("Choisissez au moins un article et ce qui s’est passé.", "Choose at least one item and what happened.")}</small>
+      ${api ? "" : `<small class="demoNote">${t("Démo : aucun remboursement réel, la réponse de l’équipe est simulée.", "Demo: no real refund, the team’s reply is simulated.")}</small>`}
+    </div>`;
+}
+function resumeArgent(o) {
+  const { paye, rembourse, enCours, reste, dossiers } = argentCommande(o);
+  if (!dossiers.length) return "";
+  const pc = (n) => paye ? Math.round((n / paye) * 1000) / 10 : 0;
+  return `<section class="rbArgent" aria-label="${t("Argent de la commande", "Order money")}"><dl>
+    <div><dt>${t("Payé", "Paid")}</dt><dd>${money(paye, o.currency)}</dd></div>
+    ${rembourse ? `<div class="ok"><dt>${t("Remboursé", "Refunded")}</dt><dd>${money(rembourse, o.currency)}</dd></div>` : ""}
+    ${enCours ? `<div class="en"><dt>${t("En cours", "In progress")}</dt><dd>${money(enCours, o.currency)}</dd></div>` : ""}
+    <div><dt>${t("Reste", "Remaining")}</dt><dd>${money(reste, o.currency)}</dd></div></dl>
+    <div class="rbJauge" aria-hidden="true"><i class="reste" style="width:${pc(reste)}%"></i><i class="cours" style="width:${pc(enCours)}%"></i><i class="rend" style="width:${pc(rembourse)}%"></i></div></section>`;
+}
+function texteEtape(r, ev, o, actuel) {
+  const m = money(r.montant_cents, o.currency);
+  return {
+    demande: [t("Demande envoyée", "Request sent"), actuel ? t("Notre équipe vous répond avant ", "Our team replies before ") + quandRb(r.limite_reponse) + "." : ""],
+    examen: [t("En examen", "Under review"), actuel ? t("Une personne de l’équipe regarde votre dossier.", "Someone from the team is looking at your request.") : ""],
+    accepte: [r.souhait === "livrer" ? t("Accepté", "Accepted") : t("Accepté · ", "Accepted · ") + m, ""],
+    envoye: [t("En cours vers votre carte •••• ", "On its way to your card •••• ") + (r.carte || CARTE_DEMO), actuel ? t("L’ordre est parti. L’argent apparaît en général sous 5 à 10 jours ouvrés, selon votre banque.", "The refund is on its way. It usually shows within 5 to 10 business days, depending on your bank.") : ""],
+    rembourse: [t("Remboursé · ", "Refunded · ") + m, ""],
+    refuse: [t("Refusé", "Declined"), ""],
+    conteste: [t("Contestation envoyée", "Appeal sent"), actuel ? t("Une autre personne relit votre dossier. Réponse sous 24 h.", "Someone else reviews your request. Reply within 24 h.") : ""],
+    remplace: [t("Nouvelle livraison prévue", "Redelivery planned"), actuel ? t("Nous vous prévenons du jour de livraison.", "We will tell you the delivery day.") : ""],
+    echec: [t("Problème de versement", "Payout problem"), t("Votre banque a refusé le versement. Nous vous contactons.", "Your bank declined the payout. We will contact you.")],
+  }[ev.statut] || [ev.statut, ""];
+}
+function dossierRemboursement(r, o) {
+  const [etat, coul] = etiquettesRb()[r.statut] || [r.statut, "gris"];
+  const finaux = ["rembourse", "remplace", "refuse", "echec"];
+  const chemin = r.souhait === "livrer" ? ["demande", "accepte", "remplace"] : ["demande", "accepte", "envoye", "rembourse"];
+  const vus = new Set(r.evenements.map((v) => v.statut));
+  const futurs = chemin.includes(r.statut) ? chemin.filter((x) => !vus.has(x) && chemin.indexOf(x) > chemin.indexOf(r.statut)).slice(-1) : [];
+  const frise = r.evenements.map((v, k) => {
+    const actuel = k === r.evenements.length - 1 && !finaux.includes(v.statut);
+    const [titre, aide] = texteEtape(r, v, o, actuel);
+    return `<li class="${actuel ? "enCours" : v.statut === "refuse" || v.statut === "echec" ? "nonFait" : "fait"}"><span class="rond">${actuel ? "" : icon(v.statut === "refuse" || v.statut === "echec" ? "close" : "check")}</span><h4>${titre}</h4><time>${quandRb(v.le)}</time>${aide ? `<p>${aide}</p>` : ""}${v.message ? `<blockquote>« ${e(v.message)} »<small>${t("L’équipe Dokkal", "The Dokkal team")}</small></blockquote>` : ""}</li>`;
+  }).join("") + futurs.map((f) => `<li class="avenir"><span class="rond"></span><h4>${f === "rembourse" ? t("Remboursé", "Refunded") : f === "remplace" ? t("Nouvelle livraison", "Redelivery") : t("Accepté", "Accepted")}</h4><p>${t("Nous vous prévenons dès que c’est fait.", "We will let you know as soon as it’s done.")}</p></li>`).join("");
+  const lignes = r.lignes.map((l) => `<div class="rbLigne">${photo(l.p || products.find((x) => x.id === l.id) || {})}<span>${l.quantite} × ${label(l.nom)}<small>${e(cases.motifs[r.motif]?.[t(0, 1)] || "")}${r.photo ? t(" · photo jointe", " · photo attached") : ""}</small></span>${r.souhait === "livrer" ? "" : `<b>${money(l.montant_cents, o.currency)}</b>`}</div>`).join("");
+  const remise = typeof o.remise === "string" ? quandRb(o.remise) : "";
+  const refus = r.statut !== "refuse" && r.statut !== "conteste" ? "" : `<div class="rbMotif"><h5>${t("Motif : ", "Reason: ")}${e(r.motif_refus)}</h5><p>${e(r.message_equipe)}</p></div>
+    <div class="rbPreuves"><span>${icon("check")}<span>${t("Code vérifié", "Code verified")}<small>${remise || t("à la remise", "at handover")}</small></span></span><span>${icon("camera")}<span>${t("Photo de remise", "Handover photo")}<small>${t("avec l’accord du proche", "with the relative’s consent")}</small></span></span></div>
+    ${r.statut === "refuse" && !r.conteste ? (contestOuvert === r.id
+      ? form("rbContester", `<label>${t("Ce qui nous a échappé", "What we missed")}<textarea name="message" maxlength="500" required></textarea></label>`, t("Envoyer ma contestation", "Send my appeal"))
+      : `${b("rbContest:" + r.id, t("Contester cette décision", "Appeal this decision"), "wide soft rbContest")}<small class="rbNote">${t("Une seule fois, jusqu’au ", "Once only, until ")}${quandRb(new Date(Date.parse(r.evenements.at(-1).le) + 7 * 864e5).toISOString())}${t(" · relu par une autre personne", " · reviewed by someone else")}</small>`) : ""}`;
+  const recu = r.statut !== "rembourse" ? "" : `<div class="rbSucces"><span>${icon("check")}</span><strong>${money(r.montant_cents, o.currency)}</strong><p>${t("Remboursé le ", "Refunded on ")}${quandRb(r.evenements.at(-1).le)}${t(" sur votre carte •••• ", " to your card •••• ")}${r.carte || CARTE_DEMO}.<br>${t("Il apparaît en général sous 5 à 10 jours ouvrés.", "It usually shows within 5 to 10 business days.")}</p></div>
+    <details class="rbRecu"><summary>${t("Reçu de remboursement", "Refund receipt")}</summary><dl>
+      <dt>${t("Dossier", "Request")}</dt><dd>${e(r.numero)}</dd><dt>${t("Commande", "Order")}</dt><dd>${e(o.number)}</dd>
+      ${r.lignes.map((l) => `<dt>${l.quantite} × ${label(l.nom)}</dt><dd>${money(l.prix_cents, o.currency)}</dd>${l.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(l.part_remise_cents, o.currency)}</dd>` : ""}`).join("")}
+      <dt>${t("Carte", "Card")}</dt><dd>•••• ${r.carte || CARTE_DEMO}</dd><dt>${t("Référence", "Reference")}</dt><dd>${e(r.reference || "—")}</dd>
+      <dt class="fort">${t("Remboursé", "Refunded")}</dt><dd class="fort ok">${money(r.montant_cents, o.currency)}</dd>
+      <dt>${t("Payé", "Paid")}</dt><dd>${money(o.total_cents, o.currency)}</dd><dt>${t("Reste de la commande", "Order balance")}</dt><dd>${money(argentCommande(o).reste, o.currency)}</dd></dl>
+      ${b("rbPartager:" + r.id, t("Partager le reçu", "Share the receipt"), "wide soft")}</details>`;
+  const demo = api ? "" : ({
+    demande: b("rbSim:" + r.id + "~ok", t("Démo · Simuler l’accord de l’équipe", "Demo · Simulate team approval"), "link") + b("rbSim:" + r.id + "~non", t("Démo · Simuler un refus", "Demo · Simulate a refusal"), "link"),
+    envoye: b("rbSim:" + r.id + "~verse", t("Démo · Simuler le versement Stripe", "Demo · Simulate the Stripe payout"), "link"),
+    conteste: b("rbSim:" + r.id + "~ok", t("Démo · Simuler la relecture (accord)", "Demo · Simulate the review (approved)"), "link"),
+  }[r.statut] || "");
+  return `<section class="rbDossier" aria-label="${t("Remboursement ", "Refund ")}${e(r.numero)}">
+    <header><h3>${r.souhait === "livrer" ? t("Nouvelle livraison", "Redelivery") : t("Remboursement", "Refund")}</h3><span class="puceRb ${coul}">${etat}</span></header>
+    <button type="button" class="rbNumero" data-action="rbCopier:${r.id}" aria-label="${t("Copier le numéro ", "Copy number ")}${e(r.numero)}">${e(r.numero)}</button>
+    ${lignes}${recu}<ol class="rbFrise">${frise}</ol>${refus}${demo ? `<div class="rbDemo">${demo}</div>` : ""}</section>`;
+}
 function order() {
   const o = s.orders[index],
     done = delivered(o),
-    paid = ["paid", "partially_refunded"].includes(o.paiement),
+    paid = ["paid", "partially_refunded", "refunded"].includes(o.paiement),
     stage = steps.indexOf(o.status);
   const reason = field("detail", t("Détails", "Details"), 'maxlength="300"');
   const actions = [];
@@ -1296,6 +1437,8 @@ function order() {
   return (
     heading(title,"orders") +
     etatHero(o, stage, done, message) +
+    resumeArgent(o) +
+    argentCommande(o).dossiers.map((r) => dossierRemboursement(r, o)).join("") +
     `<article class="orderCard orderDetail">${done ? `${apercu}${alertes}${handover}${voix(o, done, stage)}${noter}
       ${o.items && Object.keys(o.items).length ? `<p class="deliveryCount">${t("Articles commandés","Items ordered")} · ${Object.values(o.items).reduce((sum,v)=>sum+Number(v.quantity??v),0)}</p>` : ""}
       ${again}
@@ -1305,7 +1448,8 @@ function order() {
     </article>
     <section class="aideCommande"><h3>${t("Un souci avec cette commande ?", "A problem with this order?")}</h3>
       <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
-      <div class="aideBoutons"><a class="aideWa" href="${e(waUrl)}" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a>${paid || done ? `<button type="button" class="aideSignaler" data-action="signaler" aria-expanded="${signalerOuvert === o.number}">${icon("alerts")}${t("Signaler", "Report")}</button>` : ""}</div>
+      <div class="aideBoutons"><a class="aideWa" href="${e(waUrl)}" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a>${(paid || done) && (api || !limiteSignal(o) || limiteSignal(o) > new Date()) ? `<button type="button" class="aideSignaler" data-action="${api ? "signaler" : "rbOuvrir"}" aria-expanded="${signalerOuvert === o.number}">${icon("alerts")}${t("Signaler", "Report")}</button>` : ""}</div>
+      ${!api && done && limiteSignal(o) && limiteSignal(o) <= new Date() ? `<small class="rbNote">${t("Le délai de 48 h pour signaler un article est passé. Écrivez-nous sur WhatsApp.", "The 48-hour window to report an item has passed. Message us on WhatsApp.")}</small>` : ""}
       ${signalement}
       ${aide.length ? `<div class="annulerDiscret">${aide.join("")}</div>` : ""}
     </section>` +
@@ -1323,7 +1467,7 @@ function order() {
           "</article>",
       )
       .join("") +
-    (o.remboursements || [])
+    (o.remboursements || []).filter((r) => !r.evenements)
       .map(
         (r) =>
           "<article>" +
@@ -1402,6 +1546,7 @@ const views = {
   parrainage: () => parrainage(famille(), s),
   demande: demandePage,
   demandes: demandesPage,
+  signaler: signalerPage,
   shop,
   products: shop,
   detail,
@@ -1705,7 +1850,7 @@ function render(y = 0) {
   const active =
     progress >= 0 && page !== "pay"
       ? "cart"
-      : ["order", "pay"].includes(page)
+      : ["order", "pay", "signaler"].includes(page)
         ? "orders"
         : ["detail", "demande"].includes(page)
           ? "products"
@@ -2291,6 +2436,100 @@ async function action(id, d = {}) {
     case "signaler":
       signalerOuvert = signalerOuvert === o.number ? "" : o.number;
       break;
+    case "rbOuvrir":
+      signalBrouillon = { numero: o.number, choix: {}, motif: "", photo: "", souhait: "rembourser", detail: "" };
+      page = "signaler";
+      break;
+    case "rbArticle": {
+      const ch = signalBrouillon.choix;
+      if (ch[arg]) delete ch[arg]; else if (lignesCommande(o).some((l) => l.id === arg && l.quantite - dejaDemande(o, arg) > 0)) ch[arg] = 1;
+      y = scrollY;
+      break;
+    }
+    case "rbQte": {
+      const [pid, pas] = arg.split("~");
+      const l = lignesCommande(o).find((x) => x.id === pid);
+      if (l) signalBrouillon.choix[pid] = Math.min(Math.max(1, (signalBrouillon.choix[pid] || 1) + Number(pas)), l.quantite - dejaDemande(o, pid));
+      y = scrollY;
+      break;
+    }
+    case "rbMotif": signalBrouillon.motif = arg; y = scrollY; break;
+    case "rbSouhait": signalBrouillon.souhait = arg; y = scrollY; break;
+    case "rbSansPhoto": signalBrouillon.photo = ""; y = scrollY; break;
+    case "rbEnvoyer": {
+      const b0 = signalBrouillon;
+      if (!b0 || !Object.keys(b0.choix).length || !b0.motif) throw Error(t("Choisissez au moins un article et ce qui s’est passé.", "Choose at least one item and what happened."));
+      const { detail, total_cents, lignes } = estimationSignal(o);
+      const nb = s.orders.reduce((n, x) => n + (x.remboursements || []).filter((r) => r.evenements).length, 0);
+      const maintenant = new Date();
+      (o.remboursements ??= []).unshift({
+        id: crypto.randomUUID().slice(0, 8), numero: "DOK-R-" + String(nb + 1).padStart(4, "0"), statut: "demande",
+        motif: b0.motif, souhait: b0.souhait, detail: b0.detail.trim(), photo: !!b0.photo, carte: CARTE_DEMO,
+        montant_cents: b0.souhait === "livrer" ? 0 : total_cents,
+        lignes: detail.map((x) => ({ ...x, nom: lignes.find((l) => l.id === x.id).p.nom })),
+        limite_reponse: new Date(maintenant.getTime() + 24 * 3600e3).toISOString(),
+        evenements: [{ statut: "demande", le: maintenant.toISOString() }],
+      });
+      signalBrouillon = null;
+      notice(t("Demande envoyée. Notre équipe vous répond sous 24 h.", "Request sent. Our team replies within 24 h."));
+      page = "order";
+      break;
+    }
+    case "rbSim": {
+      const [rid, issue] = arg.split("~");
+      const r = (o.remboursements || []).find((x) => x.id === rid);
+      if (!r) break;
+      const le = (min) => new Date(Date.now() + min * 60e3).toISOString();
+      if (issue === "ok") {
+        const livrer = r.souhait === "livrer";
+        r.evenements.push({ statut: "accepte", le: le(0), message: livrer
+          ? t("Désolés pour ce désagrément. Nous relivrons les articles signalés, sans frais.", "Sorry for the trouble. We will redeliver the reported items, free of charge.")
+          : t("Désolés pour ce désagrément. Nous remboursons les articles signalés, remise comprise.", "Sorry for the trouble. We are refunding the reported items, discount included.") });
+        r.statut = livrer ? "remplace" : "envoye";
+        r.evenements.push({ statut: r.statut, le: le(1) });
+      } else if (issue === "non") {
+        r.statut = "refuse";
+        r.motif_refus = t("remise confirmée", "delivery confirmed");
+        r.message_equipe = t("Le code a été vérifié à la remise et la photo montre les articles. Si quelque chose nous a échappé, dites-le nous : une autre personne relira votre dossier.", "The code was verified at handover and the photo shows the items. If we missed something, tell us: someone else will review your request.");
+        r.evenements.push({ statut: "refuse", le: le(0) });
+      } else if (issue === "verse") {
+        r.statut = "rembourse";
+        r.reference = "re_…" + Math.random().toString(36).slice(2, 6);
+        r.evenements.push({ statut: "rembourse", le: le(0) });
+        const { paye, rembourse } = argentCommande(o);
+        o.paiement = rembourse >= paye ? "refunded" : "partially_refunded";
+      }
+      y = scrollY;
+      break;
+    }
+    case "rbContest": contestOuvert = arg; y = scrollY; break;
+    case "rbContester": {
+      const r = (o.remboursements || []).find((x) => x.id === contestOuvert);
+      if (!r || r.conteste) break;
+      if (!(d.message || "").trim()) throw Error(t("Dites-nous ce qui nous a échappé.", "Tell us what we missed."));
+      r.conteste = true;
+      r.statut = "conteste";
+      r.evenements.push({ statut: "conteste", le: new Date().toISOString() });
+      contestOuvert = "";
+      notice(t("Contestation envoyée. Une autre personne relit votre dossier.", "Appeal sent. Someone else will review your request."));
+      y = scrollY;
+      break;
+    }
+    case "rbCopier": {
+      const r = (o.remboursements || []).find((x) => x.id === arg);
+      if (r) { await navigator.clipboard?.writeText(r.numero).catch(() => {}); notice(t("Numéro copié : ", "Number copied: ") + r.numero, "info"); }
+      y = scrollY;
+      break;
+    }
+    case "rbPartager": {
+      const r = (o.remboursements || []).find((x) => x.id === arg);
+      if (!r) break;
+      const texte = `${t("Reçu de remboursement Dokkal", "Dokkal refund receipt")} ${r.numero} · ${t("commande", "order")} ${o.number} · ${money(r.montant_cents, o.currency)} · •••• ${r.carte || CARTE_DEMO} · ${quandRb(r.evenements.at(-1).le)}`;
+      if (navigator.share) await navigator.share({ text: texte }).catch(() => {});
+      else { await navigator.clipboard?.writeText(texte).catch(() => {}); notice(t("Reçu copié.", "Receipt copied."), "info"); }
+      y = scrollY;
+      break;
+    }
     case "exportData": {
       const donnees = { exporte_le: new Date().toISOString(), profil: s.profile, email: contact || s.email || "", telephone: s.telephone || "", pays: s.pays, langue: s.lang, devise: s.iso, destinataires: s.people, favoris: s.fav, commandes: s.orders };
       const lien = document.createElement("a");
@@ -2608,7 +2847,9 @@ main.addEventListener("invalid", ev => {
     }
   });
 }, true);
+main.addEventListener("input", (ev) => { if (ev.target.name === "rbDetail" && signalBrouillon) signalBrouillon.detail = ev.target.value; });
 main.addEventListener("change", (ev) => {
+  if (ev.target.name === "rbPhoto" && ev.target.files?.[0] && signalBrouillon) { run(async () => { signalBrouillon.photo = await photoDemande(ev.target.files[0]); render(scrollY); }); return; }
   if (ev.target.name !== "demandePhoto" || !ev.target.files?.[0]) return;
   garderBrouillon();
   run(async () => { brouillon.photo = await photoDemande(ev.target.files[0]); render(scrollY); });

@@ -416,6 +416,7 @@ export const cases = {
   motifs: {
     missing: ["Article manquant", "Missing item"],
     damaged: ["Article abîmé", "Damaged item"],
+    wrong: ["Pas le bon produit", "Wrong product"],
     not_received: ["Commande non reçue", "Order not received"],
     other: ["Autre problème", "Other issue"],
   },

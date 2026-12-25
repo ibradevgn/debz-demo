@@ -24,7 +24,7 @@ const driver = params.has("livreur");
 // Réseau lent (24/12/2026) : on applique les styles annoncés dans index.html, et on demande tout de suite
 // tous les fichiers de l'application choisie, en une seule vague au lieu de trois.
 // Ces listes doivent suivre les imports de client.js et tour.js (vérifié par model.test.js).
-const MODULES_CLIENT = ["client.js", "access.js", "catalog.js", "checkout.js", "countries.js", "customer.js", "entry.js", "famille.js", "fiches.js", "formats.js", "legal.js", "mamou.js", "model.js", "pays.js", "support.js", "ui.js"];
+const MODULES_CLIENT = ["client.js", "access.js", "catalog.js", "checkout.js", "countries.js", "customer.js", "entry.js", "famille.js", "fiches.js", "formats.js", "legal.js", "mamou.js", "model.js", "pays.js", "remboursement.js", "support.js", "ui.js"];
 const MODULES_LIVREUR = ["tour.js", "access.js", "catalog.js", "driver.js", "driverAccount.js", "driverEntry.js", "driverHelp.js", "entry.js", "legal.js", "mamou.js", "model.js", "pays.js", "roundViews.js", "rounds.js", "ui.js", "weights.js"];
 for (const href of driver ? MODULES_LIVREUR : MODULES_CLIENT)
   document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
