@@ -3,7 +3,7 @@
 // Pages, scripts et styles (réseau 2G, 24/12/2026) : servis tout de suite depuis le téléphone, puis mis à jour
 // en arrière-plan ; la nouvelle version s'affiche à l'ouverture suivante. Ils sont gardés dès l'installation.
 // L'API (/v1/) n'est jamais gardée.
-const CACHE = "dokkal-v151";
+const CACHE = "dokkal-v153";
 // Fichiers de l'application, gardés dès l'installation (liste vérifiée par model.test.js).
 const COQUILLE = [
   "./", "index.html", "app.webmanifest", "fonts.css", "palette.css", "style.css", "delivery.css", "horizon.css", "boutique.css", "entry.css",

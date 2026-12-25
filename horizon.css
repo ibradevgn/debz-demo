@@ -858,7 +858,8 @@ main .filters button[aria-pressed=true] { background:#58226E; color:#fff; box-sh
 main .filters button[aria-pressed=true]::after { display:none }
 main .filters button { display:inline-flex; align-items:center; gap:5px }
 main .filters button svg { width:15px; height:15px }
-main[data-page="products"] .filters { -webkit-mask-image:linear-gradient(to right,#000 82%,transparent); mask-image:linear-gradient(to right,#000 82%,transparent); padding-right:28px }
+main[data-page="products"] .filters { padding-right:28px }
+main[data-page="products"] .filters.aSuivre { -webkit-mask-image:linear-gradient(to right,#000 82%,transparent); mask-image:linear-gradient(to right,#000 82%,transparent) }
 
 /* Panier vide */
 main .emptyCart button.recommander { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px }
@@ -1495,3 +1496,23 @@ main .rbPack small { display:block; color:#615B64; font-size:12.5px }
 main .rbPack .link { min-height:44px; padding:0 4px; font-weight:700; margin-left:auto }
 main .rbArticle.dansPack { margin-left:18px; position:relative }
 main .rbArticle.dansPack::before { content:""; position:absolute; left:-12px; top:-8px; bottom:50%; width:10px; border-left:2px solid #E6DDEB; border-bottom:2px solid #E6DDEB; border-bottom-left-radius:8px }
+
+/* Onglets de format (5 L | 10 L | 20 L, 10 kg | 25 kg) : piste A « rail lilas », choisie par le fondateur le 25/12/2026.
+   L'ancien choix (blanc sur blanc cassé) n'avait que 1,04:1 de contraste ; le contour prune atteint 10:1 (WCAG 1.4.11). */
+main .formatPicker { background:#F1EAF5; padding:4px; gap:4px }
+main .formatPicker button { color:#4A3F50; font-weight:600; border:1.5px solid transparent }
+main .formatPicker button[aria-pressed=true] { background:#fff; border:1.5px solid #58226E; color:#58226E; font-weight:750; box-shadow:0 1px 3px #2916251f }
+main .formatPicker button:not([aria-pressed=true]):hover { color:#58226E }
+main .formatPicker button:focus-visible { outline:2px solid #58226E; outline-offset:2px }
+main .detail .formatPicker button:not([aria-pressed=true]) .formatPrix { color:#615B64 }
+
+/* Filtres (rayons et Commandes) : piste C choisie par le fondateur le 25/12/2026.
+   Une seule règle dans l'application : lilas et prune veut dire « choisi », prune plein veut dire « bouton d'action ». */
+main .filters button { background:#fff; border:1px solid #D9CDE0; color:#4A3F50; font-weight:600; box-shadow:none }
+main .filters button[aria-pressed=true] { background:#F1EAF5; border:1.5px solid #58226E; color:#58226E; font-weight:700; box-shadow:none }
+main .filters button svg { width:15px; height:15px; flex:none }
+main .filters button[aria-pressed=true] svg:first-child { stroke-width:3 }
+main .filters button:focus-visible { outline:2px solid #58226E; outline-offset:2px }
+main .orderFilters button .compte { background:#F1EAF5; color:#58226E }
+main .orderFilters button[aria-pressed=true] .compte { background:#58226E; color:#fff }
+@media (max-width:359px) { main .orderFilters button svg { display:none } main .orderFilters button { padding-inline:6px } }

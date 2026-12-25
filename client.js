@@ -745,7 +745,7 @@ function shop() {
          )
          .map(
            ([k, v]) =>
-             `<button data-action="filter:${k}" aria-pressed="${category === k}">${k === "fav" ? icon("heart") : ""}${v}</button>`,
+             `<button data-action="filter:${k}" aria-pressed="${category === k}">${category === k ? icon("check") : ""}${k === "fav" ? icon("heart") : ""}${v}</button>`,
          )
          .join(
            "",
@@ -1168,7 +1168,7 @@ function orders() {
     .filter(({o}) => orderFilter === "all" || closedOrder(o) === (orderFilter === "closed"))
     .sort((a,b) => Number(closedOrder(a.o)) - Number(closedOrder(b.o)));
   return `${title}${maj}${bandeau}
-    <div class="filters orderFilters">${filters.map(([key,text]) => `<button data-action="orderFilter:${key}" aria-pressed="${orderFilter===key}">${text}</button>`).join("")}</div>
+    <div class="filters orderFilters">${filters.map(([key,text]) => `<button data-action="orderFilter:${key}" aria-pressed="${orderFilter===key}">${orderFilter===key ? icon("check") : ""}${text}</button>`).join("")}</div>
     ${rows.map(({o,i}) => `<article class="orderCard ${aPayer(o) ? "aPayer" : ""}">${orderOverview(o)}
       <div class="orderActions">${aPayer(o) ? b("payer:" + i, t("Payer ", "Pay ") + amount(o), "wide soft") + (!api ? b("abandon:" + i, t("Annuler cette commande", "Cancel this order"), "link abandon") : "")
         : b("order:"+i, closedOrder(o) ? t("Détails","Details") : t("Suivre ma commande","Track my order"), closedOrder(o) ? "wide soft" : "")}
@@ -1895,6 +1895,12 @@ function render(y = 0) {
     const strip = activeFilter.parentElement;
     strip.scrollLeft = activeFilter.getBoundingClientRect().left - strip.getBoundingClientRect().left
       - (strip.clientWidth - activeFilter.offsetWidth) / 2;
+  }
+  // Le dégradé à droite n'apparaît que s'il reste des rayons à voir (25/12/2026).
+  for (const strip of main.querySelectorAll(".filters")) {
+    const suite = () => strip.classList.toggle("aSuivre", strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2);
+    suite();
+    strip.addEventListener("scroll", suite, { passive: true });
   }
   window.scrollTo(0, y);
   if (page === "cart") main.querySelector(".cartOptions")?.scrollIntoView({block:"nearest"});
