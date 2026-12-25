@@ -549,3 +549,18 @@ main[data-page="products"] .lookup { margin-top:0 }
 .checkoutSum { border-top:1px solid var(--line); padding-top:12px; flex-wrap:wrap }
 .checkoutSum strong { color:var(--brand); font:650 21px var(--display) }
 .routeDay.overdue h2 { color:#873E23 }
+
+/* Cœur des favoris (25/12/2026) : toujours en haut à droite de la carte, « Ajouter » toujours en bas,
+   quelle que soit la hauteur de la carte (riz, pack de deux produits, huile…). */
+.pick:not(:has(.selected)) .pickActions { align-self:stretch; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-end; gap:6px }
+/* Fiche produit : le cœur bien à l'intérieur du coin de la photo, plus collé au bord arrondi. */
+.detail .love { top:24px; right:24px }
+/* Produit déjà au panier : le cœur reste à la même hauteur que sur les autres cartes. */
+.adjustable.pick .pickActions:has(.selected) { align-self:stretch; align-content:space-between }
+/* Petit téléphone, produit au panier : le cœur reste en haut à droite (il passait en bas à gauche). */
+@media(max-width:374px) {
+  .adjustable.pick:has(.selected) { position:relative }
+  .adjustable.pick:has(.selected) .product { padding-right:40px }
+  .adjustable.pick:has(.selected) .love { position:absolute; top:8px; right:8px }
+  .adjustable.pick .pickActions:has(.selected) { justify-content:flex-end }
+}
