@@ -564,3 +564,6 @@ main[data-page="products"] .lookup { margin-top:0 }
   .adjustable.pick:has(.selected) .love { position:absolute; top:8px; right:8px }
   .adjustable.pick .pickActions:has(.selected) { justify-content:flex-end }
 }
+/* Textes coupés (25/12/2026) : la description d'un produit (« Blanc long grain · sac de 50 kg »)
+   passe à la ligne au lieu de finir par « … » : le poids du sac reste toujours visible. */
+.pickInfo small,.item small { white-space:normal; overflow:visible; text-overflow:clip }

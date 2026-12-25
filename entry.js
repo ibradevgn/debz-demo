@@ -8,6 +8,9 @@ const VILLES={US:"New York",CA:"Montréal",FR:"Paris",BE:"Bruxelles",ES:"Madrid"
 // Trois groupes de points qui scintillent à tour de rôle.
 const POINTS=[0,1,2].map(g=>`<g class="etoiles e${g}">`+Array.from({length:150},(_,i)=>{if(i%3!==g)return "";const x=12+(i%25)*12.2,y=14+Math.floor(i/25)*25+((i*37)%9);return (i*53)%7<3?"":`<circle cx="${x.toFixed(1)}" cy="${y}" r="1.3"/>`}).join("")+"</g>").join("");
 const ARC="M62 58Q160-12 256 122";
+// « Qui est derrière Dokkal ? » (25/12/2026). À remplir par le fondateur : son nom tel qu'il veut le montrer
+// et le nom d'une photo placée dans public/ (par exemple "fondateur.webp"). Vides : le logo et « New York · Mamou ».
+export const FONDATEUR = { nom: "", photo: "" };
 export const entryPages = ["unknown","intro","login","code","register","ready","accessHelp","provider","phone"];
 export const demoEmail = "aminata@example.invalid";
 export const cleanCode = value => value.replace(/\D/g,"").slice(0,6);
@@ -56,6 +59,12 @@ export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destin
     </div>
     <h1>${t("Même loin,","Even from afar,")}<br>${t("prenez soin","take care of")}<br><em>${t("des vôtres.","your loved ones.")}</em></h1>
     <p>${t("Riz, huile, sucre… livrés à la porte de vos proches à Mamou.","Rice, oil, sugar… delivered to your loved ones’ door in Mamou.")}</p>
+    <section class="quiDerriere" aria-labelledby="quiDerriereTitre">
+      <h2 id="quiDerriereTitre">${t("Qui est derrière Dokkal&nbsp;?","Who is behind Dokkal?")}</h2>
+      <div class="quiPersonne"><img src="${esc(FONDATEUR.photo || "icon.svg")}" alt=""><div><strong>${esc(FONDATEUR.nom || "Dokkal")}</strong><small>${FONDATEUR.nom ? t("Fondateur · New York","Founder · New York") : "New York · Mamou"}</small></div></div>
+      <p>${t("Une équipe à Mamou achète au marché et livre chez vos proches.","A team in Mamou shops at the market and delivers to your loved ones.")}</p>
+      <ul><li class="rembourse">${t("Remboursé si non livré","Refunded if not delivered")}</li><li>${t("Réponse 8 h – 22 h","Replies 8 am – 10 pm")}</li></ul>
+    </section>
     <ul class="garanties">
       <li>${icon("check")}${t("Livré à la porte","Door delivery")}</li>
       <li>${icon("check")}${t("Photo à la livraison","Delivery photo")}</li>

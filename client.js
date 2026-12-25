@@ -253,16 +253,6 @@ function commentCaMarche() {
     ${etapes.map(([ic, txt], i) => `<div><span class="cmIcone">${icon(ic)}</span><small><i>${i + 1}</i>${txt}</small></div>`).join("")}
   </section>`;
 }
-// Une seule fois : « Vous êtes aux États-Unis · paiement en dollars. Changer ».
-function paysConfirm() {
-  if (s.paysVu || api) return "";
-  const p = paysDe(s.pays);
-  const monnaie = s.iso === "EUR" ? "euros" : s.iso === "GNF" ? t("francs guinéens, par Orange Money", "Guinean francs, by Orange Money") : "dollars";
-  return `<div class="paysConfirm">${drapeau(p[0])}
-    <p>${p[0] === "ZZ" ? t(`Paiement en ${monnaie}, depuis votre pays.`, `Paying in ${monnaie}, from your country.`) : t(`Vous êtes ${p[2]} ${p[1]} · paiement en ${monnaie}.`, `You are in ${p[0] === "US" ? "the " : ""}${p[3]} · paying in ${monnaie}.`)}</p>
-    <button type="button" class="paysChanger" data-action="settings">${t("Changer", "Change")}</button>
-    <button type="button" class="paysOk" data-action="paysOk" aria-label="${t("C’est bon", "That’s right")}">${icon("check")}</button></div>`;
-}
 // « Comme d’habitude » : les dernières courses, recommandées en un appui.
 function habitude() {
   const i = s.orders.findIndex((o) => o.status !== "cancelled" && Object.keys(o.items || {}).length);
@@ -595,7 +585,6 @@ function welcome() {
       ${recipientLine()}
       ${nextSlot(api ? catalogueDays : demoDays(),!api)}
     </section>
-    ${paysConfirm()}
     ${habitude()}
     ${departments()}</div>`;
 }
@@ -2070,9 +2059,6 @@ async function action(id, d = {}) {
       page = "pay";
       break;
     }
-    case "paysOk":
-      s.paysVu = true;
-      break;
     case "signaler":
       signalerOuvert = signalerOuvert === o.number ? "" : o.number;
       break;
