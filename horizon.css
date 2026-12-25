@@ -104,7 +104,7 @@ main[data-view="route"] { --panel:var(--paper) }
     background:linear-gradient(var(--night) 150px,var(--paper) 150px);
     header,.roundTop { color:white; background:var(--night); margin:0 calc(-1 * var(--pad)); padding-inline:var(--pad); border:0 }
     header { height:62px }
-    header img { content:url(debz-blanc.svg) }
+    header img { content:url(dokkal-blanc.svg) }
     header small,.driverAccount,.refresh { color:white; background:var(--glass); border:1px solid var(--rim) }
     .roundTop { padding-block:10px }
     .roundTop h1 { font-weight:630 }
@@ -408,7 +408,7 @@ main[data-page=driver] > .work { padding-top:16px }
 .routeBrand img { width:80px }
 .routeBrand small { font:500 11px/1.6 system-ui; padding:0 7px; border-radius:20px; background:var(--glass); color:white }
 @media(min-width:760px) {
-  .routeBrand img { content:url(debz-entete.svg) }
+  .routeBrand img { content:url(dokkal-entete.svg) }
   .routeBrand small { color:var(--brand); background:var(--accent) }
   .roundTop .dayRing { background:var(--night); border-radius:50% }
 }
@@ -1112,7 +1112,7 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .helpAnswers .etapesAide li::before { content:counter(etape); flex:none; width:24px; height:24px; border-radius:50%; background:#F1EAF5; color:#58226E; display:grid; place-items:center; font:700 13px/1 var(--display) }
 .helpTopics .sujetUrgence, .helpTopics .sujetUrgence svg { color:#B42346 }
 .helpTopics .sujetUrgence[aria-pressed=true] { background:#FCEBEF; border-color:#B42346 }
-.helpIntro .appelDebz, .helpAnswers .appelDebz { background:#fff; color:#58226E; border:1.5px solid #58226E }
+.helpIntro .appelDokkal, .helpAnswers .appelDokkal { background:#fff; color:#58226E; border:1.5px solid #58226E }
 
 /* Compte livreur : disponibilité sur la carte, gains d'abord */
 .driverProfile .identityCard .dispoChip { display:inline-flex; align-items:center; gap:8px; margin-top:12px; min-height:40px; padding:0 14px; border-radius:999px; background:#ffffff1f; color:#fff; border:0; font:600 14px var(--display) }

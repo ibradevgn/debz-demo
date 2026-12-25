@@ -40,8 +40,8 @@ const topics = {
   ]]
 };
 // Numéro guinéen pour appeler Dokkal (sans internet). Vide tant que le fondateur ne l’a pas donné.
-const TELEPHONE_DEBZ_GN = "";
-const appeler = () => TELEPHONE_DEBZ_GN ? `<a class="rideWhatsApp appelDebz" href="tel:${TELEPHONE_DEBZ_GN}">${icon("phone")}Appeler Dokkal</a>` : "";
+const TELEPHONE_DOKKAL_GN = "";
+const appeler = () => TELEPHONE_DOKKAL_GN ? `<a class="rideWhatsApp appelDokkal" href="tel:${TELEPHONE_DOKKAL_GN}">${icon("phone")}Appeler Dokkal</a>` : "";
 const etapes = (r) => Array.isArray(r) ? `<ol class="etapesAide">${r.map(x => `<li>${x}</li>`).join("")}</ol>` : `<p>${r}</p>`;
 const whatsapp = '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17a10 10 0 1 1 3 3L2 22Z"/><path fill="currentColor" stroke="none" d="M8 6.5q-3 2 0 6t7 5q2 0 2.6-2.8L14 13l-1.5 1.4q-2.4-1.3-3.4-3.5L10.5 10 9 6.5Z"/></svg>';
 function contact(m, reason) {

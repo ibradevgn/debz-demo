@@ -28,7 +28,7 @@ let period = "all", filter = "active",
   stale = false;
 const drafts = new Map();
 // Ne conserver que le montant et les indices de produits cochés dans cet onglet.
-const draftKey = "debz.ride.inputs.v1";
+const draftKey = "dokkal.ride.inputs.v1";
 const draftIds = new Map();
 function saveDrafts() {
   if (!api) return;
@@ -70,11 +70,11 @@ const params = new URLSearchParams(location.search);
 const invitation = !api && params.has("invitation");
 const expired = invitation && params.has("expiree");
 const activation = !api && params.has("activation");
-const demoKey = "debz.driver.entered";
+const demoKey = "dokkal.driver.entered";
 let returning = false;
 try { returning = !api && sessionStorage.getItem(demoKey)==="yes"; } catch {}
 const inviteState=params.get("etat") || "pending";
-const progressDraft=accessDraft("debz.driver.steps."+(api?"pilot":"demo"));
+const progressDraft=accessDraft("dokkal.driver.steps."+(api?"pilot":"demo"));
 const savedStep=progressDraft.read();
 let first=true, sentAt=0, attempts=0, resendTimer, codeAddress="", activationState;
 let acceptedHere=false, acceptedAccount="";
@@ -96,7 +96,7 @@ let page = invitation ? "invitation" : activation ? "intro" : returning ? "route
 function newTour() {
   return [
       {
-        numero: "DEBZ-MAM-2026-000001",
+        numero: "DOK-MAM-2026-000001",
         etat: "confirmed",
         revision: 1,
         articles: { "riz-subhada-50": 1 },
@@ -106,7 +106,7 @@ function newTour() {
         lignes: ["1 × Riz Subhada · 50 kg"],
       },
       {
-        numero: "DEBZ-MAM-2026-000002",
+        numero: "DOK-MAM-2026-000002",
         etat: "confirmed",
         revision: 1,
         achatPrevu: 95000,
@@ -195,9 +195,9 @@ function reset() {
 }
 const capabilities = {sound: !!window.AudioContext, vibrate: typeof navigator.vibrate === "function"};
 const prefs = {notify:true,sound:false,vibrate:false,disponible:true};
-const prefKey = "debz.driver.alerts";
+const prefKey = "dokkal.driver.alerts";
 // Accord aux règles : gardé sur le téléphone en attendant le serveur (regles_version, regles_acceptees_le).
-const reglesKey = "debz.driver.regles";
+const reglesKey = "dokkal.driver.regles";
 function accordRegles() {
   if (profile?.regles_acceptees_le) return { date: profile.regles_acceptees_le, version: profile.regles_version };
   try {

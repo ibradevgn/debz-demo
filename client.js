@@ -32,7 +32,7 @@ import {
 const main = document.querySelector("main"),
   alert = document.querySelector("[role=alert]");
 const api = modeApi();
-const key = "debz-demo-v3";
+const key = "dokkal-demo-v3";
 let s = fresh();
 if (!api)
   try {
@@ -43,10 +43,10 @@ if (!s.pays) {
   s.pays = s.currencyChosen ? paysPourDevise(s.iso) : devinerPays();
   if (!s.currencyChosen) s.iso = devisePays(s.pays, api);
 }
-const registration=accessDraft("debz.registration."+(api?"pilot":"demo"));
+const registration=accessDraft("dokkal.registration."+(api?"pilot":"demo"));
 const resume=registration.read();
 let codeAddress="",temporaryName=null;
-const firstKey = "debz.intro.v1";
+const firstKey = "dokkal.intro.v1";
 let firstVisit = !s.profile && !s.entered;
 try { if (localStorage.getItem(firstKey)) firstVisit=false; } catch {}
 let entryOrigin="intro", mode="new", provider="", sentAt=0, attempts=0, resendTimer;
@@ -1584,7 +1584,7 @@ function render(y = 0) {
   main.className = "";
   if (page === "cart") toast.classList.remove("visible");
   main.dataset.page = page;
-  const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil Dokkal", "Dokkal home")}"><img src="debz-entete.svg" alt="Dokkal"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
+  const homeHeader = page === "shop" ? `<header><button class="brand" data-action="shop" aria-label="${t("Accueil Dokkal", "Dokkal home")}"><img src="dokkal-entete.svg" alt="Dokkal"></button><small>${api ? t("Pilote", "Pilot") : t("Démo", "Demo")}</small>
   <button type="button" popovertarget="preferences" class="currency pastille" aria-label="${t("Pays, langue et devise","Country, language and currency")} · ${e(nomPays(s.pays))} · ${t("Français","English")} · ${s.iso}" data-action="settings">
     ${drapeau(s.pays)}${s.iso} ${icon("chevron")}
   </button></header>` : "";
@@ -2080,7 +2080,7 @@ async function action(id, d = {}) {
       const donnees = { exporte_le: new Date().toISOString(), profil: s.profile, email: contact || s.email || "", telephone: s.telephone || "", pays: s.pays, langue: s.lang, devise: s.iso, destinataires: s.people, favoris: s.fav, commandes: s.orders };
       const lien = document.createElement("a");
       lien.href = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" }));
-      lien.download = "debz-mes-donnees.json";
+      lien.download = "dokkal-mes-donnees.json";
       lien.click();
       setTimeout(() => URL.revokeObjectURL(lien.href), 2000);
       notice(t("Fichier téléchargé.", "File downloaded."));

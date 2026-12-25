@@ -1,4 +1,15 @@
 import { natif } from "./natif.js";
+// Nouveau nom (25/12/2026) : ce que le téléphone gardait sous « debz… » passe sous « dokkal… »,
+// une seule fois et avant tout le reste, pour que personne ne perde son panier ni ses réglages.
+for (const memoire of [globalThis.localStorage, globalThis.sessionStorage]) {
+  try {
+    for (const ancien of Object.keys(memoire).filter((k) => k.startsWith("debz"))) {
+      const nouveau = "dokkal" + ancien.slice(4);
+      if (memoire.getItem(nouveau) === null) memoire.setItem(nouveau, memoire.getItem(ancien));
+      memoire.removeItem(ancien);
+    }
+  } catch { /* mémoire indisponible (navigation privée) : rien à transférer */ }
+}
 // L'application installée (Capacitor) a déjà ses fichiers : pas de service worker.
 if ("serviceWorker" in navigator && !natif) navigator.serviceWorker.register("sw.js");
 const params = new URLSearchParams(location.search);

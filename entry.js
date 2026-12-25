@@ -21,7 +21,7 @@ const APPLE='<svg class="logoFournisseur" viewBox="0 0 24 24" aria-hidden="true"
 const GOOGLE='<svg class="logoFournisseur" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.5 7.5l3.2 2.3C7.5 7.7 9.6 6 12 6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 8.3 2.4 5.1 4.5 3.5 7.5z" opacity="0"/><path fill="#FBBC05" d="M2.4 12c0 1.6.4 3.1 1.1 4.5l3.3-2.6C6.6 13.3 6.5 12.7 6.5 12s.1-1.3.3-1.9L3.5 7.5C2.8 8.9 2.4 10.4 2.4 12z"/><path fill="#4285F4" d="M21.2 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.4c-.3 1.4-1.1 2.5-2.3 3.2l3.2 2.5c1.9-1.8 2.9-4.4 2.9-8z"/><path fill="#34A853" d="M12 21.6c2.6 0 4.8-.9 6.3-2.4l-3.2-2.5c-.8.6-1.9 1-3.1 1-2.4 0-4.4-1.6-5.2-3.8l-3.3 2.6c1.6 3.1 4.8 5.1 8.5 5.1z"/></svg>';
 export function entryView({page,api,t,contact,lang,iso,mode,provider,name,destination,terms,pays}) {
   const back = action => btn(action,t("‹ Retour","‹ Back"),"entryLink");
-  const brand = '<img class="entryLogo" src="debz-blanc.svg" alt="Dokkal">';
+  const brand = '<img class="entryLogo" src="dokkal-blanc.svg" alt="Dokkal">';
   const test = api ? t("Pilote local","Local pilot") : t("Démo","Demo");
   const title = (heading,desc)=>`<h1>${heading}</h1><p>${desc}</p>`;
   const progress=mode==="returning" ? "" : provider

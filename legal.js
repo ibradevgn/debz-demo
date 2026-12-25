@@ -2,7 +2,7 @@
 // Une seule source : l'application (Compte) et la page publique legal.html, demandée par Google Play et l'App Store.
 // À faire relire par un juriste avant l'ouverture. Les points marqués « à confirmer » dans DECISIONS.md restent provisoires.
 
-export const VERSION_LEGALE = "2026-12-24"; // à envoyer au serveur comme DEBZ_CONDITIONS
+export const VERSION_LEGALE = "2026-12-24"; // version des conditions, envoyée au serveur avec l’accord du client
 export const DATE_LEGALE = { fr: "24 décembre 2026", en: "December 24, 2026" };
 const WHATSAPP = "+1 929 541 9405";
 const lienWhatsApp = `<a href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">WhatsApp ${WHATSAPP.replaceAll(" ", "\u00a0")}</a>`;

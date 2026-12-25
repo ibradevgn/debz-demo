@@ -41,12 +41,12 @@ export function numeroLivreur(saisie) {
 const guineen = n => /^\+2246\d{8}$/.test(n);
 export const numeroLisible = n => guineen(n) ? `+224 ${n.slice(4,7)} ${n.slice(7,9)} ${n.slice(9,11)} ${n.slice(11)}` : n;
 export const numeroMasque = n => guineen(n) ? `+224 ${n[4]}•• •• •• ${n.slice(11)}` : maskedEmail(n);
-const whatsappDebz = texte => `<a class="entryWa" href="https://wa.me/19295419405?text=${encodeURIComponent(texte)}" target="_blank" rel="noopener noreferrer">${icon("phone")}Écrire à Dokkal sur WhatsApp</a>`;
+const whatsappDokkal = texte => `<a class="entryWa" href="https://wa.me/19295419405?text=${encodeURIComponent(texte)}" target="_blank" rel="noopener noreferrer">${icon("phone")}Écrire à Dokkal sur WhatsApp</a>`;
 export const accessPages = ["commitments","invitation","intro","login","code","permission","reviewDriver","ready","inviteHelp"];
 export function driverEntry({page,api,contact,profile,missions,first,expired,inviteState="pending"}) {
   const badge = api ? "Pilote local" : "Démo";
   const progress=first?steps(["Numéro","Code","Profil","Règles"],["login","code","reviewDriver","commitments"].indexOf(page)):"";
-  const panel = (back,body)=>`<div class="entryBar">${back ? button(back,"‹ Retour","entryLink") : '<img class="entryLogo" src="debz-entete.svg" alt="Dokkal">'}<small>${badge}</small></div>${progress}${body}<div class="entryError" aria-live="assertive"></div>`;
+  const panel = (back,body)=>`<div class="entryBar">${back ? button(back,"‹ Retour","entryLink") : '<img class="entryLogo" src="dokkal-entete.svg" alt="Dokkal">'}<small>${badge}</small></div>${progress}${body}<div class="entryError" aria-live="assertive"></div>`;
   const title = (text,detail)=>`<h1>${text}</h1><p>${detail}</p>`;
   const help = button("inviteHelp","Besoin d’aide ?","entryLink");
   const {name,city}=driverIdentity(missions,api,profile);
@@ -63,7 +63,7 @@ export function driverEntry({page,api,contact,profile,missions,first,expired,inv
         <p class="inviteNote">Si vous n’attendiez pas cette invitation, ignorez ce message.</p>`:
         '<p class="inviteNote">Dokkal peut vérifier votre dossier et vous indiquer la prochaine étape.</p>'));
     case "intro":
-      return `<div class="entryBar"><img class="entryLogo" src="debz-blanc.svg" alt="Dokkal"><small>${badge}</small></div>
+      return `<div class="entryBar"><img class="entryLogo" src="dokkal-blanc.svg" alt="Dokkal"><small>${badge}</small></div>
       <div class="welcomeArt"><img src="ride.svg" alt=""></div>
       <h1>Bienvenue dans<br>l’équipe <em>Dokkal.</em></h1>
       <p>Achetez les courses à Mamou, livrez les familles et gagnez <strong>15 000 GNF</strong> par mission.</p>
@@ -99,7 +99,7 @@ export function driverEntry({page,api,contact,profile,missions,first,expired,inv
     case "inviteHelp":
       return panel("intro",title("Retrouver mon invitation","L’invitation arrive par SMS sur le numéro que vous avez donné à Dokkal.")+
         "<p>Vous ne l’avez pas reçue, le lien a expiré ou votre numéro a changé ? Écrivez-nous : Dokkal vérifie votre accès et vous renvoie l’invitation.</p>"+
-        whatsappDebz("Bonjour Dokkal, je suis livreur et je n’ai pas reçu mon invitation.")+
+        whatsappDokkal("Bonjour Dokkal, je suis livreur et je n’ai pas reçu mon invitation.")+
         "<div class='entryHint'>Dokkal ne vous demandera jamais votre code de connexion.</div>"+button("start","J’ai déjà un accès · Me connecter","wide guest"));
   }
 }

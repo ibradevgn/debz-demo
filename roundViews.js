@@ -55,7 +55,7 @@ function picture(m, j = 0) {
     ? (item.rayon === "packs" ? item.images : item.images.slice(0,1)).map(f => `<img src="${esc(f)}.webp" alt="">`).join("")
     : icon("orders")}</span>`;
 }
-// « DEBZ-MAM-2026-000001 » → « N° 001 » : plus facile à lire et à dire au téléphone.
+// « DOK-MAM-2026-000001 » → « N° 001 » : plus facile à lire et à dire au téléphone.
 export const court = (numero) => "N° " + (String(numero).match(/(\d+)$/)?.[1].replace(/^0+(?=\d{3})/, "") || numero);
 const creneau = (m) => m.creneau ? `<span class="creneau">${icon("clock")}${esc(m.creneau)}</span>` : "";
 // Le livreur est payé par mission (décision du 23/12/2026). Le serveur enverra gain_gnf ; la démo montre 15 000 GNF.
@@ -171,7 +171,7 @@ export function dashboard(list, filter, api, updated, period = "all", profile = 
     [a.proche?.quartier,a.proche?.secteur].join(" ").localeCompare([b.proche?.quartier,b.proche?.secteur].join(" "),"fr"));
   const counter = (key,text,n)=>`<button data-action="count:${key}" ${key==="today"?"":`aria-pressed="${filter===key}"`}><strong>${n}</strong>${text}${key==="fresh" && n ? " ›" : ""}</button>`;
   const day = new Date().toLocaleDateString("fr-FR",{timeZone:"Africa/Conakry",weekday:"long",day:"numeric",month:"long"});
-  return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="debz-blanc.svg" alt="Dokkal"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
+  return `<div class="roundTop"><div>${history ? "" : `<div class="routeBrand"><img src="dokkal-blanc.svg" alt="Dokkal"><small>${api?"Pilote":"Démo"}</small></div>`}<h1>${history?"Historique":name?"Bonjour, "+esc(name):"Bonjour"}</h1>
     ${history?"":`<p>${city ? icon("pin")+esc(city)+" · " : ""}${day}</p>`}${history || disponible ? "" : `<button class="pauseNote" data-action="availability"><i aria-hidden="true"></i>En pause<span>Reprendre ›</span></button>`}</div>${history?"":(gainJour(list,api,progress) ?? ring(progress))}</div>
     <section class="balance">
       ${history ? (() => {

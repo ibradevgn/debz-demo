@@ -105,6 +105,8 @@ main .quantity:not(.selected),main .pickActions .quantity:not(.selected) { backg
 }
 main:not([data-page="driver"]) header small { background:var(--mist);color:var(--secondary) }
 main[data-page="shop"]:has(.welcome) header small { background:#ffffff1f;color:var(--accent) }
+/* Ordinateur : l'en-tête est clair, la pastille « Démo » à côté du logo Dokkal reste lisible (25/12/2026) */
+@media(min-width:760px){ main[data-page="shop"]:has(.welcome) header small { background:var(--accent);color:var(--brand) } }
 main[data-page="shop"] .lookup input::placeholder { color:var(--secondary) }
 @media(max-width:759px) {
   main[data-page="shop"]:has(.welcome) .lookup input { background:#ffffff1f; border-color:#ffffff59; color:white }

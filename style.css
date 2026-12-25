@@ -1051,7 +1051,7 @@ main[aria-busy="true"]::after {
 body:has(.chatSheet[open]) {
   overflow: hidden;
 }
-.debzAvatar {
+.dokkalAvatar {
   display: block;
   width: 32px;
   height: 32px;
@@ -1059,7 +1059,7 @@ body:has(.chatSheet[open]) {
   background: url(icon.svg) center / contain no-repeat;
   pointer-events: none;
 }
-.chatBubble .debzAvatar {
+.chatBubble .dokkalAvatar {
   margin: auto;
   width: 38px;
   height: 38px;
@@ -1271,7 +1271,7 @@ nav [aria-current="page"] svg { color: var(--accent) }
       color: white;
       padding-inline: var(--pad);
     }
-    header img { content: url(debz-blanc.svg) }
+    header img { content: url(dokkal-blanc.svg) }
     header small { background: #ffffff18; color: var(--mist) }
     .currency, .shortcut { color: white }
     .lookup { padding-bottom: 2px }
