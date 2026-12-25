@@ -14,6 +14,10 @@ export function repartirRemise(lignes, remise) {
   return parts;
 }
 
+// Pack : son prix est réparti entre ses produits au prorata de leur prix à l'unité (règle des normes ASC 606 et IFRS 15,
+// « prix de vente spécifique relatif »). La remise du pack se répartit donc aussi : la somme vaut toujours le prix du pack.
+export const repartirPack = (prixPack, composants) => repartirRemise(composants.map((c) => ({ montant: c.prix })), prixPack);
+
 // lignes : toutes les lignes de la commande [{ id, quantite, prix_cents }]
 // choix : { id: quantité concernée } ; livraison : incluse seulement pour les règles R1, R2 et R5.
 export function estimer({ lignes, remise_cents = 0, choix = {}, livraison_cents = 0, avecLivraison = false }) {

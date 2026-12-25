@@ -9,7 +9,7 @@ import { fiches, avertissement } from "./fiches.js";
 import { parrainage, prime, messageParrain } from "./famille.js";
 import { texteLegal, lienLegal } from "./legal.js";
 import { modeApi, urlApi } from "./natif.js";
-import { estimer, remboursable } from "./remboursement.js";
+import { estimer, remboursable, repartirPack } from "./remboursement.js";
 import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
 import {
   fresh,
@@ -1223,13 +1223,20 @@ const etiquettesRb = () => ({
   litige: [t("Litige bancaire en cours", "Bank dispute open"), "gris"],
 });
 const quandRb = (iso) => iso ? new Date(iso).toLocaleString(t("fr-FR", "en-US"), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).replace(/ à |, /, " · ") : "";
+// Un pack est détaillé produit par produit : le client coche celui qui pose problème.
+// Le prix du pack est réparti au prorata des prix à l'unité (repartirPack), au centime près.
 function lignesCommande(o) {
   const cat = api ? products : demoProducts(o.currency || s.iso);
-  return Object.entries(o.items || {}).map(([id, q]) => {
-    const p = cat.find((x) => x.id === id);
-    return p ? { id, quantite: Number(q?.quantity ?? q) || 0, prix_cents: p.amount_cents, p } : null;
-  }).filter((l) => l && l.quantite);
+  return Object.entries(o.items || {}).flatMap(([id, q]) => {
+    const p = cat.find((x) => x.id === id), quantite = Number(q?.quantity ?? q) || 0;
+    if (!p || !quantite) return [];
+    const composants = (p.contenu || []).map((cid) => cat.find((x) => x.id === cid));
+    if (!composants.length || composants.some((c) => !c)) return [{ id, quantite, prix_cents: p.amount_cents, p }];
+    const parts = repartirPack(p.amount_cents, composants.map((c) => ({ prix: c.amount_cents })));
+    return composants.map((c, k) => ({ id: id + ">" + c.id, quantite, prix_cents: parts[k], p: c, pack: p }));
+  });
 }
+const idProduit = (id) => String(id).split(">").pop();
 function argentCommande(o) {
   const dossiers = (o.remboursements || []).filter((r) => r.evenements);
   const somme = (etats) => dossiers.filter((r) => etats.includes(r.statut)).reduce((n, r) => n + r.montant_cents, 0);
@@ -1258,17 +1265,28 @@ function signalerPage() {
   const nb = Object.values(signalBrouillon.choix).reduce((n, q) => n + q, 0);
   const pret = nb > 0 && signalBrouillon.motif;
   const reponse = new Date(Date.now() + 24 * 3600e3).toLocaleString(t("fr-FR", "en-US"), { weekday: "long", hour: "2-digit", minute: "2-digit" });
+  const packsVus = new Set();
   const articles = lignes.map((l) => {
+    let tete = "";
+    if (l.pack && !packsVus.has(l.pack.id)) {
+      packsVus.add(l.pack.id);
+      const membres = lignes.filter((x) => x.pack?.id === l.pack.id);
+      const tous = membres.every((x) => signalBrouillon.choix[x.id] || x.quantite - dejaDemande(o, x.id) <= 0);
+      tete = `<div class="rbPack">${photo(l.pack)}<span><strong>${label(l.pack.nom)}</strong><small>${membres.length} ${t("produits", "items")} · ${l.quantite} × ${money(l.pack.amount_cents, o.currency)} · ${t("cochez seulement ce qui pose problème", "tick only what is wrong")}</small></span>${b("rbPack:" + l.pack.id, tous ? t("Aucun", "None") : t("Tout le pack", "Whole pack"), "link")}</div>`;
+    }
+    return tete + ligneArticle(l);
+  }).join("");
+  function ligneArticle(l) {
     const libre = l.quantite - dejaDemande(o, l.id);
     const q = signalBrouillon.choix[l.id] || 0;
-    if (libre <= 0) return `<div class="rbArticle bloque">${photo(l.p)}<span><strong>${label(l.p.nom)}</strong><small>${t("Déjà dans un dossier", "Already in a request")}</small></span></div>`;
-    return `<div class="rbArticle${q ? " choisi" : ""}"><button type="button" class="rbCase" data-action="rbArticle:${l.id}" aria-pressed="${!!q}" aria-label="${label(l.p.nom)}">${q ? icon("check") : ""}</button>${photo(l.p)}
-      <span><strong>${label(l.p.nom)}</strong><small>${label(l.p.detail)} · ${l.quantite} × ${money(l.prix_cents, o.currency)}${libre < l.quantite ? t(` · ${libre} encore à signaler`, ` · ${libre} left to report`) : ""}</small></span>
+    if (libre <= 0) return `<div class="rbArticle bloque${l.pack ? " dansPack" : ""}">${photo(l.p)}<span><strong>${label(l.p.nom)}</strong><small>${t("Déjà dans un dossier", "Already in a request")}</small></span></div>`;
+    return `<div class="rbArticle${q ? " choisi" : ""}${l.pack ? " dansPack" : ""}"><button type="button" class="rbCase" data-action="rbArticle:${l.id}" aria-pressed="${!!q}" aria-label="${label(l.p.nom)}">${q ? icon("check") : ""}</button>${photo(l.p)}
+      <span><strong>${label(l.p.nom)}</strong><small>${label(l.p.detail)} · ${l.pack ? t("valeur dans le pack : ", "value in the pack: ") + money(l.prix_cents, o.currency) + (l.quantite > 1 ? " × " + l.quantite : "") : l.quantite + " × " + money(l.prix_cents, o.currency)}${libre < l.quantite ? t(` · ${libre} encore à signaler`, ` · ${libre} left to report`) : ""}</small></span>
       ${q && libre > 1 ? `<span class="rbQte"><button type="button" data-action="rbQte:${l.id}~-1" aria-label="${t("Moins", "Less")}">−</button><em>${q} / ${libre}</em><button type="button" data-action="rbQte:${l.id}~1" aria-label="${t("Plus", "More")}">+</button></span>` : ""}</div>`;
-  }).join("");
+  }
   const calcul = detail.length ? `<details class="rbCalcul"><summary>${t("Comment c’est calculé ?", "How is this calculated?")}</summary><dl>${detail.map((d) => {
     const l = lignes.find((x) => x.id === d.id);
-    return `<dt>${d.quantite} × ${label(l.p.nom)}</dt><dd>${money(d.prix_cents, o.currency)}</dd>${d.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(d.part_remise_cents, o.currency)}</dd>` : ""}`;
+    return `<dt>${d.quantite} × ${label(l.p.nom)}${l.pack ? ` <small>(${label(l.pack.nom)})</small>` : ""}</dt><dd>${money(d.prix_cents, o.currency)}</dd>${d.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(d.part_remise_cents, o.currency)}</dd>` : ""}`;
   }).join("")}<dt><strong>${t("Total", "Total")}</strong></dt><dd><strong>${money(total_cents, o.currency)}</strong></dd></dl><p>${t("Les frais de paiement restent à la charge de Dokkal.", "Payment fees are paid by Dokkal.")}</p></details>` : "";
   const livrer = signalBrouillon.souhait === "livrer";
   return `${heading(t("Signaler un problème", "Report a problem"), "order")}
@@ -1325,7 +1343,7 @@ function dossierRemboursement(r, o) {
     const [titre, aide] = texteEtape(r, v, o, actuel);
     return `<li class="${actuel ? "enCours" : v.statut === "refuse" || v.statut === "echec" ? "nonFait" : "fait"}"><span class="rond">${actuel ? "" : icon(v.statut === "refuse" || v.statut === "echec" ? "close" : "check")}</span><h4>${titre}</h4><time>${quandRb(v.le)}</time>${aide ? `<p>${aide}</p>` : ""}${v.message ? `<blockquote>« ${e(v.message)} »<small>${t("L’équipe Dokkal", "The Dokkal team")}</small></blockquote>` : ""}</li>`;
   }).join("") + futurs.map((f) => `<li class="avenir"><span class="rond"></span><h4>${f === "rembourse" ? t("Remboursé", "Refunded") : f === "remplace" ? t("Nouvelle livraison", "Redelivery") : t("Accepté", "Accepted")}</h4><p>${t("Nous vous prévenons dès que c’est fait.", "We will let you know as soon as it’s done.")}</p></li>`).join("");
-  const lignes = r.lignes.map((l) => `<div class="rbLigne">${photo(l.p || products.find((x) => x.id === l.id) || {})}<span>${l.quantite} × ${label(l.nom)}<small>${e(cases.motifs[r.motif]?.[t(0, 1)] || "")}${r.photo ? t(" · photo jointe", " · photo attached") : ""}</small></span>${r.souhait === "livrer" ? "" : `<b>${money(l.montant_cents, o.currency)}</b>`}</div>`).join("");
+  const lignes = r.lignes.map((l) => `<div class="rbLigne">${photo(products.find((x) => x.id === idProduit(l.id)) || {})}<span>${l.quantite} × ${label(l.nom)}${l.pack ? `<small>${t("du ", "from ")}${label(l.pack)}</small>` : ""}<small>${e(cases.motifs[r.motif]?.[t(0, 1)] || "")}${r.photo ? t(" · photo jointe", " · photo attached") : ""}</small></span>${r.souhait === "livrer" ? "" : `<b>${money(l.montant_cents, o.currency)}</b>`}</div>`).join("");
   const remise = typeof o.remise === "string" ? quandRb(o.remise) : "";
   const refus = r.statut !== "refuse" && r.statut !== "conteste" ? "" : `<div class="rbMotif"><h5>${t("Motif : ", "Reason: ")}${e(r.motif_refus)}</h5><p>${e(r.message_equipe)}</p></div>
     <div class="rbPreuves"><span>${icon("check")}<span>${t("Code vérifié", "Code verified")}<small>${remise || t("à la remise", "at handover")}</small></span></span><span>${icon("camera")}<span>${t("Photo de remise", "Handover photo")}<small>${t("avec l’accord du proche", "with the relative’s consent")}</small></span></span></div>
@@ -1335,7 +1353,7 @@ function dossierRemboursement(r, o) {
   const recu = r.statut !== "rembourse" ? "" : `<div class="rbSucces"><span>${icon("check")}</span><strong>${money(r.montant_cents, o.currency)}</strong><p>${t("Remboursé le ", "Refunded on ")}${quandRb(r.evenements.at(-1).le)}${t(" sur votre carte •••• ", " to your card •••• ")}${r.carte || CARTE_DEMO}.<br>${t("Il apparaît en général sous 5 à 10 jours ouvrés.", "It usually shows within 5 to 10 business days.")}</p></div>
     <details class="rbRecu"><summary>${t("Reçu de remboursement", "Refund receipt")}</summary><dl>
       <dt>${t("Dossier", "Request")}</dt><dd>${e(r.numero)}</dd><dt>${t("Commande", "Order")}</dt><dd>${e(o.number)}</dd>
-      ${r.lignes.map((l) => `<dt>${l.quantite} × ${label(l.nom)}</dt><dd>${money(l.prix_cents, o.currency)}</dd>${l.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(l.part_remise_cents, o.currency)}</dd>` : ""}`).join("")}
+      ${r.lignes.map((l) => `<dt>${l.quantite} × ${label(l.nom)}${l.pack ? ` <small>(${label(l.pack)})</small>` : ""}</dt><dd>${money(l.prix_cents, o.currency)}</dd>${l.part_remise_cents ? `<dt>${t("Part de la remise", "Share of the discount")}</dt><dd>− ${money(l.part_remise_cents, o.currency)}</dd>` : ""}`).join("")}
       <dt>${t("Carte", "Card")}</dt><dd>•••• ${r.carte || CARTE_DEMO}</dd><dt>${t("Référence", "Reference")}</dt><dd>${e(r.reference || "—")}</dd>
       <dt class="fort">${t("Remboursé", "Refunded")}</dt><dd class="fort ok">${money(r.montant_cents, o.currency)}</dd>
       <dt>${t("Payé", "Paid")}</dt><dd>${money(o.total_cents, o.currency)}</dd><dt>${t("Reste de la commande", "Order balance")}</dt><dd>${money(argentCommande(o).reste, o.currency)}</dd></dl>
@@ -2459,6 +2477,13 @@ async function action(id, d = {}) {
       y = scrollY;
       break;
     }
+    case "rbPack": {
+      const membres = lignesCommande(o).filter((l) => l.pack?.id === arg && l.quantite - dejaDemande(o, l.id) > 0);
+      const tous = membres.every((l) => signalBrouillon.choix[l.id]);
+      for (const l of membres) if (tous) delete signalBrouillon.choix[l.id]; else signalBrouillon.choix[l.id] = l.quantite - dejaDemande(o, l.id);
+      y = scrollY;
+      break;
+    }
     case "rbMotif": signalBrouillon.motif = arg; y = scrollY; break;
     case "rbSouhait": signalBrouillon.souhait = arg; y = scrollY; break;
     case "rbSansPhoto": signalBrouillon.photo = ""; y = scrollY; break;
@@ -2472,7 +2497,7 @@ async function action(id, d = {}) {
         id: crypto.randomUUID().slice(0, 8), numero: "DOK-R-" + String(nb + 1).padStart(4, "0"), statut: "demande",
         motif: b0.motif, souhait: b0.souhait, detail: b0.detail.trim(), photo: !!b0.photo, carte: CARTE_DEMO,
         montant_cents: b0.souhait === "livrer" ? 0 : total_cents,
-        lignes: detail.map((x) => ({ ...x, nom: lignes.find((l) => l.id === x.id).p.nom })),
+        lignes: detail.map((x) => { const l = lignes.find((y) => y.id === x.id); return { ...x, nom: l.p.nom, pack: l.pack?.nom || "" }; }),
         limite_reponse: new Date(maintenant.getTime() + 24 * 3600e3).toISOString(),
         evenements: [{ statut: "demande", le: maintenant.toISOString() }],
       });
