@@ -90,9 +90,10 @@ export function driverAccount({page,missions,api,token,contact,prefs,period,capa
       <p id="alertPreview" role="status"></p>`;
     case "availability": return heading("Ma disponibilité") +
       info("Informer Dokkal","Choisissez le message à préparer dans WhatsApp. Seule l’équipe Dokkal peut confirmer un changement d’affectation. Vos missions actuelles restent dans votre tournée.") +
-      `<p class="dispoActuelle">Votre état : <strong>${dispo ? "Disponible" : "En pause"}</strong></p>` +
-      ["Je suis disponible pour de nouvelles missions.","Je souhaite suspendre les nouvelles affectations."].map((text,i)=>
-        `<a class="rideWhatsApp${(i===0)===dispo ? " discret" : ""}" data-dispo="${i?0:1}" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour Dokkal, "+text)}">${icon("phone")}${i?"Me mettre en pause":"Je suis disponible"}</a>`).join("");
+      // L'état actuel est affiché comme une carte ; un seul bouton propose le changement (25/12/2026).
+      `<div class="etatDispo ${dispo ? "ok" : "pause"}" role="status"><span class="point" aria-hidden="true"></span><span><strong>${dispo ? "Disponible" : "En pause"}</strong><small>${dispo ? "Vous recevez de nouvelles missions." : "Vous ne recevez plus de nouvelles missions."}</small></span></div>` +
+      [["Je souhaite suspendre les nouvelles affectations.","Me mettre en pause",0],["Je suis disponible pour de nouvelles missions.","Redevenir disponible",1]].filter(([, , v]) => !!v !== dispo).map(([text,label,v])=>
+        `<a class="rideWhatsApp" data-dispo="${v}" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405?text=${encodeURIComponent("Bonjour Dokkal, "+text)}">${icon("phone")}${label}</a>`).join("");
     case "security": return heading("Sécurité du compte") +
       info("Protéger mon accès","Gardez votre code de connexion confidentiel. Sur un appareil partagé, déconnectez-vous après la tournée.")+
       info("Code de remise","Saisissez-le uniquement sur place pour la commande concernée. Ne l’envoyez jamais par messagerie.") + (api?auth:"");

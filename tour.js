@@ -372,7 +372,7 @@ function variance() {
     ? ""
     : !diff
       ? "Écart : 0 GNF · Budget respecté"
-      : (diff > 0 ? "Dépassement de " : "Économie de ") + gnf(Math.abs(diff));
+      : (diff > 0 ? "Payé " + gnf(diff) + " de plus que le budget" : "Payé " + gnf(-diff) + " de moins que le budget");
 }
 async function sync(silent = false) {
   if (!api || !token) return;
@@ -592,7 +592,7 @@ async function perform(action, data) {
 
       if(data.code!=="482916"){attempts++; throw Error("Code incorrect. Vérifiez les six chiffres.");}
       missions=newTour();
-      profile={identifiant:"DBZ-LV-0001",telephone:"+224 ••• •• •• ••"};
+      profile={identifiant:"DOK-LV-0001",telephone:"+224 ••• •• •• ••"};
       codeAddress="";
     }
     first=needsActivation(activationState,api ? acceptedAccount===contact : (returning || acceptedHere));

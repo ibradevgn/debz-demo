@@ -25,7 +25,7 @@ main.entry[data-page]{min-height:100dvh;padding:calc(14px + env(safe-area-inset-
 .entryHint{border-radius:12px;padding:12px}
 .entryOtp{display:block;position:relative;margin-top:8px}
 .entryOtp>span{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.entryOtp i{display:grid;place-items:center;font:600 24px var(--display);background:white;height:55px;border:1px solid #bbb1c1;border-radius:12px}
+.entryOtp i{display:grid;place-items:center;font:600 24px var(--display);background:white;height:55px;border:1px solid #8E8396;border-radius:12px}
 .entryOtp input{position:absolute;inset:0;opacity:0;height:100%;cursor:text}
 .entryOtp:focus-within i{border-color:var(--brand)}
 .entryOtp:focus-within i.current{outline:2px solid var(--brand)}

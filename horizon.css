@@ -1072,7 +1072,7 @@ main .sessionCompte button.supprimerCompte { display:block; margin:8px auto 0; m
 .creneau svg { width:15px; height:15px }
 .mission > .creneau { margin:-4px 0 10px }
 .mission #variance[data-ton="depasse"] { color:#AE294E; font-weight:700 }
-.mission #variance[data-ton="economie"] { color:#006B57; font-weight:600 }
+.mission #variance[data-ton="economie"] { color:#7A4E00; font-weight:700 }
 .mission .manque { margin:12px 0 0; font-size:14px; color:#7A4E00; font-weight:600 }
 .mission .manque:empty { display:none }
 .mission button.incomplet { opacity:.55 }
@@ -1325,7 +1325,7 @@ main .rbArticle > span:not(.photos):not(.rbQte) { flex:1; min-width:0; font-size
 main .rbArticle strong { display:block; font-weight:650 }
 main .rbArticle small { display:block; color:#615B64; font-size:12.5px }
 main .rbCase { width:44px; height:44px; margin:-6px -4px -6px -6px; flex:none; display:grid; place-items:center; border:0; background:none; cursor:pointer }
-main .rbCase::before { content:""; grid-area:1/1; width:22px; height:22px; border-radius:7px; border:2px solid #BBB1C1; background:#fff }
+main .rbCase::before { content:""; grid-area:1/1; width:22px; height:22px; border-radius:7px; border:2px solid #8E8396; background:#fff }
 main .rbCase[aria-pressed="true"]::before { background:#58226E; border-color:#58226E }
 main .rbCase svg { grid-area:1/1; width:14px; height:14px; color:#fff; stroke-width:3; position:relative }
 main .rbQte { display:flex; align-items:center; border:1.5px solid #58226E; border-radius:18px; flex:none }
@@ -1443,9 +1443,10 @@ main .parrain button.copier { min-height:44px }
 .ongletsLegal button { min-height:44px }
 .notifLivraison button.ecouterMerci { min-height:44px; padding:0 14px }
 /* Cases à cocher : le texte reste aligné à droite de la case, sur toutes les lignes */
-main label.check { display:grid !important; grid-template-columns:22px 1fr; align-items:start; gap:10px; min-height:44px; padding:10px 0; font-weight:600; line-height:1.4 }
-main label.check input[type="checkbox"] { width:22px; height:22px; margin:0; position:static }
-main label.check > span { display:block }
+/* Limité à l'application client (case + <span> de texte). L'application livreur a sa propre mise en page (case, photo, texte). */
+main:not([data-page="driver"]) label.check { display:grid !important; grid-template-columns:22px 1fr; align-items:start; gap:10px; min-height:44px; padding:10px 0; font-weight:600; line-height:1.4 }
+main:not([data-page="driver"]) label.check input[type="checkbox"] { width:22px; height:22px; margin:0; position:static }
+main:not([data-page="driver"]) label.check > span { display:block }
 /* Bulle WhatsApp : à gauche sur les listes de produits, pour ne plus cacher « + Ajouter » */
 main.chatDock:is([data-page="shop"], [data-page="products"]) ~ .chatBubble { right:auto; left:calc((100% - min(100%, var(--shell))) / 2 + 16px) }
 main.chatDock:is([data-page="shop"], [data-page="products"]) ~ .chatBubble[data-hint]::before { right:auto; left:calc(100% + 8px) }
@@ -1516,3 +1517,38 @@ main .filters button:focus-visible { outline:2px solid #58226E; outline-offset:2
 main .orderFilters button .compte { background:#F1EAF5; color:#58226E }
 main .orderFilters button[aria-pressed=true] .compte { background:#58226E; color:#fff }
 @media (max-width:359px) { main .orderFilters button svg { display:none } main .orderFilters button { padding-inline:6px } }
+
+/* Application livreur — audit du 25/12/2026 : lecture en plein soleil, gestes en mouvement, même règle « choisi » que le client */
+/* Texte secondaire plus foncé (7,9:1 au lieu de 6,3:1) : lisible dehors, au soleil */
+main[data-page="driver"] { --muted:#4F4955; --secondary:#4F4955 }
+/* Plus aucun texte sous 13 px dans le travail du livreur */
+main[data-page="driver"] .routeBrand small, main[data-page="driver"] .rideCounts button, main[data-page="driver"] b.status,
+main[data-page="driver"] .syncInfo, main[data-page="driver"] .missionHead small, main[data-page="driver"] .row > small,
+main[data-page="driver"] .row small, main[data-page="driver"] .gainsStats div, main[data-page="driver"] .accountRow small { font-size:13px }
+main[data-page="driver"] b.status { padding:4px 10px }
+/* Zones tactiles de 48 px (norme Android) : le livreur tape souvent en marchant ou sur sa moto à l'arrêt */
+main[data-page="driver"] .work :is(button, a.rideWhatsApp, .accountRow, summary) { min-height:48px }
+main[data-page="driver"] .mission label.check { min-height:56px; padding:10px 12px; gap:12px; font-size:15px }
+main[data-page="driver"] .mission label.check input[type="checkbox"] { width:26px; height:26px; flex:none; accent-color:#58226E }
+main[data-page="driver"] .mission .check > span:not(.parcelPic) { flex:1 }
+/* Onglets de période (Aujourd'hui · Cette semaine · Toutes) : rail lilas, choix blanc à contour prune, comme les formats */
+main[data-page="driver"] .driverFilters { background:#F1EAF5; border:0; border-radius:16px; padding:4px; gap:4px }
+main[data-page="driver"] .driverFilters button { min-height:44px; font-size:14px; color:#4A3F50; font-weight:600; border:1.5px solid transparent; border-radius:13px; background:transparent }
+main[data-page="driver"] .driverFilters [aria-pressed=true] { background:#fff; color:#58226E; font-weight:750; border-color:#58226E; box-shadow:0 1px 3px #2916251f }
+main[data-page="driver"] .driverFilters [aria-pressed=true]::after { display:none }
+/* Langue du proche, sur sa propre ligne */
+main[data-page="driver"] .langueProche { display:inline-block; margin-top:4px; font-size:14px }
+/* Ma disponibilité : l'état actuel en carte, un seul bouton pour le changer */
+main[data-page="driver"] .etatDispo { display:flex; align-items:center; gap:12px; margin:14px 0; padding:14px 16px; border-radius:16px; border:1px solid #E8E5E9; background:#fff }
+main[data-page="driver"] .etatDispo .point { width:14px; height:14px; border-radius:50%; flex:none; background:#1E9E6A; box-shadow:0 0 0 5px #1E9E6A26 }
+main[data-page="driver"] .etatDispo.pause .point { background:#E3A500; box-shadow:0 0 0 5px #E3A50033 }
+main[data-page="driver"] .etatDispo strong { display:block; font:700 17px var(--display); color:#241F26 }
+main[data-page="driver"] .etatDispo small { display:block; font-size:14px; color:#4F4955 }
+main[data-page="driver"] .work a.refuserMission { display:inline-flex; align-items:center; justify-content:center; min-height:48px }
+main[data-page="driver"] .mission label.check { flex-wrap:nowrap; align-items:center; line-height:1.35 }
+
+/* Harmonie des couleurs (25/12/2026) */
+/* Avertissement « Surprise » côté livreur : même ambre que tous les avertissements de Dokkal (au lieu de brun sur pêche) */
+main[data-page="driver"] .mission .caution { color:#7A4E00; background:#FFF3D6; border:1px solid #F3DFA8 }
+/* Étapes de l'Aide : police et encre de l'application (au lieu de system-ui et d'un violet presque noir) */
+.helpAnswers .etapesAide li { font-family:var(--body); color:#241F26 }

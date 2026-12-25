@@ -217,7 +217,7 @@ function recipient(p,state) {
   if (!p) return "";
   const map = safeMap(p.position);
   return `<section class="recipient"><h2>${icon("pin")}${esc(p.nom)}</h2>
-    <p>${area(p)}<br>${esc(p.repere)}${p.langue ? " · "+esc(p.langue) : ""}</p>
+    <p>${area(p)}<br>${esc(p.repere)}${p.langue ? `<br><span class="langueProche">Langue : <b>${esc(p.langue)}</b></span>` : ""}</p>
     ${call(p.tel,"Appeler le destinataire")}${call(p.telBis,"Autre numéro")}
     ${map ? `<a href="${esc(map)}" target="_blank" rel="noopener noreferrer">Voir le repère sur la carte ↗</a>` : ""}
     ${p.surprise ? '<p class="caution">Surprise · Gardez le contenu et le nom de l’expéditeur secrets jusqu’à la remise. Ne révélez pas le prix.</p>' : ""}
@@ -228,7 +228,7 @@ function shopping(m,d,api) {
   return `${d.restored ? "<p class=rideHint>Brouillon repris. Vérifiez les articles et le montant, puis ajoutez le reçu.</p>" : ""}<div class="cost">Budget prévu<strong>${gnf(m.achatPrevu)}</strong></div>
     <label>Montant payé en GNF<input name="montant" inputmode="numeric" required placeholder="Montant inscrit sur le reçu" value="${esc(d.montant)}"></label>
     <p id="variance" role="status"></p>
-    <div id="approval" hidden>Tout écart exige l’accord de Dokkal avant validation.
+    <div id="approval" hidden>Le montant ne correspond pas au budget : demandez l’accord de Dokkal avant de valider.
     <a class="support" target="_blank" rel="noopener noreferrer" href="https://wa.me/19295419405">Demander une autorisation ↗</a></div>
     <label class="receipt">${icon("camera")}<span id="receiptLabel">${d.recu?"Reprendre la photo":"Ajouter la photo du reçu"}</span><input type="file" name="recu" accept="image/*" ${api&&!d.recu?"required":""}></label>
     <img class="receiptPreview" alt="Aperçu du reçu" ${d.recu?'src="'+esc(d.recu)+'"':"hidden"}>
