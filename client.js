@@ -518,6 +518,24 @@ function cardDetail(p) {
 const WHATSAPP_DOKKAL = "19295419405";
 let brouillon = { quoi: "", quantite: "", proche: "", vocal: null, vocalDuree: 0, photo: "" };
 let enregistreur = null, debutVocal = 0, arretVocal;
+// Protection de l'essai (25/12/2026) : tant que le serveur ne connaît pas /v1/demandes,
+// la demande part sur WhatsApp avec le message déjà écrit. Le serveur prend le relais tout seul dès qu'il répond.
+let demandesServeur = false;
+async function verifierDemandes() {
+  if (!api) return;
+  try {
+    const r = await fetch(urlApi("demandes"), { headers: token ? { Authorization: "Bearer " + token } : {}, signal: AbortSignal.timeout(8000) });
+    demandesServeur = r.status !== 404 && r.status !== 405 && r.status < 500;
+  } catch { demandesServeur = false; }
+}
+const demandesEnLigne = () => api && token && demandesServeur;
+function messageDemande() {
+  const pour = s.people[Number(brouillon.proche)] ? nickname(s.people[Number(brouillon.proche)]) : "";
+  const joint = [brouillon.vocal ? t("un vocal", "a voice note") : "", brouillon.photo ? t("une photo", "a photo") : ""].filter(Boolean).join(t(" et ", " and "));
+  return t(`Bonjour Dokkal, je cherche : ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", pour " + pour : ""}.${joint ? ` Je vous envoie aussi ${joint} juste après.` : ""}`,
+    `Hello Dokkal, I am looking for: ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", for " + pour : ""}.${joint ? ` I will also send ${joint} right after.` : ""}`);
+}
+const ouvrirWhatsApp = () => window.open(`https://wa.me/${WHATSAPP_DOKKAL}?text=${encodeURIComponent(messageDemande())}`, "_blank", "noopener");
 function majuscule(v = "") { return v.charAt(0).toUpperCase() + v.slice(1); }
 function produitDemande(d) {
   return { id: "demande-" + d.id, nom: majuscule(d.quoi) || t("Produit demandé", "Requested product"), detail: d.quantite || "", rayon: "demandes",
@@ -559,10 +577,11 @@ function demandePage() {
     </form>
     ${b("demandeWhatsApp", icon("phone") + t("Ou demander sur WhatsApp", "Or ask on WhatsApp"), "wide demandeWa")}
     <p class="demandeNote">${t("Réponse sous 24 h · Aucun paiement maintenant", "Reply within 24 h · No payment now")}</p>
-    ${api ? "" : `<small class="demoNote">${t("Démo : la demande reste sur ce téléphone, rien n’est envoyé.", "Demo: the request stays on this phone, nothing is sent.")}</small>`}`;
+    ${!api ? `<small class="demoNote">${t("Démo : la demande reste sur ce téléphone, rien n’est envoyé.", "Demo: the request stays on this phone, nothing is sent.")}</small>`
+      : demandesEnLigne() ? "" : `<small class="demoNote">${t("Pour l’instant, « Envoyer ma demande » ouvre WhatsApp avec votre message déjà écrit.", "For now, “Send my request” opens WhatsApp with your message already written.")}</small>`}`;
 }
 function demandesPage() {
-  const etats = { recherche: [t("On cherche à Mamou…", "Searching in Mamou…"), "recherche"], trouve: [t("Trouvé à Mamou", "Found in Mamou"), "trouve"], introuvable: [t("Introuvable à Mamou", "Not found in Mamou"), "introuvable"] };
+  const etats = { recherche: [t("On cherche à Mamou…", "Searching in Mamou…"), "recherche"], trouve: [t("Trouvé à Mamou", "Found in Mamou"), "trouve"], introuvable: [t("Introuvable à Mamou", "Not found in Mamou"), "introuvable"], whatsapp: [t("Envoyée sur WhatsApp · réponse là-bas", "Sent on WhatsApp · reply there"), "recherche"] };
   const quand = (iso) => iso ? new Date(iso).toLocaleDateString(s.lang, { day: "numeric", month: "long" }) : "";
   const cartes = s.demandes.map((d) => {
     const [texte, cls] = etats[d.statut] || etats.recherche;
@@ -1869,15 +1888,13 @@ async function action(id, d = {}) {
       category = "fav";
       break;
     case "demander":
+      await verifierDemandes();
       brouillon = { quoi: query || "", quantite: "", proche: s.selectedPerson >= 0 && s.people[s.selectedPerson] ? String(s.selectedPerson) : "", vocal: null, vocalDuree: 0, photo: "" };
       page = "demande";
       break;
     case "demandeWhatsApp": {
       garderBrouillon();
-      const pour = s.people[Number(brouillon.proche)] ? nickname(s.people[Number(brouillon.proche)]) : "";
-      const texte = t(`Bonjour Dokkal, je cherche : ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", pour " + pour : ""}.`,
-        `Hello Dokkal, I am looking for: ${brouillon.quoi || "…"}${brouillon.quantite ? ", " + brouillon.quantite : ""}${pour ? ", for " + pour : ""}.`);
-      window.open(`https://wa.me/${WHATSAPP_DOKKAL}?text=${encodeURIComponent(texte)}`, "_blank", "noopener");
+      ouvrirWhatsApp();
       y = scrollY;
       break;
     }
@@ -1921,6 +1938,14 @@ async function action(id, d = {}) {
         throw Error(t("Écrivez le produit, ou ajoutez un vocal ou une photo.", "Write the product, or add a voice note or a photo."));
       const proche = s.people[Number(brouillon.proche)];
       const nouvelle = { quoi: brouillon.quoi, quantite: brouillon.quantite, proche: proche ? nickname(proche) : "" };
+      if (api && !demandesEnLigne()) {
+        ouvrirWhatsApp();
+        s.demandes.unshift({ ...nouvelle, id: "wa-" + Date.now().toString(36), statut: "whatsapp", cree_le: new Date().toISOString(), vocal: !!brouillon.vocal, photo: !!brouillon.photo });
+        brouillon = { quoi: "", quantite: "", proche: "", vocal: null, vocalDuree: 0, photo: "" };
+        notice(t("WhatsApp s’ouvre avec votre demande. Envoyez le message : notre équipe vous répond là-bas.", "WhatsApp opens with your request. Send the message: our team replies there."));
+        page = "demandes";
+        break;
+      }
       if (api) {
         const r = await request("demandes", { ...nouvelle, proche: proche ? { surnom: nickname(proche), quartier: proche.quartier || "" } : null,
           vocal: brouillon.vocal ? await lireDataUrl(brouillon.vocal) : null, photo: brouillon.photo || null, langue: s.lang });
@@ -1932,7 +1957,7 @@ async function action(id, d = {}) {
       break;
     }
     case "demandes":
-      if (api && token) s.demandes = (await request("demandes")).demandes || s.demandes;
+      if (demandesEnLigne()) s.demandes = [...((await request("demandes")).demandes || []), ...s.demandes.filter((x) => x.statut === "whatsapp")];
       products = avecDemandes(products);
       page = "demandes";
       break;
@@ -2630,6 +2655,7 @@ main.oninput = (ev) => {
 };
 async function loadCatalogue() {
     catalogueFailed = true;
+    verifierDemandes();
     const r = await request("catalogue");
     catalogueDays = availableDays(r.dates);
     const rank = new Map(catalog.map((p,i)=>[p.id,i]));
