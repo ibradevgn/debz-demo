@@ -344,9 +344,9 @@ function observerRamadan() {
   suiviRamadan.observe(carte);
 }
 const check = (id, text, val = false) =>
-  `<label class="check"><input type="checkbox" name="${id}" ${val ? "checked" : ""}>${text}</label>`;
+  `<label class="check"><input type="checkbox" name="${id}" ${val ? "checked" : ""}><span>${text}</span></label>`;
 const select = (name, text, values, value) =>
-  `<label>${text}<select name="${name}" required>${values.map(([id, title]) => `<option value="${e(id)}" ${id === value ? "selected" : ""}>${title}</option>`).join("")}</select></label>`;
+  `<label>${text}<select name="${name}" required>${values.some(([id]) => id === value) ? "" : `<option value="" selected disabled>${t("Choisir dans la liste", "Choose from the list")}</option>`}${values.map(([id, title]) => `<option value="${e(id)}" ${id === value ? "selected" : ""}>${title}</option>`).join("")}</select></label>`;
 const total = () => sum(products, s.cart);
 // ton : "ok" (réussite, coche verte), "info" (pastille mauve), "erreur" (pastille rouge).
 const notice = (text, ton = "ok") => {
@@ -731,9 +731,9 @@ function welcome() {
 const apresProduits = () => `<div class="apresProduits">${ramadan()}${commentCaMarche()}</div>`;
 function shop() {
   const home = page === "shop";
-  return `<div class="lookup">${icon("search")}<input type="search" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"></div>
+  return `<div class="lookup">${icon("search")}<input type="search" aria-label="${t("Recherche", "Search")}" placeholder="${t("Chercher un produit", "Search products")}" value="${e(query)}"><button type="button" class="aideEntete" data-action="aideContact" aria-label="${t("Aide et WhatsApp", "Help and WhatsApp")}">${icon("help")}<span>${t("Aide", "Help")}</span></button></div>
  ${home ? welcome() : ""}
- <div class="section-title"><h2>${home ? (query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")) : t("Produits", "Products")}</h2>${home && !query ? b("products", t(`Voir les ${products.filter((p) => !p.demande).length} ›`, `See all ${products.filter((p) => !p.demande).length} ›`), "link") : ""}</div>
+ ${home ? `<h1 class="pourLecteur">${t("Dokkal · courses livrées à Mamou", "Dokkal · groceries delivered in Mamou")}</h1>` : ""}<div class="section-title">${home ? `<h2>${query ? t("Résultats", "Results") : t("Les essentiels", "Essentials")}</h2>` : `<h1>${t("Produits", "Products")}</h1>`}${home && !query ? b("products", t(`Voir les ${products.filter((p) => !p.demande).length} ›`, `See all ${products.filter((p) => !p.demande).length} ›`), "link") : ""}</div>
  ${
    home
      ? ""
@@ -1448,7 +1448,7 @@ function order() {
     </article>
     <section class="aideCommande"><h3>${t("Un souci avec cette commande ?", "A problem with this order?")}</h3>
       <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
-      <div class="aideBoutons"><a class="aideWa" href="${e(waUrl)}" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a>${(paid || done) && (api || !limiteSignal(o) || limiteSignal(o) > new Date()) ? `<button type="button" class="aideSignaler" data-action="${api ? "signaler" : "rbOuvrir"}" aria-expanded="${signalerOuvert === o.number}">${icon("alerts")}${t("Signaler", "Report")}</button>` : ""}</div>
+      <div class="aideBoutons"><a class="aideWa" href="${e(waUrl)}" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a>${(api ? paid || done : done && (!limiteSignal(o) || limiteSignal(o) > new Date())) ? `<button type="button" class="aideSignaler" data-action="${api ? "signaler" : "rbOuvrir"}" aria-expanded="${signalerOuvert === o.number}">${icon("alerts")}${t("Signaler", "Report")}</button>` : ""}</div>
       ${!api && done && limiteSignal(o) && limiteSignal(o) <= new Date() ? `<small class="rbNote">${t("Le délai de 48 h pour signaler un article est passé. Écrivez-nous sur WhatsApp.", "The 48-hour window to report an item has passed. Message us on WhatsApp.")}</small>` : ""}
       ${signalement}
       ${aide.length ? `<div class="annulerDiscret">${aide.join("")}</div>` : ""}
@@ -1513,7 +1513,7 @@ function account() {
       row("people","people",t("Mes destinataires","Recipients"),count(s.people.length,t("destinataire","recipient"),t("destinataires","recipients"))) +
       row("favorites","heart",t("Mes favoris","Favorites"),count(s.fav.length,t("produit","product"),t("produits","products"))) +
       row("demandes","search",t("Mes demandes de produits","My product requests"),count(s.demandes.length,t("demande","request"),t("demandes","requests"))) +
-      row("parrainage","people",t("Inviter un ami","Invite a friend"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
+      row("parrainage","gift",t("Inviter un ami","Invite a friend"),money(prime(s.iso)).replace(/,00(?=\D|$)/, "") + t(" offerts"," off")))}
     ${group(t("Préférences","Preferences"),
       (api && !token ? row("login","alerts","Notifications",t("Se connecter","Sign in")) :
         `<button type="button" class="accountRow notifySwitch" role="switch" aria-checked="${s.notify}" data-action="toggle">
@@ -1640,7 +1640,7 @@ const views = {
     heading(t("Centre d’aide", "Help center")) +
     `<section class="aideCommande"><h3>${t("Une question ?", "A question?")}</h3>
       <p>${t("Nous répondons en moins de 24 h.", "We reply within 24 hours.")}</p>
-      <div class="aideBoutons"><a class="aideWa" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a><button type="button" class="aideSignaler" data-action="assistant">${icon("help")}${t("Poser une question", "Ask a question")}</button></div>
+      <div class="aideBoutons"><a class="aideWa" href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">${icon("phone")}WhatsApp</a><button type="button" class="aideSignaler" data-action="assistant">${icon("help")}${t("Discuter ici", "Chat here")}</button></div>
     </section>
     <h2 class="faqTitre">${t("Questions fréquentes", "Frequently asked questions")}</h2>` +
     [
@@ -1718,12 +1718,13 @@ function preferencesMenu() {
     : `<div class="paysListe deuxColonnes" role="radiogroup" aria-label="${t("Pays", "Country")}">${diaspora.map(ligne).join("")}</div>
        <h3 class="paysTitre">${t("Vous vivez en Guinée ?", "Living in Guinea?")}</h3>
        <div class="paysListe">${guinee.map(ligne).join("")}</div>`;
-  return `<form id="preferences" class="sheet" popover="auto" data-action="preferences">
+  return `<form id="preferences" class="sheet" popover="auto" data-action="preferences" aria-labelledby="preferencesTitre">
     <span class="sheetPoignee" aria-hidden="true"></span>
+    <div class="sheetTete"><h2 id="preferencesTitre">${t("Pays, langue et devise", "Country, language and currency")}</h2><button type="button" class="sheetFermer" popovertarget="preferences" popovertargetaction="hide" aria-label="${t("Fermer", "Close")}">${icon("close")}</button></div>
     <fieldset class="langue"><legend>${t("Langue", "Language")}</legend>
       ${[["fr", "Français"], ["en", "English"]].map(([v, txt]) => `<label><input type="radio" name="lang" value="${v}" ${s.lang === v ? "checked" : ""}><span>${txt}</span></label>`).join("")}
     </fieldset>
-    <h2>${t("Où êtes-vous ?", "Where are you?")}</h2>
+    <h3 class="sheetSection">${t("Où êtes-vous ?", "Where are you?")}</h3>
     <p class="sheetAide">${t("Les prix et le paiement s’adaptent à votre pays.", "Prices and payment adapt to your country.")}</p>
     ${listes}
     ${submit(t("Valider", "Confirm"))}
@@ -1742,7 +1743,7 @@ function openPreferences(trigger) {
 function applyPreferences(d) {
   const fields = [...main.querySelectorAll(".screen form [name]")].map(el =>
     [el.name, el.type === "checkbox" ? el.checked : el.value]);
-  const y = ["cart","account","people"].includes(page) ? main.scrollTop : scrollY;
+  const y = scrollY;
   s.lang = d.lang === "en" ? "en" : "fr";
   if (page !== "quote" && d.pays && PAYS.some((p) => p[0] === d.pays)) {
     s.pays = d.pays;
@@ -1765,10 +1766,6 @@ function applyPreferences(d) {
   main.querySelector('[data-action="settings"]')?.focus({preventScroll:true});
 }
 
-const bottomNavSize = new ResizeObserver(([entry]) => {
-  if (entry.target.isConnected)
-    main.style.setProperty("--cart-nav", entry.target.offsetHeight + "px");
-});
 function connectionStatus() {
   const el = main.querySelector("#network");
   if (!el) return;
@@ -1817,7 +1814,6 @@ function render(y = 0) {
     const d = { ...address, surprise: address.surprise ? "on" : "", save: enregistrerProche ? "on" : "" };
     setTimeout(() => run(() => action("estimate", d)).then(() => { if (bienvenue) { notice(bienvenue); bienvenue = ""; } }), 0);
   }
-  bottomNavSize.disconnect();
   remember();
   document.documentElement.lang = s.lang;
   clearTimeout(resendTimer);
@@ -1866,7 +1862,7 @@ function render(y = 0) {
   </button></header>` : "";
   const rebondFait = rebond; rebond = false;
   main.innerHTML = `${homeHeader}${["shop","account","profile"].includes(page) ? preferencesMenu() : ""}
- ${progress < 0 || (page === "cart" && !total()) ? "" : `<div class="progress">${[tabs.cart, t("Destinataire", "Recipient"), t("Vérification", "Review"), t("Paiement", "Payment")].map((v, i) => `<span class="${i <= progress ? "done" : ""}">${i + 1}. ${v}</span>`).join("")}</div>`}
+ ${progress < 0 || (page === "cart" && !total()) ? "" : `<div class="progress">${[tabs.cart, t("Destinataire", "Recipient"), t("Vérification", "Review"), t("Paiement", "Payment")].map((v, i) => `<span class="${i <= progress ? "done" : ""}${i === progress ? " actuel" : ""}">${i + 1}.<b>&nbsp;${v}</b></span>`).join("")}</div>`}
  <div id="network" role="status"></div><div class="screen">${views[page]()}</div><nav aria-label="Navigation">${Object.entries(
    tabs,
  )
@@ -1881,11 +1877,8 @@ function render(y = 0) {
     strip.scrollLeft = activeFilter.getBoundingClientRect().left - strip.getBoundingClientRect().left
       - (strip.clientWidth - activeFilter.offsetWidth) / 2;
   }
-  if (["cart","account","people"].includes(page)) {
-    bottomNavSize.observe(main.querySelector("nav"));
-    main.scrollTop = y;
-    main.querySelector(".cartOptions")?.scrollIntoView({block:"nearest"});
-  } else window.scrollTo(0, y);
+  window.scrollTo(0, y);
+  if (page === "cart") main.querySelector(".cartOptions")?.scrollIntoView({block:"nearest"});
   connectionStatus();
   support.update(page, page === "order" ? s.orders[index]?.number : null);
   if (page === "detail") observerAjout(); else suiviAjout?.disconnect();
@@ -2121,7 +2114,7 @@ async function action(id, d = {}) {
     }
     case "cartSize":
       editingFormat = editingFormat === i ? undefined : i;
-      y = page === "cart" ? main.scrollTop : scrollY;
+      y = scrollY;
       break;
     case "swap": {
       const target = products[Number(id.split(":")[2])];
@@ -2133,7 +2126,7 @@ async function action(id, d = {}) {
         chooseOffer(chosenFormats, target.id);
       }
       editingFormat = undefined;
-      y = page === "cart" ? main.scrollTop : scrollY;
+      y = scrollY;
       break;
     }
     case "undoItem":
@@ -2153,7 +2146,7 @@ async function action(id, d = {}) {
         return action("removeItem:" + i);
       change(s.cart, p.id, cmd === "add" ? 1 : -1);
       if (cmd === "add" && page !== "cart") { ajoutToast(p); rebond = true; }
-      y = page === "cart" ? main.scrollTop : scrollY;
+      y = scrollY;
       break;
     case "saveProfile":
       s.profile = d.nom.trim();
@@ -2201,7 +2194,7 @@ async function action(id, d = {}) {
           address = { ...s.people[i] };
         }
       }
-      y = main.scrollTop;
+      y = scrollY;
       break;
     case "remove":
       if (confirm(t("Supprimer ce destinataire ?", "Delete recipient?"))) {
@@ -2340,8 +2333,9 @@ async function action(id, d = {}) {
       break;
     }
     case "estimate": {
-      // Le compte est demandé ici, une fois le proche rempli ; le devis reprend tout seul après.
-      if (api ? !token : !s.profile) {
+      // En démo, le client voit son récapitulatif sans compte : la connexion est demandée au moment de payer.
+      // En mode réel, le serveur exige encore une session pour le devis (à lever côté serveur, voir CONTRAT_FRONT_BACK.md).
+      if (api && !token) {
         const { save, surprise, ...a } = d;
         address = { ...a, surprise: !!surprise };
         enregistrerProche = !!save;
@@ -2385,6 +2379,17 @@ async function action(id, d = {}) {
       break;
     }
     case "reserve": {
+      // Connexion au moment de payer : le devis est recalculé après, au cas où la devise du compte change.
+      if (!api && !s.profile) {
+        reprendreDevis = true;
+        enregistrerProche = false;
+        entryOrigin = "quote";
+        destination = "address";
+        mode = "new";
+        contact = provider = "";
+        page = "login";
+        break;
+      }
       const { buyer, version, quote: approved } = quote;
       const memePanier = (o) => JSON.stringify(Object.entries(o.items || {}).sort()) === JSON.stringify(Object.entries(s.cart).sort());
       const memeProche = (o) => o.person?.nom === address.nom && o.person?.tel === address.tel;
@@ -2409,7 +2414,7 @@ async function action(id, d = {}) {
             accord: true,
           })
         : {
-            number: "TEST-" + (s.orders.length + 1),
+            number: "DOK-" + (1000 + s.orders.length + 1),
             due_on: d.jour,
             total_cents: approved.total_cents,
             currency: s.iso,
@@ -2730,6 +2735,7 @@ main.onclick = (ev) => {
     return openPreferences(el);
   }
   if (el?.dataset.action === "assistant") return support.open();
+  if (el?.dataset.action === "aideContact") return support.contact();
   if (el) {
     const id = el.dataset.action;
     run(() => action(id)).then(() => {

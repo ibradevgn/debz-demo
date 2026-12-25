@@ -319,12 +319,7 @@ main:has(.guineaPhone) {
   padding-bottom:calc(100px + var(--safe) + var(--keyboard-space, 0px));
 }
 
-/* Panier client */
-main:is([data-page="cart"],[data-page="account"],[data-page="people"]) {
-  height:calc(100dvh - max(14px,var(--safe)) - var(--cart-nav, 62px) - 8px);
-  overflow-y:auto;
-  padding-bottom:10px;
-}
+/* Panier client. Depuis le 25/12/2026, Panier, Compte et Destinataires défilent dans la fenêtre, comme les autres pages. */
 [data-page="cart"] > header { height:60px }
 [data-page="cart"] .progress { margin-bottom:14px }
 [data-page="cart"] .screen > h1 { margin-bottom:12px }

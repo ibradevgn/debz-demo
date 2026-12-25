@@ -1421,3 +1421,57 @@ main .rbQte em { color:#241F26 }
 main .rbCalcul p { font-size:12.5px; line-height:1.4 }
 main .rbDossier > header { margin:0; padding:0; min-height:0; background:none; position:static; box-shadow:none; border:0 }
 main .rbDossier > header { height:auto; inset:auto; z-index:auto }
+
+/* Audit complet du 25/12/2026 : lisibilité, zones tactiles, alignements, bulle d'aide */
+.pourLecteur { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:-1px; padding:0; border:0 }
+main .section-title h1 { margin:0; font:710 24px/1.15 var(--display); letter-spacing:-.025em; color:var(--ink) }
+@media (max-width:420px) { main .section-title h1 { font-size:22px } }
+/* Détail des cartes produit : 14 px, comme prévu (la règle « 1em » le faisait passer à 17 px) */
+main .pickInfo small:not([class]), main .pickInfo small.packContents { font-size:14px; line-height:1.35 }
+/* Barre du bas : 12 px, lisible */
+nav button { font-size:12px }
+@media (max-width:359px) { nav button { font-size:11.5px } }
+/* Petits textes remontés à 12 px minimum */
+main header small, main[data-page="shop"] header small { font-size:12px }
+main .detail .formatPicker .meilleurPrix { font-size:12px }
+main.entry .quiDerriere li { font-size:12.5px }
+main .prixBarre s, main .ramadan .prixBarre s { font-size:max(13px, .82em) }
+/* Zones tactiles de 44 px */
+main .quantity button { min-width:44px; min-height:44px }
+main .parrain button.copier { min-height:44px }
+.ongletsLegal button { min-height:44px }
+.notifLivraison button.ecouterMerci { min-height:44px; padding:0 14px }
+/* Cases à cocher : le texte reste aligné à droite de la case, sur toutes les lignes */
+main label.check { display:grid !important; grid-template-columns:22px 1fr; align-items:start; gap:10px; min-height:44px; padding:10px 0; font-weight:600; line-height:1.4 }
+main label.check input[type="checkbox"] { width:22px; height:22px; margin:0; position:static }
+main label.check > span { display:block }
+/* Bulle WhatsApp : à gauche sur les listes de produits, pour ne plus cacher « + Ajouter » */
+main.chatDock:is([data-page="shop"], [data-page="products"]) ~ .chatBubble { right:auto; left:calc((100% - min(100%, var(--shell))) / 2 + 16px) }
+main.chatDock:is([data-page="shop"], [data-page="products"]) ~ .chatBubble[data-hint]::before { right:auto; left:calc(100% + 8px) }
+main .procheIcones button { min-width:44px; min-height:44px }
+main .orderFilters button { min-height:44px }
+main .miniEtapes li { font-size:12px }
+/* 320 px : la barre d'étapes et les filtres de commandes tiennent dans l'écran */
+main .progress b { font-weight:inherit; background:none; padding:0; margin:0; color:inherit; border-radius:0; font-size:inherit }
+@media (max-width:359px) {
+  main .progress span:not(.actuel) b { display:none }
+  main .progress span.actuel { flex:2.6 }
+  main .orderFilters { gap:4px }
+  main .orderFilters button { font-size:13px; padding-inline:2px }
+}
+
+/* Les 4 points de l'audit (25/12/2026) */
+/* 1. Aide dans la barre de recherche (Accueil et Produits), à la place de la bulle flottante */
+main .lookup .aideEntete { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; padding:0 14px; margin:0; border-radius:22px; border:1px solid #E6DDEB; background:#fff; color:#58226E; font:650 14px var(--body); cursor:pointer }
+main .lookup .aideEntete svg { width:20px; height:20px; position:static; color:currentColor }
+main[data-page="shop"]:has(.welcome) .lookup .aideEntete { background:#ffffff1f; border-color:#ffffff59; color:#fff }
+@media (max-width:359px) { main .lookup .aideEntete span { display:none } main .lookup .aideEntete { padding:0 11px } }
+/* 3. Feuille « Pays, langue et devise » : un titre et un bouton Fermer */
+#preferences .sheetTete { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px }
+#preferences .sheetTete h2 { font:700 19px/1.2 var(--display) }
+#preferences button.sheetFermer { flex:none; width:44px; min-height:44px; height:44px; padding:0; border-radius:50%; background:#F5EDFA; color:#58226E; display:grid; place-items:center }
+#preferences button.sheetFermer svg { width:20px; height:20px }
+#preferences legend, #preferences .sheetSection, #preferences .paysTitre { margin:0 0 7px; font:650 15px var(--display); color:#33223B }
+/* Noms de pays jamais coupés : ils passent sur deux lignes si besoin (320 px, anglais) */
+#preferences .paysTexte strong { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; hyphens:auto }
+@media (max-width:359px) { #preferences .paysTexte strong { font-size:14px } }
