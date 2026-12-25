@@ -142,7 +142,7 @@ header:has(:popover-open) .currency svg:last-child { transform:rotate(-90deg) }
   font:14px system-ui,sans-serif;
   border:1px solid var(--line);
   border-radius:20px;
-  box-shadow:0 12px 42px #231b2733;
+  box-shadow:0 12px 42px #33223B33;
   background:white;
 }
 #preferences fieldset { border:0; padding:0; margin:0 0 14px; min-width:0; display:flex; gap:6px }
@@ -494,7 +494,7 @@ form[data-action="erase"] .wide { background:var(--danger); color:white }
 }
 .notifySwitch i::before {
   content:""; display:block; width:22px; height:22px; border-radius:50%;
-  background:white; box-shadow:0 1px 3px #231b2733; transition:transform .18s;
+  background:white; box-shadow:0 1px 3px #33223B33; transition:transform .18s;
 }
 .notifySwitch[aria-checked="true"] i { background:var(--brand) }
 .notifySwitch[aria-checked="true"] i::before { transform:translateX(18px) }
