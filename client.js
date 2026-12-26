@@ -7,7 +7,7 @@ import { quartiers } from "./mamou.js";
 import { catalog, english, cases, taux } from "./catalog.js";
 import { fiches, avertissement } from "./fiches.js";
 import { parrainage, prime, messageParrain } from "./famille.js";
-import { texteLegal, lienLegal } from "./legal.js";
+import { texteLegal, lienLegal, DOCUMENTS } from "./legal.js";
 import { modeApi, urlApi } from "./natif.js";
 import { estimer, remboursable, repartirPack } from "./remboursement.js";
 import { PAYS, drapeau, paysDe, devisePays, devinerPays, paysPourDevise } from "./pays.js";
@@ -1557,8 +1557,10 @@ const terms = () =>
     "Final price with delivery, free cancellation before shopping starts, refund if delivery does not happen. We never sell your data. Read the ") +
   lienDoc("conditions", t("conditions de vente", "terms of sale")) + t(" et la ", " and the ") +
   lienDoc("confidentialite", t("politique de confidentialité", "privacy policy")) + ".";
-const ongletsLegal = (actif) => `<div class="ongletsLegal">${[["privacy", t("Confidentialité", "Privacy")], ["terms", t("Conditions de vente", "Terms of sale")]]
-  .map(([id, texte]) => `<button type="button" data-action="${id}"${id === actif ? ' aria-current="page"' : ""}>${texte}</button>`).join("")}</div>`;
+// Les quatre pages légales en grille 2 × 2 (vue de l'application → document de legal.js), dans l'ordre de la page publique.
+const PAGES_LEGALES = [["terms", "conditions"], ["refunds", "remboursement"], ["privacy", "confidentialite"], ["legalContact", "contact"]];
+const ongletsLegal = (actif) => `<div class="ongletsLegal">${PAGES_LEGALES
+  .map(([id, doc]) => `<button type="button" data-action="${id}"${id === actif ? ' aria-current="page"' : ""}>${DOCUMENTS[doc].onglet[s.lang === "en" ? "en" : "fr"]}</button>`).join("")}</div>`;
 const demoLegal = () => api ? "" : `<p class="legalDemo">${t("Démo : rien n’est débité ni livré. Ces textes s’appliqueront à l’ouverture.", "Demo: nothing is charged or delivered. These terms will apply at launch.")}</p>`;
 const famille = () => ({ t, e, money, heading, b, link, date });
 const views = {
@@ -1623,7 +1625,13 @@ const views = {
       .join("") || `<div class="videAccueil"><span>${icon("alerts")}</span><h2>${t("Aucune alerte pour l’instant", "No alerts yet")}</h2><p>${t("Vous verrez ici chaque étape de vos livraisons.", "You will see every delivery step here.")}</p></div>`),
   terms: () =>
     heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("terms") + demoLegal() +
-    texteLegal("conditions", s.lang) + link("privacy", t("Lire la confidentialité", "Read the privacy policy")),
+    texteLegal("conditions", s.lang) + link("refunds", t("Lire la page Remboursement", "Read the refunds page")),
+  refunds: () =>
+    heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("refunds") + demoLegal() +
+    texteLegal("remboursement", s.lang) + link("privacy", t("Lire la confidentialité", "Read the privacy policy")),
+  legalContact: () =>
+    heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("legalContact") + demoLegal() +
+    texteLegal("contact", s.lang) + b("assistant", t("Écrire à l’assistance", "Message support"), "wide"),
   // L'essentiel d'abord ; « Gérer mes données » reste visible sous la promesse, et revient en bas après la lecture.
   privacy: () =>
     heading(t("Confidentialité et conditions","Privacy and terms")) + ongletsLegal("privacy") + demoLegal() +

@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#58226E" />
-  <title>Dokkal · Conditions et confidentialité</title>
+  <title>Dokkal · Conditions, remboursement et confidentialité</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="palette.css" />
@@ -19,13 +19,18 @@
     .retour { color: #fff; text-decoration: none; font-size: 15px; padding: 8px 0; }
     .logo img { height: 22px; display: block; }
     .langue { margin-left: auto; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: .04em; padding: 6px 10px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; }
-    nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px; background: rgba(255,255,255,.14); border-radius: 999px; }
-    nav a { color: #fff; text-decoration: none; text-align: center; padding: 8px 6px; border-radius: 999px; font-size: 14px; }
+    nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 12px; padding: 4px; background: rgba(255,255,255,.14); border-radius: 16px; }
+    nav a { color: #fff; text-decoration: none; text-align: center; padding: 9px 6px; border-radius: 12px; font-size: 14px; }
     nav a[aria-current="page"] { background: #fff; color: var(--brand); font-weight: 600; }
     main { max-width: 720px; margin: 0 auto; padding: 22px 20px 12px; }
     h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; color: var(--deep); }
     .texteLegal h2 { font-size: 17px; margin: 22px 0 4px; color: var(--brand); }
     .texteLegal p { margin: 0; }
+    .texteLegal .legalPuces { margin: 0; padding: 0 0 0 20px; display: grid; gap: 6px; }
+    .texteLegal .legalLignes { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+    .texteLegal .legalLignes li { display: grid; gap: 2px; padding: 10px 12px; background: #fff; border: 1px solid #EFEAF2; border-radius: 12px; line-height: 1.45; }
+    .texteLegal .legalLignes strong { color: var(--deep); }
+    .texteLegal section p + p, .texteLegal section ul + p, .texteLegal section ol + p, .texteLegal section p + ul { margin-top: 8px; }
     .legalDate { color: var(--secondary); font-size: 14px; }
     .legalBref { margin: 16px 0 6px; padding: 14px 16px; background: #fff; border: 1px solid var(--accent); border-radius: 16px; }
     .texteLegal .legalBrefTitre { font-weight: 700; color: var(--deep); margin-bottom: 6px; }

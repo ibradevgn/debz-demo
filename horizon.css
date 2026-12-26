@@ -1206,6 +1206,13 @@ html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick {
 .legalDemo{background:var(--accent);color:var(--brand);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0 12px}
 .lienLegal{display:block;margin:14px 0 4px;color:var(--brand);font-weight:600;text-decoration:underline}
 .screen .texteLegal .legalDate{margin:0 0 14px;color:var(--secondary)}
+/* Listes des pages légales : puces simples, et lignes « titre en gras + explication » (remboursement, prestataires). */
+.screen .texteLegal .legalPuces{margin:0;padding:0 0 0 20px;display:grid;gap:6px;line-height:1.5;color:var(--ink)}
+.screen .texteLegal .legalLignes{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.screen .texteLegal .legalLignes li{display:grid;gap:2px;padding:10px 12px;background:#fff;border:1px solid #EFEAF2;border-radius:12px;line-height:1.45}
+.screen .texteLegal .legalLignes strong{color:var(--deep)}
+.screen .texteLegal .legalLignes span{color:var(--ink)}
+.screen .texteLegal section p+p,.screen .texteLegal section ul+p,.screen .texteLegal section ol+p,.screen .texteLegal section p+ul{margin-top:8px}
 /* Encadré « En bref » des pages légales dans l'application. */
 .screen .legalBref{margin:4px 0 18px;padding:14px 16px;background:#fff;border:1px solid var(--accent);border-radius:16px}
 .screen .texteLegal .legalBrefTitre{font-weight:700;color:var(--deep);margin:0 0 6px}
@@ -1214,8 +1221,8 @@ html.enSaisie main > nav, html.enSaisie .chatBubble, html.enSaisie main .quick {
 .screen .legalBref svg{flex:none;width:22px;height:22px;margin-top:1px;padding:3px;box-sizing:border-box;border-radius:50%;background:var(--accent);fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .screen .legalBref li span{flex:1;text-wrap:pretty}
 /* Confidentialité et conditions dans l'application : deux onglets comme sur la page publique. */
-.ongletsLegal{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:4px 0 14px;background:var(--accent);border-radius:999px}
-.ongletsLegal button{border:0;background:none;color:var(--brand);font:inherit;font-size:14px;padding:9px 6px;border-radius:999px;min-height:40px}
+.ongletsLegal{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:4px 0 14px;background:var(--accent);border-radius:16px}
+.ongletsLegal button{border:0;background:none;color:var(--brand);font:inherit;font-size:14px;padding:9px 6px;border-radius:12px;min-height:40px}
 .ongletsLegal button[aria-current=page]{background:var(--brand);color:#fff;font-weight:600}
 .screen .legalBref .lienBref{display:inline-block;margin:10px 0 0 32px;padding:4px 0;background:none;border:0;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline;min-height:0}
 /* Livreur · Règles et confidentialité : date d'accord et bloc « Mes données ». */

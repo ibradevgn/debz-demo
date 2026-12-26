@@ -1,4 +1,4 @@
-// Page publique des conditions et de la confidentialité (legal.html).
+// Page publique des pages légales (legal.html) : conditions, remboursement, confidentialité, contact.
 import { DOCUMENTS, texteLegal, lienLegal } from "./legal.js";
 const q = new URLSearchParams(location.search);
 const lang = q.get("lang") === "en" ? "en" : "fr";
@@ -6,9 +6,9 @@ const autre = lang === "en" ? "fr" : "en";
 const doc = DOCUMENTS[q.get("doc")] ? q.get("doc") : "conditions";
 document.documentElement.lang = lang;
 document.title = "Dokkal · " + DOCUMENTS[doc].titre[lang];
-// Deux onglets pour les documents ; la langue à part, en haut à droite.
+// Quatre onglets en grille 2 × 2 pour les documents ; la langue à part, en haut à droite.
 document.querySelector("nav").innerHTML = Object.keys(DOCUMENTS)
-  .map((d) => `<a href="${lienLegal(d, lang)}"${d === doc ? ' aria-current="page"' : ""}>${DOCUMENTS[d].titre[lang]}</a>`).join("");
+  .map((d) => `<a href="${lienLegal(d, lang)}"${d === doc ? ' aria-current="page"' : ""}>${DOCUMENTS[d].onglet[lang]}</a>`).join("");
 const langue = document.querySelector(".langue");
 langue.href = lienLegal(doc, autre);
 langue.lang = autre;
