@@ -8,7 +8,7 @@ export const DATE_LEGALE = { fr: "26 décembre 2026", en: "December 26, 2026" };
 const WHATSAPP = "+1 929 541 9405";
 const AIDE = "aide@dokkalapp.com";
 const CONTACT = "contact@dokkalapp.com";
-const VENDEUR = "Ibrahima Bah";
+const VENDEUR = "Ibrahima II Bah"; // nom légal, identique à Stripe et à la lettre CP 575 de l’IRS
 const ADRESSE = "369 E 169th St #1021, Bronx, NY 10456";
 const insecable = (x) => x.replaceAll(" ", "\u00a0");
 const lienWhatsApp = `<a href="https://wa.me/19295419405" target="_blank" rel="noopener noreferrer">WhatsApp ${insecable(WHATSAPP)}</a>`;
