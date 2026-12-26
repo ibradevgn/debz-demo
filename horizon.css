@@ -1498,14 +1498,19 @@ main .rbPack .link { min-height:44px; padding:0 4px; font-weight:700; margin-lef
 main .rbArticle.dansPack { margin-left:18px; position:relative }
 main .rbArticle.dansPack::before { content:""; position:absolute; left:-12px; top:-8px; bottom:50%; width:10px; border-left:2px solid #E6DDEB; border-bottom:2px solid #E6DDEB; border-bottom-left-radius:8px }
 
-/* Onglets de format (5 L | 10 L | 20 L, 10 kg | 25 kg) : piste A « rail lilas », choisie par le fondateur le 25/12/2026.
-   L'ancien choix (blanc sur blanc cassé) n'avait que 1,04:1 de contraste ; le contour prune atteint 10:1 (WCAG 1.4.11). */
-main .formatPicker { background:#F1EAF5; padding:4px; gap:4px }
+/* Onglets de format (5 L | 10 L | 20 L, 10 kg | 25 kg) : piste A « gris doux + contour », choisie par le fondateur le 25/12/2026.
+   Le violet reste discret : rail gris neutre, choix blanc, contour mauve adouci (#957BA2, 3,3:1 sur le rail, WCAG 1.4.11),
+   texte du choix en encre et non en prune. L'ancien choix (blanc sur blanc cassé, sans contour) n'avait que 1,07:1. */
+main .formatPicker { background:#F3F1F4; padding:4px; gap:4px }
 main .formatPicker button { color:#4A3F50; font-weight:600; border:1.5px solid transparent }
-main .formatPicker button[aria-pressed=true] { background:#fff; border:1.5px solid #58226E; color:#58226E; font-weight:750; box-shadow:0 1px 3px #2916251f }
-main .formatPicker button:not([aria-pressed=true]):hover { color:#58226E }
+main .formatPicker button[aria-pressed=true] { background:#fff; border:1.5px solid #957BA2; color:#241F26; font-weight:750; box-shadow:0 1px 3px #2916251a }
+main .formatPicker button:not([aria-pressed=true]):hover { background:#EAE6EC; color:#241F26 }
 main .formatPicker button:focus-visible { outline:2px solid #58226E; outline-offset:2px }
 main .detail .formatPicker button:not([aria-pressed=true]) .formatPrix { color:#615B64 }
+main .detail .formatPicker button[aria-pressed=true] .formatPrix { color:#33223B }
+/* Sur ordinateur, style.css assombrit tout bouton survolé de 6 % (filtre) : le blanc choisi devenait gris #F0F0F0.
+   Les boutons de choix gardent leurs couleurs au survol. */
+main :is(.formatPicker, .filters, .driverFilters) button:hover { filter:none }
 
 /* Filtres (rayons et Commandes) : piste C choisie par le fondateur le 25/12/2026.
    Une seule règle dans l'application : lilas et prune veut dire « choisi », prune plein veut dire « bouton d'action ». */
